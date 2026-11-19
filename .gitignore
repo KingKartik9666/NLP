@@ -21,3 +21,6 @@ docs/research/2026-11-19-public-sources-check.md
 
 # Local training checkpoints exceed GitHub's per-file size limit
 runs/**/model.safetensors
+
+# Office lock files
+~$*
