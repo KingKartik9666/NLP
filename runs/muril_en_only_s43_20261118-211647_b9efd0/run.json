@@ -1,0 +1,172 @@
+{
+  "run_id": "muril_en_only_s43_20261118-211647_b9efd0",
+  "timestamp": "2026-11-18T15:59:04+00:00",
+  "model": "muril-base-cased",
+  "name": "muril_en_only | train=en | dev=en",
+  "seed": 43,
+  "config_id": "81a42a07699e",
+  "config": {
+    "name": "muril_en_only",
+    "model_name": "google/muril-base-cased",
+    "labels": [
+      "FAVOUR",
+      "AGAINST",
+      "NONE"
+    ],
+    "train_langs": [
+      "en"
+    ],
+    "max_len_train": 128,
+    "max_len_infer": 512,
+    "batch_size": 16,
+    "grad_accum": 1,
+    "lr": 2e-05,
+    "epochs": 5,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01,
+    "class_weighted": true,
+    "patience": 2,
+    "eval_batch_size": 32,
+    "max_grad_norm": 1.0,
+    "freeze_embeddings": false,
+    "seed": 43,
+    "train_fingerprint": "79f43ce8f402032d678563782038ddffabf215901cee335d8b01b1050e45b74e",
+    "dev_fingerprint": "d65540dc5704934b0d7e5562b9f92d8af094abc81f3f12d6c8bdacfcdd222c21"
+  },
+  "train": {
+    "files": {
+      "train.csv": "03b2e9a0d68ae6648727992694234bac8458573668f7a167d5bdc0fa318d3567"
+    },
+    "n_rows": 2233,
+    "langs": {
+      "en": 2233
+    },
+    "fingerprint": "79f43ce8f402032d678563782038ddffabf215901cee335d8b01b1050e45b74e",
+    "label_counts": {
+      "FAVOUR": 908,
+      "AGAINST": 371,
+      "NONE": 954
+    }
+  },
+  "dev": {
+    "files": {
+      "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248"
+    },
+    "n_rows": 185,
+    "langs": {
+      "en": 185
+    },
+    "fingerprint": "d65540dc5704934b0d7e5562b9f92d8af094abc81f3f12d6c8bdacfcdd222c21",
+    "metrics": {
+      "macro_f1": 0.6139796488473274,
+      "balanced_accuracy": 0.6166666666666667,
+      "accuracy": 0.6648648648648648,
+      "support": 185,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.8275862068965517,
+          "recall": 0.72,
+          "f1": 0.7700534759358288,
+          "support": 100
+        },
+        "AGAINST": {
+          "precision": 0.5,
+          "recall": 0.48,
+          "f1": 0.4897959183673469,
+          "support": 25
+        },
+        "NONE": {
+          "precision": 0.527027027027027,
+          "recall": 0.65,
+          "f1": 0.582089552238806,
+          "support": 60
+        }
+      },
+      "confusion": [
+        [
+          72,
+          2,
+          26
+        ],
+        [
+          4,
+          12,
+          9
+        ],
+        [
+          11,
+          10,
+          39
+        ]
+      ],
+      "per_language": {
+        "en": {
+          "macro_f1": 0.6139796488473274,
+          "balanced_accuracy": 0.6166666666666667,
+          "accuracy": 0.6648648648648648,
+          "support": 185
+        }
+      }
+    }
+  },
+  "notes": "",
+  "kind": "encoder",
+  "run_dir": "K:\\NLP\\runs\\muril_en_only_s43_20261118-211647_b9efd0",
+  "device": "cuda",
+  "best_epoch": 5,
+  "epochs_run": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0926427350042116,
+      "dev_macro_f1": 0.2969312169312169,
+      "dev_macro_f1_per_lang": {
+        "en": 0.2969312169312169
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.0120154304777726,
+      "dev_macro_f1": 0.49425766295997287,
+      "dev_macro_f1_per_lang": {
+        "en": 0.49425766295997287
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.8910649038460882,
+      "dev_macro_f1": 0.5177276517682072,
+      "dev_macro_f1_per_lang": {
+        "en": 0.5177276517682072
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.7805201696324552,
+      "dev_macro_f1": 0.6060503621402465,
+      "dev_macro_f1_per_lang": {
+        "en": 0.6060503621402465
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.708966524223015,
+      "dev_macro_f1": 0.6139796488473274,
+      "dev_macro_f1_per_lang": {
+        "en": 0.6139796488473274
+      }
+    }
+  ],
+  "class_weights": {
+    "FAVOUR": 0.8197503685951233,
+    "AGAINST": 2.00628924369812,
+    "NONE": 0.7802236080169678
+  },
+  "frozen_params": 0,
+  "peak_gpu_mib": 4585.662109375,
+  "wall_time_s": 739.69,
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.23.0"
+  }
+}

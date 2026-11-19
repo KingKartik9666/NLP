@@ -1,0 +1,215 @@
+{
+  "schema_version": "1",
+  "created": "2026-11-17",
+  "shape": {
+    "n_rows": 2603,
+    "n_cols": 15,
+    "memory_mb": 2.09,
+    "sampled": false,
+    "sample_rows": null
+  },
+  "target": {
+    "name": "label",
+    "task": "multiclass",
+    "n_classes": 3,
+    "class_balance": {
+      "FAVOUR": 0.4253,
+      "NONE": 0.4126,
+      "AGAINST": 0.1621
+    },
+    "minority_frac": 0.1621
+  },
+  "columns": {
+    "id": {
+      "kind": "id",
+      "missing_frac": 0.0,
+      "n_unique": 2603,
+      "unique_frac": 1.0
+    },
+    "text": {
+      "kind": "text",
+      "missing_frac": 0.0,
+      "n_unique": 2603,
+      "unique_frac": 1.0,
+      "median_length": 104
+    },
+    "label": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 3,
+      "unique_frac": 0.0012,
+      "n_levels": 3,
+      "top": {
+        "FAVOUR": 0.4253,
+        "NONE": 0.4126,
+        "AGAINST": 0.1621
+      }
+    },
+    "lang": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 1,
+      "unique_frac": 0.0004,
+      "n_levels": 1,
+      "top": {
+        "en": 1.0
+      }
+    },
+    "source": {
+      "kind": "categorical",
+      "missing_frac": 0.0,
+      "n_unique": 2,
+      "unique_frac": 0.0008,
+      "n_levels": 2,
+      "top": {
+        "gwsd": 0.7837,
+        "semeval2016": 0.2163
+      }
+    },
+    "group": {
+      "kind": "id",
+      "missing_frac": 0.0,
+      "n_unique": 2602,
+      "unique_frac": 0.9996
+    },
+    "label_argmax": {
+      "kind": "categorical",
+      "missing_frac": 0.2163,
+      "n_unique": 3,
+      "unique_frac": 0.0012,
+      "n_levels": 3,
+      "top": {
+        "NONE": 0.427,
+        "FAVOUR": 0.3789,
+        "AGAINST": 0.1941
+      }
+    },
+    "label_majority": {
+      "kind": "categorical",
+      "missing_frac": 0.2163,
+      "n_unique": 4,
+      "unique_frac": 0.0015,
+      "n_levels": 4,
+      "top": {
+        "NONE": 0.4029,
+        "FAVOUR": 0.3426,
+        "AGAINST": 0.1559,
+        "TIE": 0.0985
+      }
+    },
+    "gwsd_heldout": {
+      "kind": "bool",
+      "missing_frac": 0.0,
+      "n_unique": 2,
+      "unique_frac": 0.0008,
+      "n_levels": 2,
+      "top": {
+        "False": 0.9232,
+        "True": 0.0768
+      }
+    },
+    "semeval_split": {
+      "kind": "categorical",
+      "missing_frac": 0.7837,
+      "n_unique": 2,
+      "unique_frac": 0.0008,
+      "n_levels": 2,
+      "top": {
+        "train": 0.6998,
+        "test": 0.3002
+      }
+    },
+    "gwsd_p_favour": {
+      "kind": "numeric",
+      "missing_frac": 0.2163,
+      "n_unique": 1997,
+      "unique_frac": 0.7672,
+      "min": 0.0002,
+      "median": 0.1345,
+      "max": 0.9992,
+      "skew": 0.5068,
+      "outlier_frac": 0.0
+    },
+    "gwsd_p_against": {
+      "kind": "numeric",
+      "missing_frac": 0.2163,
+      "n_unique": 1886,
+      "unique_frac": 0.7245,
+      "min": 0.0004,
+      "median": 0.004,
+      "max": 0.9997,
+      "skew": 1.5444,
+      "outlier_frac": 0.1961
+    },
+    "gwsd_p_none": {
+      "kind": "numeric",
+      "missing_frac": 0.2163,
+      "n_unique": 2002,
+      "unique_frac": 0.7691,
+      "min": 0.0001,
+      "median": 0.3358,
+      "max": 0.9991,
+      "skew": 0.2729,
+      "outlier_frac": 0.0
+    },
+    "gwsd_round_batch": {
+      "kind": "categorical",
+      "missing_frac": 0.2163,
+      "n_unique": 50,
+      "unique_frac": 0.0192,
+      "n_levels": 50,
+      "top": {
+        "5_0": 0.0245,
+        "5_1": 0.0245,
+        "5_2": 0.0245,
+        "5_3": 0.0245,
+        "5_4": 0.0245
+      }
+    },
+    "raw_id": {
+      "kind": "id",
+      "missing_frac": 0.0,
+      "n_unique": 2603,
+      "unique_frac": 1.0
+    }
+  },
+  "duplicates": {
+    "exact_row_frac": 0.0
+  },
+  "constant_columns": [
+    "lang"
+  ],
+  "high_cardinality_categoricals": [],
+  "datetime_columns": [],
+  "time_col": null,
+  "group_col": "group",
+  "entity_candidates": [
+    "id",
+    "raw_id"
+  ],
+  "leakage_suspects": [
+    {
+      "column": "label_argmax",
+      "reason": "predicts target with 100% purity"
+    },
+    {
+      "column": "label_argmax",
+      "reason": "name suggests post-outcome information"
+    },
+    {
+      "column": "label_majority",
+      "reason": "name suggests post-outcome information"
+    }
+  ],
+  "traits": {
+    "n_rows": 2603,
+    "n_features": 14,
+    "task": "multiclass",
+    "minority_frac": 0.1621,
+    "has_datetime": false,
+    "has_groups": true,
+    "small_data": true,
+    "imbalanced": false,
+    "high_card_categoricals": []
+  }
+}

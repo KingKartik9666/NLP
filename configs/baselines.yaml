@@ -1,0 +1,13 @@
+# Inputs and settings for scripts/run_baselines.py. Paths are relative to the project root.
+# Only train*/dev* files may appear here: the holdout and test files are never read by baselines.
+data_dir: data/processed
+train_file: train.csv
+dev_file: dev.csv
+translated_langs: [hi, bn]
+# en -> hi/bn machine translations of a split; ids are "<parent id>#<lang>".
+translated_pattern: "{split}_{lang}.csv"
+# English back-translations of dev_hi / dev_bn for the translate-test variant (not produced yet).
+backtranslated_dev_pattern: "dev_{lang}_en.csv"
+seeds: [42, 43, 44]
+tfidf_config: configs/models/tfidf.yaml
+runs_path: ml_pipeline/runs.jsonl

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climate Stance Detector</title>
+<style>
+  :root {
+    --bg: #f6f7f5; --card: #ffffff; --text: #1d2321; --muted: #5d6762; --border: #dde2de;
+    --accent: #1f6f5c; --accent-text: #ffffff;
+    --favour: #2e8b57; --against: #c0392b; --none: #7f8c8d; --track: #e9ece9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141816; --card: #1c211f; --text: #e6ebe8; --muted: #9aa6a0; --border: #2e3532;
+      --accent: #3fa58a; --accent-text: #0d1311;
+      --favour: #4cbf7f; --against: #e5675a; --none: #9aa6a8; --track: #2a302d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari",
+          "Noto Sans Bengali", "Nirmala UI", sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .claim-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 4px; }
+  .claim { font-size: 1.15rem; font-weight: 600; margin: 0; border-left: 4px solid var(--accent); padding-left: 12px; }
+  label[for=text] { display: block; font-weight: 600; margin-bottom: 6px; }
+  textarea {
+    width: 100%; min-height: 120px; resize: vertical; padding: 10px; font: inherit; color: var(--text);
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  }
+  textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; gap: 12px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  button.primary {
+    background: var(--accent); color: var(--accent-text); border: 0; border-radius: 8px;
+    padding: 10px 22px; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  button.primary:disabled { opacity: .6; cursor: progress; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ex {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 16px;
+    padding: 6px 12px; font: inherit; font-size: .9rem; cursor: pointer; text-align: left; max-width: 100%;
+  }
+  .ex:hover { border-color: var(--accent); }
+  .ex b { color: var(--muted); font-weight: 600; margin-right: 4px; }
+  .result-label { font-size: 1.3rem; font-weight: 700; margin: 0 0 4px; }
+  .meta { color: var(--muted); font-size: .85rem; margin: 0 0 14px; }
+  .bar { margin-bottom: 10px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: .95rem; margin-bottom: 3px; }
+  .track { height: 14px; background: var(--track); border-radius: 7px; overflow: hidden; }
+  .fill { height: 100%; width: 0; border-radius: 7px; transition: width .35s ease; }
+  .fill.FAVOUR { background: var(--favour); } .fill.AGAINST { background: var(--against); } .fill.NONE { background: var(--none); }
+  .error { color: var(--against); font-weight: 600; }
+  footer { color: var(--muted); font-size: .85rem; }
+  footer p { margin: 4px 0; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Climate Stance Detector</h1>
+  <p class="sub">Hindi, Bengali or English comment in, stance out.</p>
+
+  <section class="card">
+    <p class="claim-label">The claim</p>
+    <p class="claim">"Climate change and global warming is a serious concern."</p>
+  </section>
+
+  <section class="card">
+    <label for="text">Comment</label>
+    <textarea id="text" maxlength="5000" placeholder="Type or paste a comment in Hindi, Bengali or English..."></textarea>
+    <div class="row">
+      <button id="go" class="primary" type="button">Predict</button>
+      <span id="count" class="count">0 / 5000</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <p class="claim-label">Try an example</p>
+    <div class="examples" id="examples"></div>
+  </section>
+
+  <section class="card" id="result" hidden aria-live="polite">
+    <p class="result-label" id="label"></p>
+    <p class="meta" id="script"></p>
+    <div id="bars"></div>
+  </section>
+
+  <footer>
+    <p id="info">Loading model info...</p>
+    <p>Note: the model is trained on English plus machine-translated data, so predictions are not perfect.</p>
+  </footer>
+</main>
+
+<script>
+  const NAMES = { FAVOUR: "Pro (FAVOUR)", AGAINST: "Anti (AGAINST)", NONE: "Unrelated / neutral (NONE)" };
+  const SCRIPTS = { devanagari: "Devanagari", bengali: "Bengali", latin: "Latin", mixed: "Mixed scripts", other: "Other", empty: "Empty" };
+  // Hand-written demo sentences (not taken from any dataset).
+  const EXAMPLES = [
+    ["Hindi", "हर साल गर्मी बढ़ती जा रही है, हमें जलवायु परिवर्तन को गंभीरता से लेना होगा।"],
+    ["Hindi", "ग्लोबल वार्मिंग सब बकवास है, मौसम तो हमेशा से ऐसे ही बदलता रहा है।"],
+    ["Hindi", "आज का मैच किसने देखा? बहुत मज़ा आया।"],
+    ["Bengali", "জলবায়ু পরিবর্তন সত্যিই একটা বড় বিপদ, এখনই আমাদের ব্যবস্থা নিতে হবে।"],
+    ["Bengali", "বিশ্ব উষ্ণায়ন নিয়ে এত ভয় দেখানোর কিছু নেই, এসব বাড়াবাড়ি।"],
+    ["Bengali", "ভিডিওটা খুব সুন্দর হয়েছে, পরের পর্বের অপেক্ষায় রইলাম।"],
+    ["English", "Floods and heatwaves every year now. Climate change is real and we need to act."],
+    ["English", "Global warming is a hoax pushed by politicians to raise taxes."],
+    ["English", "Which camera did you use to shoot this video?"]
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const text = $("text"), go = $("go");
+
+  function updateCount() { $("count").textContent = text.value.length + " / 5000"; }
+  text.addEventListener("input", updateCount);
+
+  const exBox = $("examples");
+  for (const [lang, sentence] of EXAMPLES) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ex";
+    const tag = document.createElement("b"); tag.textContent = lang;
+    b.append(tag, document.createTextNode(sentence));
+    b.addEventListener("click", () => { text.value = sentence; updateCount(); predict(); });
+    exBox.append(b);
+  }
+
+  function showError(msg) {
+    $("result").hidden = false;
+    $("label").textContent = ""; $("bars").textContent = "";
+    $("script").innerHTML = ""; const e = document.createElement("span");
+    e.className = "error"; e.textContent = msg; $("script").append(e);
+  }
+
+  function render(res) {
+    $("result").hidden = false;
+    $("label").textContent = NAMES[res.label] || res.label;
+    $("script").textContent = "Detected script: " + (SCRIPTS[res.script] || res.script);
+    const bars = $("bars"); bars.textContent = "";
+    const order = ["FAVOUR", "AGAINST", "NONE"].filter((l) => l in res.probs)
+      .concat(Object.keys(res.probs).filter((l) => !["FAVOUR", "AGAINST", "NONE"].includes(l)));
+    for (const lab of order) {
+      const p = res.probs[lab];
+      const wrap = document.createElement("div"); wrap.className = "bar";
+      const head = document.createElement("div"); head.className = "bar-head";
+      const n = document.createElement("span"); n.textContent = NAMES[lab] || lab;
+      const v = document.createElement("span"); v.textContent = (p * 100).toFixed(1) + "%";
+      head.append(n, v);
+      const track = document.createElement("div"); track.className = "track";
+      const fill = document.createElement("div"); fill.className = "fill " + lab;
+      track.append(fill); wrap.append(head, track); bars.append(wrap);
+      requestAnimationFrame(() => { fill.style.width = (p * 100).toFixed(1) + "%"; });
+    }
+  }
+
+  async function predict() {
+    const t = text.value;
+    if (!t.trim()) { showError("Please enter a comment first."); return; }
+    go.disabled = true; go.textContent = "Predicting...";
+    try {
+      const r = await fetch("/api/predict", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t })
+      });
+      const data = await r.json();
+      if (!r.ok) showError(data.error || "Request failed"); else render(data);
+    } catch (e) {
+      showError("Could not reach the server.");
+    } finally {
+      go.disabled = false; go.textContent = "Predict";
+    }
+  }
+  go.addEventListener("click", predict);
+  text.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) predict(); });
+
+  fetch("/api/info").then((r) => r.json()).then((i) => {
+    $("info").textContent = "Model: " + i.model_name + " | run: " + i.run_id +
+      " | trained on: " + (i.train_langs || []).join(", ") + " | device: " + i.device;
+  }).catch(() => { $("info").textContent = "Model info unavailable."; });
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+winner: muril_en_hi_bn | train=en+hi+bn | dev=en+hi+bn seed 43 (dev Macro-F1 0.6639) -> K:\NLP\runs\muril_en_hi_bn_s43_20261119-043226_33af8e
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   3%|▎         | 7/201 [00:00<00:03, 63.31it/s]Loading weights:   7%|▋         | 14/201 [00:00<00:03, 56.79it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 813.04it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   7%|▋         | 14/201 [00:00<00:01, 103.69it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 975.74it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   2%|▏         | 5/201 [00:00<00:03, 49.25it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1059.72it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:   3%|▎         | 7/201 [00:00<00:04, 47.97it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1036.10it/s]
+holdout (en+hi+bn, n=552): Macro-F1 0.7116, bal. acc 0.7103, per-lang bn=0.6782 en=0.7281 hi=0.7306
+test predictions per language:
+label  AGAINST  FAVOUR  NONE
+lang                        
+bn         137     219   144
+hi         121     249   130
+predictions: K:\NLP\predictions\muril_en_hi_bn_s43_20261119-043226_33af8e_test.csv
+submission_bn: K:\NLP\predictions\muril_en_hi_bn_s43_20261119-043226_33af8e_submission_bn.csv
+submission_hi: K:\NLP\predictions\muril_en_hi_bn_s43_20261119-043226_33af8e_submission_hi.csv

@@ -1,0 +1,22 @@
+# XLM-R-base, English + hi/bn translated train. Batch 8 x accum 2 (tight memory estimate); fallback freeze_embeddings: true.
+# Flat 3-way FAVOUR/AGAINST/NONE classifier. Batch sizes are UNVERIFIED on the 6 GB RTX 4050 until a
+# real run logs peak_gpu_mib (docs/research/2026-11-17-encoder-probe.md gives estimates only).
+model_name: FacebookAI/xlm-roberta-base
+train_langs: [en, hi, bn]
+max_len_train: 128      # longest English train row is 91 tokens (PIPELINE.md step 8)
+max_len_infer: 512      # test comments have a longer tail; dev rows are short
+batch_size: 8
+grad_accum: 2          # effective batch = batch_size * grad_accum = 16
+eval_batch_size: 32
+lr: 2.0e-5
+epochs: 5
+warmup_ratio: 0.1
+weight_decay: 0.01
+max_grad_norm: 1.0
+class_weighted: true    # inverse-frequency weights from TRAIN label counts only
+patience: 2             # epochs without a dev Macro-F1 gain before stopping
+seeds: [42, 43, 44]
+freeze_embeddings: true
+device: auto
+runs_dir: runs
+runs_log: ml_pipeline/runs.jsonl

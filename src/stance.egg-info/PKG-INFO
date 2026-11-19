@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: stance
+Version: 0.1.0
+Summary: Climate-change stance detection for Hindi and Bengali YouTube comments
+Requires-Python: >=3.11
+Requires-Dist: torch
+Requires-Dist: transformers
+Requires-Dist: scikit-learn
+Requires-Dist: pandas
+Requires-Dist: pyyaml
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: matplotlib; extra == "dev"
+Requires-Dist: marimo; extra == "dev"

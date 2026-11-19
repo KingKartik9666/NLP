@@ -1,0 +1,10 @@
+torch
+transformers
+scikit-learn
+pandas
+pyyaml
+
+[dev]
+pytest
+matplotlib
+marimo

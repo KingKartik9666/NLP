@@ -1,0 +1,280 @@
+{
+  "date": "2026-11-19T04:25:35",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "jobs": [
+    {
+      "src": "en",
+      "tgt": "hi",
+      "rows": 2602,
+      "distinct_texts": 2602,
+      "translated_now": 0,
+      "from_cache": 2602,
+      "segments_translated": 0,
+      "wall_s": 0.0,
+      "generate_s": 0.0,
+      "rows_per_s": null,
+      "segments_per_s": null
+    },
+    {
+      "src": "en",
+      "tgt": "bn",
+      "rows": 2602,
+      "distinct_texts": 2602,
+      "translated_now": 0,
+      "from_cache": 2602,
+      "segments_translated": 0,
+      "wall_s": 0.0,
+      "generate_s": 0.0,
+      "rows_per_s": null,
+      "segments_per_s": null
+    },
+    {
+      "src": "hi",
+      "tgt": "en",
+      "rows": 500,
+      "distinct_texts": 500,
+      "translated_now": 0,
+      "from_cache": 500,
+      "segments_translated": 0,
+      "wall_s": 0.0,
+      "generate_s": 0.0,
+      "rows_per_s": null,
+      "segments_per_s": null
+    },
+    {
+      "src": "bn",
+      "tgt": "en",
+      "rows": 500,
+      "distinct_texts": 500,
+      "translated_now": 0,
+      "from_cache": 500,
+      "segments_translated": 0,
+      "wall_s": 0.0,
+      "generate_s": 0.0,
+      "rows_per_s": null,
+      "segments_per_s": null
+    },
+    {
+      "src": "hi",
+      "tgt": "en",
+      "rows": 185,
+      "distinct_texts": 185,
+      "translated_now": 185,
+      "from_cache": 0,
+      "segments_translated": 224,
+      "wall_s": 5.22,
+      "generate_s": 4.86,
+      "rows_per_s": 35.43,
+      "segments_per_s": 42.9
+    },
+    {
+      "src": "bn",
+      "tgt": "en",
+      "rows": 185,
+      "distinct_texts": 185,
+      "translated_now": 185,
+      "from_cache": 0,
+      "segments_translated": 225,
+      "wall_s": 5.17,
+      "generate_s": 5.05,
+      "rows_per_s": 35.78,
+      "segments_per_s": 43.51
+    }
+  ],
+  "outputs": {
+    "train_hi.csv": {
+      "rows": 2233,
+      "blank_inputs": 0,
+      "empty_outputs_for_nonblank_input": 0,
+      "multi_segment_rows": 0,
+      "max_segments": 1,
+      "max_src_tokens": 75,
+      "hit_max_length": 4,
+      "src_truncated": 0,
+      "expected_script": "devanagari",
+      "out_script_counts": {
+        "devanagari": 2204,
+        "mixed": 27,
+        "other": 2
+      }
+    },
+    "dev_hi.csv": {
+      "rows": 185,
+      "blank_inputs": 0,
+      "empty_outputs_for_nonblank_input": 0,
+      "multi_segment_rows": 0,
+      "max_segments": 1,
+      "max_src_tokens": 63,
+      "hit_max_length": 0,
+      "src_truncated": 0,
+      "expected_script": "devanagari",
+      "out_script_counts": {
+        "devanagari": 182,
+        "mixed": 3
+      }
+    },
+    "holdout_hi.csv": {
+      "rows": 184,
+      "blank_inputs": 0,
+      "empty_outputs_for_nonblank_input": 0,
+      "multi_segment_rows": 0,
+      "max_segments": 1,
+      "max_src_tokens": 61,
+      "hit_max_length": 2,
+      "src_truncated": 0,
+      "expected_script": "devanagari",
+      "out_script_counts": {
+        "devanagari": 178,
+        "mixed": 5,
+        "other": 1
+      }
+    },
+    "train_bn.csv": {
+      "rows": 2233,
+      "blank_inputs": 0,
+      "empty_outputs_for_nonblank_input": 0,
+      "multi_segment_rows": 0,
+      "max_segments": 1,
+      "max_src_tokens": 75,
+      "hit_max_length": 2,
+      "src_truncated": 0,
+      "expected_script": "bengali",
+      "out_script_counts": {
+        "bengali": 2224,
+        "mixed": 9
+      }
+    },
+    "dev_bn.csv": {
+      "rows": 185,
+      "blank_inputs": 0,
+      "empty_outputs_for_nonblank_input": 0,
+      "multi_segment_rows": 0,
+      "max_segments": 1,
+      "max_src_tokens": 63,
+      "hit_max_length": 0,
+      "src_truncated": 0,
+      "expected_script": "bengali",
+      "out_script_counts": {
+        "bengali": 183,
+        "mixed": 2
+      }
+    },
+    "holdout_bn.csv": {
+      "rows": 184,
+      "blank_inputs": 0,
+      "empty_outputs_for_nonblank_input": 0,
+      "multi_segment_rows": 0,
+      "max_segments": 1,
+      "max_src_tokens": 61,
+      "hit_max_length": 1,
+      "src_truncated": 0,
+      "expected_script": "bengali",
+      "out_script_counts": {
+        "bengali": 181,
+        "mixed": 3
+      }
+    },
+    "test_en.csv[hi]": {
+      "rows": 500,
+      "blank_inputs": 0,
+      "empty_outputs_for_nonblank_input": 0,
+      "multi_segment_rows": 301,
+      "max_segments": 15,
+      "max_src_tokens": 258,
+      "hit_max_length": 4,
+      "src_truncated": 1,
+      "expected_script": "latin",
+      "out_script_counts": {
+        "latin": 500
+      }
+    },
+    "test_en.csv[bn]": {
+      "rows": 500,
+      "blank_inputs": 0,
+      "empty_outputs_for_nonblank_input": 0,
+      "multi_segment_rows": 324,
+      "max_segments": 20,
+      "max_src_tokens": 200,
+      "hit_max_length": 3,
+      "src_truncated": 0,
+      "expected_script": "latin",
+      "out_script_counts": {
+        "latin": 499,
+        "mixed": 1
+      }
+    },
+    "dev_hi_en.csv": {
+      "rows": 185,
+      "blank_inputs": 0,
+      "empty_outputs_for_nonblank_input": 0,
+      "multi_segment_rows": 27,
+      "max_segments": 5,
+      "max_src_tokens": 75,
+      "hit_max_length": 0,
+      "src_truncated": 0,
+      "expected_script": "latin",
+      "out_script_counts": {
+        "latin": 183,
+        "mixed": 2
+      }
+    },
+    "dev_bn_en.csv": {
+      "rows": 185,
+      "blank_inputs": 0,
+      "empty_outputs_for_nonblank_input": 0,
+      "multi_segment_rows": 29,
+      "max_segments": 5,
+      "max_src_tokens": 67,
+      "hit_max_length": 0,
+      "src_truncated": 0,
+      "expected_script": "latin",
+      "out_script_counts": {
+        "latin": 183,
+        "mixed": 2
+      }
+    }
+  },
+  "gpu_peak": {
+    "en-indic": {
+      "max_allocated_gb": 0.551,
+      "max_reserved_gb": 0.568
+    },
+    "indic-en": {
+      "max_allocated_gb": 2.107,
+      "max_reserved_gb": 2.556
+    }
+  },
+  "load_s": {
+    "en-indic": 4.45,
+    "indic-en": 1.13
+  },
+  "settings": {
+    "en-indic": {
+      "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "dtype": "torch.float16",
+      "num_beams": 4,
+      "max_length": 256,
+      "max_src_tokens": 200,
+      "split_policy": "over_budget",
+      "impl": "stance.translate/1"
+    },
+    "indic-en": {
+      "model": "ai4bharat/indictrans2-indic-en-dist-200M",
+      "revision": "d66a2122ad6d28184f3dc3797b652bd80ae3f65f",
+      "dtype": "torch.float16",
+      "num_beams": 4,
+      "max_length": 256,
+      "max_src_tokens": 200,
+      "split_policy": "sentences",
+      "impl": "stance.translate/1"
+    }
+  },
+  "oom_retries": {
+    "en-indic": 0,
+    "indic-en": 0
+  },
+  "total_s": 16.38,
+  "cache_rows_after": 6574
+}

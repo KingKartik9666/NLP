@@ -1,0 +1,12 @@
+removed_id,kept_id,reason,scope,label_removed,labels_in_group
+gwsd:3_0_t34,gwsd:1_3_t19,exact,within,AGAINST,AGAINST
+gwsd:1_5_t6,gwsd:1_5_t4,exact,within,FAVOUR,FAVOUR
+gwsd:2_7_t19,gwsd:1_8_t13,exact,within,FAVOUR,FAVOUR
+gwsd:4_1_t31,gwsd:1_8_t29,exact,within,AGAINST,AGAINST
+gwsd:4_3_t4,gwsd:2_3_t29,normalized_after_mojibake_repair,within,AGAINST,AGAINST
+gwsd:3_1_t9,gwsd:2_4_t1,exact,within,FAVOUR,FAVOUR
+gwsd:2_8_t17,gwsd:2_7_t1,exact,within,NONE,NONE
+gwsd:3_8_t16,gwsd:3_0_t14,exact,within,AGAINST,AGAINST
+gwsd:3_6_t13,,conflicting_labels,within,NONE,FAVOUR|NONE
+gwsd:4_5_t4,,conflicting_labels,within,FAVOUR,FAVOUR|NONE
+semeval:699,semeval:698,normalized,within,FAVOUR,FAVOUR

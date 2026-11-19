@@ -1,0 +1,87 @@
+{
+ "train_cleaning": {
+  "gwsd": {
+   "rows": 2040,
+   "rows_with_mojibake_before": 69,
+   "rows_changed_by_ooxml_unescape": 0,
+   "rows_changed_by_repair": 69,
+   "rows_changed_by_residue_strip": 0,
+   "rows_with_mojibake_after": 0,
+   "rows_text_changed_vs_plain_normalize": 69,
+   "rows_empty_after_cleaning": 0
+  },
+  "semeval2016": {
+   "rows": 563,
+   "rows_with_mojibake_before": 0,
+   "rows_changed_by_ooxml_unescape": 0,
+   "rows_changed_by_repair": 0,
+   "rows_changed_by_residue_strip": 0,
+   "rows_with_mojibake_after": 0,
+   "rows_text_changed_vs_plain_normalize": 0,
+   "rows_empty_after_cleaning": 0
+  }
+ },
+ "train_rows_deleted_empty_after_cleaning": [],
+ "groups_same_partition_after_cleaning": true,
+ "normalized_text_duplicate_rows_after_cleaning": [],
+ "pool_x_source_x_label": {
+  "heldout_pool|gwsd": {
+   "NONE": 85,
+   "FAVOUR": 76,
+   "AGAINST": 39
+  },
+  "heldout_pool|semeval2016": {
+   "FAVOUR": 123,
+   "NONE": 35,
+   "AGAINST": 11
+  },
+  "train_pool|gwsd": {
+   "NONE": 786,
+   "FAVOUR": 697,
+   "AGAINST": 357
+  },
+  "train_pool|semeval2016": {
+   "FAVOUR": 211,
+   "NONE": 168,
+   "AGAINST": 15
+  }
+ },
+ "pool_rows": {
+  "train_pool": 2234,
+  "heldout_pool": 369
+ },
+ "test_trailing_rows_without_id_or_comment": {
+  "hi": 5,
+  "bn": 208
+ },
+ "test_cleaning": {
+  "bn": {
+   "rows": 500,
+   "rows_with_mojibake_before": 13,
+   "rows_changed_by_ooxml_unescape": 0,
+   "rows_changed_by_repair": 8,
+   "rows_changed_by_residue_strip": 7,
+   "rows_with_mojibake_after": 0,
+   "rows_text_changed_vs_plain_normalize": 13,
+   "rows_empty_after_cleaning": 0
+  },
+  "hi": {
+   "rows": 500,
+   "rows_with_mojibake_before": 12,
+   "rows_changed_by_ooxml_unescape": 2,
+   "rows_changed_by_repair": 10,
+   "rows_changed_by_residue_strip": 3,
+   "rows_with_mojibake_after": 0,
+   "rows_text_changed_vs_plain_normalize": 13,
+   "rows_empty_after_cleaning": 0
+  }
+ },
+ "test_rows": {
+  "hi": 500,
+  "bn": 500
+ },
+ "test_is_blank": {
+  "bn": 0,
+  "hi": 0
+ }
+}

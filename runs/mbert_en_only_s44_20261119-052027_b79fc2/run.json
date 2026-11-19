@@ -1,0 +1,198 @@
+{
+  "run_id": "mbert_en_only_s44_20261119-052027_b79fc2",
+  "timestamp": "2026-11-18T23:52:08+00:00",
+  "model": "bert-base-multilingual-cased",
+  "name": "mbert_en_only | train=en | dev=en+hi+bn",
+  "seed": 44,
+  "config_id": "1d98ebb9edcf",
+  "config": {
+    "name": "mbert_en_only",
+    "model_name": "google-bert/bert-base-multilingual-cased",
+    "labels": [
+      "FAVOUR",
+      "AGAINST",
+      "NONE"
+    ],
+    "train_langs": [
+      "en"
+    ],
+    "max_len_train": 128,
+    "max_len_infer": 512,
+    "batch_size": 16,
+    "grad_accum": 1,
+    "lr": 2e-05,
+    "epochs": 5,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01,
+    "class_weighted": true,
+    "patience": 2,
+    "eval_batch_size": 32,
+    "max_grad_norm": 1.0,
+    "freeze_embeddings": false,
+    "seed": 44,
+    "train_fingerprint": "79f43ce8f402032d678563782038ddffabf215901cee335d8b01b1050e45b74e",
+    "dev_fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749"
+  },
+  "train": {
+    "files": {
+      "train.csv": "03b2e9a0d68ae6648727992694234bac8458573668f7a167d5bdc0fa318d3567"
+    },
+    "n_rows": 2233,
+    "langs": {
+      "en": 2233
+    },
+    "fingerprint": "79f43ce8f402032d678563782038ddffabf215901cee335d8b01b1050e45b74e",
+    "label_counts": {
+      "FAVOUR": 908,
+      "AGAINST": 371,
+      "NONE": 954
+    }
+  },
+  "dev": {
+    "files": {
+      "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248",
+      "dev_hi.csv": "29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4",
+      "dev_bn.csv": "4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742"
+    },
+    "n_rows": 555,
+    "langs": {
+      "bn": 185,
+      "en": 185,
+      "hi": 185
+    },
+    "fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749",
+    "metrics": {
+      "macro_f1": 0.5185084376701143,
+      "balanced_accuracy": 0.5403703703703704,
+      "accuracy": 0.5477477477477477,
+      "support": 555,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.796875,
+          "recall": 0.51,
+          "f1": 0.6219512195121951,
+          "support": 300
+        },
+        "AGAINST": {
+          "precision": 0.3804347826086957,
+          "recall": 0.4666666666666667,
+          "f1": 0.41916167664670656,
+          "support": 75
+        },
+        "NONE": {
+          "precision": 0.4280442804428044,
+          "recall": 0.6444444444444445,
+          "f1": 0.5144124168514412,
+          "support": 180
+        }
+      },
+      "confusion": [
+        [
+          153,
+          26,
+          121
+        ],
+        [
+          6,
+          35,
+          34
+        ],
+        [
+          33,
+          31,
+          116
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.42133991938561016,
+          "balanced_accuracy": 0.4633333333333333,
+          "accuracy": 0.4540540540540541,
+          "support": 185
+        },
+        "en": {
+          "macro_f1": 0.6744117740957124,
+          "balanced_accuracy": 0.6833333333333335,
+          "accuracy": 0.7027027027027027,
+          "support": 185
+        },
+        "hi": {
+          "macro_f1": 0.45431812741082633,
+          "balanced_accuracy": 0.47444444444444445,
+          "accuracy": 0.4864864864864865,
+          "support": 185
+        }
+      }
+    }
+  },
+  "notes": "",
+  "kind": "encoder",
+  "run_dir": "K:\\NLP\\runs\\mbert_en_only_s44_20261119-052027_b79fc2",
+  "device": "cuda",
+  "best_epoch": 5,
+  "epochs_run": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0336392029379176,
+      "dev_macro_f1": 0.3986914576643523,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.3524904959916997,
+        "en": 0.4700483154828123,
+        "hi": 0.3762538521453486
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.8062428136978029,
+      "dev_macro_f1": 0.4813899425826948,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.42732062458089853,
+        "en": 0.5756985644780711,
+        "hi": 0.43348058591025346
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5304697155418601,
+      "dev_macro_f1": 0.45375811612925016,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.35315743973267777,
+        "en": 0.6192272242926715,
+        "hi": 0.3728135932033983
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.32338901351932126,
+      "dev_macro_f1": 0.5083481377231233,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.4220286488579171,
+        "en": 0.6418676707183537,
+        "hi": 0.4550324675324675
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.19976198963363823,
+      "dev_macro_f1": 0.5185084376701143,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.42133991938561016,
+        "en": 0.6744117740957124,
+        "hi": 0.45431812741082633
+      }
+    }
+  ],
+  "class_weights": {
+    "FAVOUR": 0.8197503685951233,
+    "AGAINST": 2.00628924369812,
+    "NONE": 0.7802236080169678
+  },
+  "frozen_params": 0,
+  "peak_gpu_mib": 3444.48486328125,
+  "wall_time_s": 102.6,
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.23.0"
+  }
+}

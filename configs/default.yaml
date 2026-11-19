@@ -1,0 +1,15 @@
+# Stance task configuration. Column names are placeholders until the instructor's
+# dataset is inspected (pipeline step 1); change them here, never in code.
+labels: [FAVOUR, AGAINST, NONE]
+label_aliases:
+  FAVOR: FAVOUR
+  NEUTRAL: NONE
+columns:
+  id: id
+  text: text
+  label: label
+  lang: lang
+max_len: 128
+seed: 42
+# Submission CSV header (id column, label column). Confirm against the track's brief before submitting.
+submission_header: [ID, Label]

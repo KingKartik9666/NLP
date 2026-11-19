@@ -1,0 +1,23 @@
+# Third-party and raw data: never commit (licences unclear or non-redistributable)
+data/external/
+data/raw/
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Excluded from the public repo at the user's request
+data/cache/translations.jsonl
+data/interim/train_en.csv
+data/processed/en_model.csv
+data/processed/train.csv
+data/processed/train_bn.csv
+data/processed/train_hi.csv
+docs/research/2026-11-17-dataset-hunt.md
+docs/research/2026-11-17-research-brief.md
+docs/research/2026-11-19-public-sources-check.md
+
+# Local training checkpoints exceed GitHub's per-file size limit
+runs/**/model.safetensors

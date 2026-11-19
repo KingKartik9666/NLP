@@ -1,0 +1,25 @@
+# IndicTrans2 translation settings (pipeline step 7). Read by stance.translate.load_translate_config.
+# Model revisions are pinned commit SHAs of the gated HF repos (resolved 2026-11-18).
+models:
+  en-indic:
+    name: ai4bharat/indictrans2-en-indic-dist-200M
+    revision: 2cfd0a20057756d756bf3e53528f492afc52f91a
+  indic-en:
+    name: ai4bharat/indictrans2-indic-en-dist-200M
+    revision: d66a2122ad6d28184f3dc3797b652bd80ae3f65f
+# float16 as in the official model-card example (fp32 and bf16 gave identical outputs to each other
+# on the cache check; fp16 differed on 1 near-tie greedy case, see docs/research/2026-11-18-translation.md).
+dtype: float16
+num_beams: 4           # model card uses 5; task default 4. 1 only if too slow (and say so).
+max_length: 256        # generation cap = the models' max_target_positions
+max_src_tokens: 200    # source budget per segment incl. 2 language tags + </s> (model limit 256)
+batch_size: 32         # segments per generate() call; halved automatically on CUDA OOM
+# How each source text is cut into segments before translation:
+#   sentences   = always split with indicnlp sentence_split(delim_pat=DELIM_PAT_NO_DANDA), as the
+#                 official IndicTrans2 engine's translate_paragraph does for Indic input;
+#   over_budget = translate the whole text, split into sentences only if it exceeds max_src_tokens.
+# Any segment still over max_src_tokens is cut into word windows that fit.
+split_policy:
+  en-indic: over_budget
+  indic-en: sentences
+cache_path: data/cache/translations.jsonl

@@ -1,0 +1,86 @@
+{
+ "seed": 42,
+ "rows": {
+  "train": 2233,
+  "dev": 185,
+  "holdout": 184
+ },
+ "counts_label_x_source": {
+  "train": {
+   "gwsd": {
+    "FAVOUR": 697,
+    "AGAINST": 356,
+    "NONE": 786
+   },
+   "semeval2016": {
+    "FAVOUR": 211,
+    "AGAINST": 15,
+    "NONE": 168
+   },
+   "total": {
+    "FAVOUR": 908,
+    "AGAINST": 371,
+    "NONE": 954
+   }
+  },
+  "dev": {
+   "gwsd": {
+    "FAVOUR": 38,
+    "AGAINST": 20,
+    "NONE": 42
+   },
+   "semeval2016": {
+    "FAVOUR": 62,
+    "AGAINST": 5,
+    "NONE": 18
+   },
+   "total": {
+    "FAVOUR": 100,
+    "AGAINST": 25,
+    "NONE": 60
+   }
+  },
+  "holdout": {
+   "gwsd": {
+    "FAVOUR": 38,
+    "AGAINST": 19,
+    "NONE": 43
+   },
+   "semeval2016": {
+    "FAVOUR": 61,
+    "AGAINST": 6,
+    "NONE": 17
+   },
+   "total": {
+    "FAVOUR": 99,
+    "AGAINST": 25,
+    "NONE": 60
+   }
+  }
+ },
+ "train_rows_removed_straddling": [
+  "gwsd:3_6_t9"
+ ],
+ "disjointness_checks": {
+  "id:train&dev": 0,
+  "id:train&holdout": 0,
+  "id:dev&holdout": 0,
+  "group:train&dev": 0,
+  "group:train&holdout": 0,
+  "group:dev&holdout": 0,
+  "normalized_text_casefold:train&dev": 0,
+  "normalized_text_casefold:train&holdout": 0,
+  "normalized_text_casefold:dev&holdout": 0,
+  "near_dup_key:train&dev": 0,
+  "near_dup_key:train&holdout": 0,
+  "near_dup_key:dev&holdout": 0
+ },
+ "guard": {
+  "status": "already registered (same fingerprint), left unchanged",
+  "state_file": "ml_pipeline\\.guard_state.json",
+  "n_test": 184,
+  "test_touches": 0,
+  "fingerprint": "6945fe5211cf7acb2ee4e0c9631b0ea1e4e76e02f1d46c25e2d45a6c3c15f5c3"
+ },
+ "figure": "06_split_balance.png: Label shares: train FAVOUR 40.7% / AGAINST 16.6% / NONE 42.7% (n=2,233); dev 54.1% / 13.5% / 32.4% (n=185); holdout 53.8% / 13.6% / 32.6% (n=184). Dev and holdout differ by at most 0.2 points on any label because both halves are stratified by label x source. Train differs most from holdout on FAVOUR (40.7% vs 53.8%) because the held-out pool contains SemEval test gold, which is FAVOUR-heavy; this is a real prior shift, so threshold or prior tuning on dev transfers to holdout but not necessarily to the hi/bn test comments. SemEval AGAINST has only 5 dev and 6 holdout rows, so per-source AGAINST metrics there are very noisy."
+}

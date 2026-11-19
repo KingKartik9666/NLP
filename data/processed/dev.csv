@@ -1,0 +1,186 @@
+id,text,label,source,group
+gwsd:1_0_t21,45 % of the general public view perceived global warming as caused by humans.,NONE,gwsd,g00014
+gwsd:1_0_t24,There is a danger that we can get used to global warming.,FAVOUR,gwsd,g00017
+gwsd:1_1_t19,I am hoping that the scientists and politicians who have been blindly demonizing carbon dioxide for 37 years will one day open their eyes and look at the evidence.,AGAINST,gwsd,g00041
+gwsd:1_1_t29,Air travel produces far more carbon emissions than train travel.,NONE,gwsd,g00052
+gwsd:1_2_t0,Global warming is not expected to end anytime soon.,FAVOUR,gwsd,g00060
+gwsd:1_2_t3,"If the media put global warming front and center on nightly newscasts and front pages and homepages, people would line up to fight the climate crisis.",FAVOUR,gwsd,g00083
+gwsd:1_3_t0,Progress in avoiding environmental regrets can come through constructive discussion of ways to cut risks and waste and to sustain a long-term energy quest that extends beyond fossil fuels even while they remain abundant and cheap.,FAVOUR,gwsd,g00090
+gwsd:1_3_t28,The globally averaged sea surface temperature for 2013 is among the 10 warmest on record.,FAVOUR,gwsd,g00111
+gwsd:1_5_t18,California’s forests emitted more carbon than they sequestered.,NONE,gwsd,g00160
+gwsd:1_6_t10,The global warming of the 1900s is caused by a rise in solar output.,AGAINST,gwsd,g00181
+gwsd:1_6_t17,The findings do not undermine global warming theory.,NONE,gwsd,g00188
+gwsd:1_6_t21,"After the most extensive and expensive global propaganda campaign, fewer people worry about a warming planet than did 25 years ago.",AGAINST,gwsd,g00193
+gwsd:1_6_t25,"The whole world will be devastated if we don’t stop burning fossil fuels immediately (if not sooner, since some say it’s too late and the world is already doomed).",FAVOUR,gwsd,g00197
+gwsd:1_6_t29,Global warming is a very serious problem.,FAVOUR,gwsd,g00201
+gwsd:1_7_t24,There has been no global warming for nearly 19 years.,AGAINST,gwsd,g00226
+gwsd:2_0_t6,"By the year 2100, floods like the ones caused by Sandy could become 1-in-20-year events.",FAVOUR,gwsd,g00335
+gwsd:2_1_t10,"Sea levels in the Chesapeake Bay are rising at twice the rate of the national average, due to geological sinking and climate change.",FAVOUR,gwsd,g00341
+gwsd:2_1_t28,This says no more about the validity of global warming theory than Einstein’s having shagged Marilyn Monroe says about the validity of his theory of relativity.,AGAINST,gwsd,g00360
+gwsd:2_1_t9,Antarctica glacier could collapse within decades and “ sink cities ” after the discovery of a 300-meter doomsday cavity lurking below the ice block.,NONE,gwsd,g00378
+gwsd:2_2_t33,The dust that is darkening the brilliant whiteness of the snow is heating up in the strong sun and melting the snow and ice.,FAVOUR,gwsd,g00406
+gwsd:2_2_t35,"The Arctic ice cap, which is thought to have lost an average of 12.9 billion tonnes of ice a year between 1992 and 2010 due to general warming, may be losing an extra 27 billion tonnes a year just because of dust, potentially adding several centimeters of sea-level rise by 2100.",FAVOUR,gwsd,g00408
+gwsd:2_2_t8,"While 64 percent of Americans think global warming is real and caused by human beings, only 44 percent of evangelicals do.",NONE,gwsd,g00417
+gwsd:2_3_t10,The reputational boost from Boeing efforts to reduce carbon emissions could help it win defense contracts.,NONE,gwsd,g00421
+gwsd:2_4_t33,Gas prices will not drop significantly because oil is a global commodity and those prices are largely set by international market forces.,NONE,gwsd,g00486
+gwsd:2_4_t35,"And for the sake of future generations, our generation must move toward a global compact to confront a changing climate before it is too late.",FAVOUR,gwsd,g00488
+gwsd:2_4_t9,The stark truth is that severe weather events alone will not cause global warming to pop to the top of the national agenda.,NONE,gwsd,g00498
+gwsd:2_5_t12,"Global warming made Sandy directly and unmistakably worse, because of its contribution to sea level rise.",FAVOUR,gwsd,g00503
+gwsd:2_5_t39,"On the warmest day this month, half the ice sheet’s surface is melting, double the norm for this time of year.",FAVOUR,gwsd,g00532
+gwsd:2_7_t28,"Sea surface temperatures in the region rise, producing an increase in average atmospheric moisture content.",NONE,gwsd,g00599
+gwsd:2_8_t29,"Global warming would cause rapid rises in food prices, causing severe consequences in poor countries.",FAVOUR,gwsd,g00639
+gwsd:2_9_t6,Atmospheric concentrations of carbon dioxide beyond 350 parts-per-million (ppm) could set off compounding feedback loops and so lock us into runaway climate change.,FAVOUR,gwsd,g00693
+gwsd:3_1_t31,Cosmic rays and the sun play an integral role in global warming.,NONE,gwsd,g00761
+gwsd:3_1_t32,"Global-warming science is an echo chamber in which, they contend, it is hard to get published if one does not accept the conventional wisdom that humans are heating up the planet.",AGAINST,gwsd,g00762
+gwsd:3_1_t38,The hidden health and environmental costs of using fossil fuels are far greater than previously thought.,FAVOUR,gwsd,g00768
+gwsd:3_2_t18,Our ways of inferring future rates of sea level rise from ice sheet melting is crude .,NONE,gwsd,g00785
+gwsd:3_3_t28,A warning sign that some scientists worry could mean global warming has passed an ominous tipping point.,FAVOUR,gwsd,g00836
+gwsd:3_4_t2,The fossil fuel industry may be emitting twice as much methane as previously thought.,NONE,gwsd,g00867
+gwsd:3_5_t25,"The global sea level rise is caused by two main factors: water expanding as it warms, and large-scale melting of glaciers and polar ice caps.",NONE,gwsd,g00913
+gwsd:3_5_t28,Human emissions of greenhouse gasses essentially control the future of surface melting in Antarctica.,FAVOUR,gwsd,g00916
+gwsd:3_6_t18,Global Warming is a theory and should be taught as such in our schools.,AGAINST,gwsd,g00944
+gwsd:3_7_t24,There may have been an orchestrated effort to mislead the public about the threat of global climate change.,AGAINST,gwsd,g00990
+gwsd:3_7_t29,"A real investment in getting off the fossil fuel addiction is far more likely to produce long-term, high-paying jobs than building the Keystone XL pipeline.",NONE,gwsd,g00995
+gwsd:3_7_t8,They tell us to reduce our carbon emissions.,NONE,gwsd,g01011
+gwsd:3_8_t10,Carbon footprint calculations do not take into account the emissions produced by goods that are imported into countries.,NONE,gwsd,g01015
+gwsd:3_8_t31,Radical innovation in low-carbon energy technology is critical to long term climate mitigation.,FAVOUR,gwsd,g01037
+gwsd:3_9_t33,The adjustments are made to account for shifting patterns of climate-data collection (the same adjustments are among the targets of those challenging global warming evidence).,NONE,gwsd,g01079
+gwsd:4_0_t19,Global warming could open new holes in Earth 's ozone layer at latitudes that until now have seemed immune to the ozone destruction that recurs over Antarctica and the Arctic.,FAVOUR,gwsd,g01103
+gwsd:4_0_t28,"Human-created carbon emissions are steadily melting more ice, creating more dangerous sea level rise, stressing ecosystems around the globe and creating more ocean acidification, from oceans absorbing more C02, posing “ a fundamental challenge to marine organisms and ecosystems.",FAVOUR,gwsd,g01113
+gwsd:4_0_t42,"Existing national pledges to restrict greenhouse gas emissions are insufficient to limit warming to 2 degrees Celsius (3.6 Fahrenheit) above pre-industrial times, a U.N. ceiling set in 2010 to limit heatwaves, floods, storms and rising seas.",FAVOUR,gwsd,g01129
+gwsd:4_1_t22,There are still large uncertainties in discerning global trends in observed droughts.,NONE,gwsd,g01152
+gwsd:4_2_t12,"Science doesn't know how bad the greenhouse effect is ""and that global warming is"" enmeshed in scientific uncertainty.",AGAINST,gwsd,g01185
+gwsd:4_3_t1,It is premature to conclude that human activities — and particularly greenhouse gas emissions that cause global warming — have already had a detectable impact on Atlantic hurricane or global tropical cyclone activity.,NONE,gwsd,g01227
+gwsd:4_3_t25,There is not one science or environment correspondent attached to any mainstream media publication prepared to do their due diligence on global warming scare stories.,AGAINST,gwsd,g01244
+gwsd:4_3_t26,"When liberals talk about the dire threat of global warming, liberals’re actually seizing opportunistically on the issue.",AGAINST,gwsd,g01245
+gwsd:4_3_t27,"If we create the right environment for innovation, we can accelerate the pace of progress, develop and deploy new solutions, and eventually provide everyone with reliable, affordable energy that is carbon free.",NONE,gwsd,g01246
+gwsd:4_3_t37,Climate scientists can't attribute a single weather event like the Chinese heat wave to man-made global warming.,AGAINST,gwsd,g01257
+gwsd:4_4_t1,"Averaged over the period, sea-surface temperatures in the eastern equatorial Pacific are cooler than normal.",NONE,gwsd,g01271
+gwsd:4_4_t21,Carbon dioxide has a fundamentally different mode of warming than natural climate change.,NONE,gwsd,g01284
+gwsd:4_4_t43,"Together, we've held our carbon emissions to levels not seen in about 20 years.",NONE,gwsd,g01308
+gwsd:4_5_t13,The impact of urban heat on rising global average temperatures is tiny.,AGAINST,gwsd,g01320
+gwsd:4_5_t19,Alarmists about global warming are trying to gain more power over the economy and our lives.,AGAINST,gwsd,g01326
+gwsd:4_5_t24,"It is important to emphasize the distinction between pollutants and carbon dioxide, a naturally occurring component of the earth’s atmosphere.",NONE,gwsd,g01332
+gwsd:4_5_t32,Environmentalists concern is not just that the trillions devoted to rescuing the global financial system mean less cash for the climate-change agenda.,NONE,gwsd,g01341
+gwsd:4_6_t28,Doing something about climate change is loving our global neighbor.,FAVOUR,gwsd,g01380
+gwsd:4_6_t32,"The loss of Arctic sea ice, which bears rely on for hunting and denning, is accelerating to record levels due to global warming.",FAVOUR,gwsd,g01385
+gwsd:4_6_t34,"The rise of the sea would not likely exceed three feet in that period, and would probably be less.",NONE,gwsd,g01387
+gwsd:4_6_t36,This is especially true of the fossil fuel which for years has been vilified by eco-campaigners as the dirtiest of them all.,AGAINST,gwsd,g01389
+gwsd:4_6_t40,"To get any improvement in ice forecasting, you really have to improve weather forecasting in the Arctic.",NONE,gwsd,g01394
+gwsd:4_7_t15,Lindzen’s scientific case against the man-made global warming scare is essentially this.,NONE,gwsd,g01411
+gwsd:4_7_t17,"The truth is, we don't really have a good regional or global estimate of emissions from these fires.",NONE,gwsd,g01413
+gwsd:4_7_t23,Mr. Trump is pulling the United States out of the landmark Paris agreement on fighting global warming.,NONE,gwsd,g01420
+gwsd:4_7_t3,"Better understanding of local scenarios, not just global modeling that looks at steady increases in world-wide temperatures, is needed to pinpoint climate change’s impact on people and livelihoods.",NONE,gwsd,g01427
+gwsd:4_8_t11,"During this century, half of the energy the world needs will come from fossil fuels.",NONE,gwsd,g01452
+gwsd:4_8_t27,A domino effect will kick in if global temperatures rise.,FAVOUR,gwsd,g01469
+gwsd:4_8_t3,Whatever it takes to decarbonize the global economy rapidly.,FAVOUR,gwsd,g01472
+gwsd:4_8_t30,"The main responsibility to cut emissions lies with developed nations, which had a headstart in sparking global warming.",FAVOUR,gwsd,g01473
+gwsd:4_8_t37,It's delusional to propose a carbon tax right now.,AGAINST,gwsd,g01480
+gwsd:4_8_t39,Buildings should “reduce gender-discriminating bias in thermal comfort” because setting temperatures at slightly warmer levels can help combat global warming.,FAVOUR,gwsd,g01482
+gwsd:4_9_t1,Recent hurricane activity had not been made more severe by global warming.,AGAINST,gwsd,g01495
+gwsd:4_9_t17,The missed deadline underscores the disdain with which the Trump administration views the worldwide effort to rein in global warming.,FAVOUR,gwsd,g01503
+gwsd:5_0_t49,Republicans need to appeal to young people who support the climate scare.,AGAINST,gwsd,g01583
+gwsd:5_1_t39,Delhi hit its coldest temperature of the season Saturday as the mercury plummeted to 2.4 degrees Celsius in the morning.,NONE,gwsd,g01622
+gwsd:5_3_t21,"When it comes to climate change, insurers may respond by setting premiums so high that insurance in many parts of the country becomes unaffordable.",NONE,gwsd,g01703
+gwsd:5_4_t18,Mr. Colson had been converting to electric heat to fulfill his commitment to migrating the planet away from fossil fuels.,NONE,gwsd,g01749
+gwsd:5_5_t3,Climate change and receding Arctic ice is forcing wild animals out of their traditional hunting grounds.,FAVOUR,gwsd,g01812
+gwsd:5_5_t30,"His antipathy toward action on climate change has contributed to what they consider a hands-off response to the fires, treating them as a tragedy rather than a turning point.",NONE,gwsd,g01813
+gwsd:5_6_t23,Climate change is a global emergency.,FAVOUR,gwsd,g01855
+gwsd:5_6_t5,Climate alarmists necessarily demonize American patriots.,AGAINST,gwsd,g01884
+gwsd:5_7_t1,Coal would have to be phased out even before the Paris Agreement to combat climate change.,FAVOUR,gwsd,g01890
+gwsd:5_7_t18,There's no one way to talk to people about climate change.,NONE,gwsd,g01899
+gwsd:5_7_t31,"I hadn't really thought about the connections between migration, immigration and climate because the common narratives hadn't made climate appear relevant to black and brown people at all.",NONE,gwsd,g01914
+gwsd:5_8_t25,Almost all climate scientists think global warming is happening.,FAVOUR,gwsd,g01957
+gwsd:5_8_t27,"224 of the 386 ""climate change contrarians"" quoted by the media have at least one publication in peer-reviewed scientific journals.",NONE,gwsd,g01959
+gwsd:5_8_t9,The carbon impact increased sixfold over the period.,FAVOUR,gwsd,g01988
+gwsd:5_9_t10,I'm proud to stand with young people in Iowa and around the world today in their climate strikes.,FAVOUR,gwsd,g01991
+gwsd:5_9_t13,Climate change could cause the next financial crisis.,FAVOUR,gwsd,g01994
+gwsd:5_9_t35,The things we do to reduce greenhouse gas pollution from transportation also deliver enormous benefits to public health and the economy.,FAVOUR,gwsd,g02018
+gwsd:5_9_t41,American diplomacy can convince the communist country to buck its own self-interest in favor of global climate alarmism.,AGAINST,gwsd,g02025
+gwsd:5_9_t47,"Many young adults have become anxious about whether to have children, given issues related to climate change.",NONE,gwsd,g02031
+gwsd:5_9_t49,Steyer would declare a climate emergency on his first day in office and positioned himself as the candidate most focused on climate change.,NONE,gwsd,g02033
+semeval:10223,<user> Stocker: Fish catch potential could drop by as much as 50% in some areas due to oceanacidification. CFCC15,FAVOUR,semeval2016,g02435
+semeval:10224,"...a longer memory, and a sterner sense of justice than we do. -W.Berry",NONE,semeval2016,g02436
+semeval:10226,"<user> Bony: Extreme weather events (heat waves, drought, flooding, windstorms) made more frequent/intense by CFCC15",FAVOUR,semeval2016,g02438
+semeval:10229,It literarly just took me 10 minutes to get in a bus because an old lady just had to go in front of everyone...,NONE,semeval2016,g02441
+semeval:10230,"Grubb: state of energy: shift US & EU from net-producer to net-importer of emissions"" CCFC15 journey2015",FAVOUR,semeval2016,g02442
+semeval:10231,Interesting speaker Maarten Van Aalst <user> how their humanitarian experience can help Climate scientists CCFC15,FAVOUR,semeval2016,g02443
+semeval:10235,<user> we Have to talk about new normals,NONE,semeval2016,g02447
+semeval:10240,"<user> Yes, you shouldn't. But, stop killing animals is not the only reason to become a vegan - stopfamine behealthy",NONE,semeval2016,g02452
+semeval:10242,.<user> <user> Yay! We'd love to convert to solar power! PG&E plan to raise our rates again. ActOnClimate p2,FAVOUR,semeval2016,g02454
+semeval:10243,rsaeconomy: tax can surely play a greater role in helping richer countries slow emissions and poor countries transition.,FAVOUR,semeval2016,g02455
+semeval:10244,It's raining and feels like fall I don't know what kinda summer this is isReal,FAVOUR,semeval2016,g02456
+semeval:10246,<user> what's the plan for getting job-creating big green energy corps located here in alberta? taxbreaks jobs,FAVOUR,semeval2016,g02458
+semeval:10249,"<user> HS2 does too much damage to local communities + to the environment,they use 60% more fuel than regular trains.",FAVOUR,semeval2016,g02461
+semeval:10253,Eager to learn at the Modern Prosperity event at the <user> hosted by <user> carbonpricing jobsjusticeclimate,FAVOUR,semeval2016,g02465
+semeval:10259,It's most exciting to witness a major development! <user>,NONE,semeval2016,g02471
+semeval:10260,We are causing the ice masses of Earth to melt at an alarming rate.,FAVOUR,semeval2016,g02472
+semeval:10263,"<user> Indigenous ppl will save the country, if it's not too late.",NONE,semeval2016,g02475
+semeval:10265,<user> Seems the marine animals are finally declaring war on man due to man-made environmental destruction.,FAVOUR,semeval2016,g02477
+semeval:10266,Seems I may yet get my Climate Apocalypse >:) You fucking morons! Shenhua LNPFAIL keepitintheground,FAVOUR,semeval2016,g02478
+semeval:10267,The Weather app keeps taunting us with rain. PNW drought,NONE,semeval2016,g02479
+semeval:10268,What do you do to help reverse climate change? Tweet your tips to inspire others! Tip SavePolarBear,FAVOUR,semeval2016,g02480
+semeval:10269,"You know things are pretty out of control when you're happy to have ""only"" 30 degrees C indoor and it feels good.",FAVOUR,semeval2016,g02481
+semeval:10270,Haven't moved an inch since yesterday. bcpoli vancouver bcwildfire yvr realrenewables,NONE,semeval2016,g02482
+semeval:10272,Will the world place sanctions on Australia for it's insane pursuit of new massive coal mines? UN auspol sanctions,FAVOUR,semeval2016,g02484
+semeval:10274,Climate change is my issue - make it yours Zim,FAVOUR,semeval2016,g02486
+semeval:10276,Counting down the days until my PhD starts 77 tephrochronology southernhemisphere chronology oxford,NONE,semeval2016,g02488
+semeval:10277,"Today Europe is breaking heat records, while Asia is breaking the lowest temperature records!! Should we not be concerned?!",FAVOUR,semeval2016,g02489
+semeval:10278,Paul Leadley Talking about biodiversity scenarios under h22 CFCC15,FAVOUR,semeval2016,g02490
+semeval:10279,Our cardboard city with <user> from <user> in our <user> youth club on Monday.,NONE,semeval2016,g02491
+semeval:10280,Dhakal: There is no silver bullet for solutions - each city has to devise own local/specific responses to CFCC15,FAVOUR,semeval2016,g02492
+semeval:10282,"Am not a Catholic, but the pope is spot on when it comes climate change & protecting the amazon forest.",FAVOUR,semeval2016,g02494
+semeval:10283,"Food and water security are intertwined: ""Adaptation costs water."" CFCC15 journey2015 L25",FAVOUR,semeval2016,g02495
+semeval:10285,Adaptation is something that reduces the negative impact or enhances the positive impact of CFCC15 Journey2015,FAVOUR,semeval2016,g02497
+semeval:10286,<user> tackles difficult challenges of growth needs and unemployment alongside CFCC15.,FAVOUR,semeval2016,g02498
+semeval:10287,"Much good to be had in the lead up to COP21. 2,200 researchers from over 100 countries, uniting to address global CFCC15",FAVOUR,semeval2016,g02499
+semeval:10289,"Obama said ""can't prevent oil exploration completely"" in the Arctic, is ""setting the highest possible standards=BS shellno",FAVOUR,semeval2016,g02501
+semeval:10290,<user> Tuvalu has been at the forefront of dealing with consequences of climate change. They are realists auspol,FAVOUR,semeval2016,g02502
+semeval:10294,"avg house in US consumes 10,656 kWh per year 2006, Gore devoured nearly 221,000 kWh more than 20 X the nat average. onpoli",FAVOUR,semeval2016,g02506
+semeval:10297,We blame cities for the majority of CO2 emissions without acknowledging their vulnerability to CFCC15 journey2015 S2228,FAVOUR,semeval2016,g02509
+semeval:10300,<user> thank you for the follow Jim! I'm flattered!,NONE,semeval2016,g02512
+semeval:10301,<user> <user> Need hydro bill fix in ON so ppl won't use dirty alt fuels to heat homes. foodorheat onpoli,FAVOUR,semeval2016,g02513
+semeval:10302,Asthma is hitting our communities hard in Chicago says <user> Kim Wasserman cleanair4kids Latinos,FAVOUR,semeval2016,g02514
+semeval:10303,The extreme humidity and heat right now might kill me and it's only 10a.m. FloridaProblems,FAVOUR,semeval2016,g02515
+semeval:10309,"Actually on second thoughts, it's pretty bloody terrifying climatecrisis ISS15",FAVOUR,semeval2016,g02521
+semeval:10310,Gone are the days where we would get temperatures of Min -2 and Max 5 in Cape Town,FAVOUR,semeval2016,g02522
+semeval:10312,Mission:Climate @ home > Run your dishwasher only if it's full. (by <user>) Tip ActOnClimate,FAVOUR,semeval2016,g02524
+semeval:10315,<user> <user> <user> 2014 was hottest year on record. Looks like 2015 is going to break that record.,FAVOUR,semeval2016,g02527
+semeval:10316,Climate Change Deniers are Like Pre Historic Cave Dwellers: California Governor Jerry Brown CSOTA uspoli cdnpoli,FAVOUR,semeval2016,g02528
+semeval:10318,The biggest terror threat in the World is climate change drought floods,FAVOUR,semeval2016,g02530
+semeval:10321,<user> Republicans don't care about the environment all together. They deny this fact.,FAVOUR,semeval2016,g02533
+semeval:10322,<user> Reminds me of Nottingham in the early 1960's ActOnClimate,FAVOUR,semeval2016,g02534
+semeval:10323,"<user> Jason Berry says he discusses that while $$ would buy a big pipe, maybe that won't work w ResilientChicago",NONE,semeval2016,g02535
+semeval:10326,Why is Stephen Harper or representative not at costa Does he not care about the environment? cdnpoli environment,FAVOUR,semeval2016,g02538
+semeval:10327,RT <user>: Thanks to everyone in Maine who contacted their legislators in support of energyefficiency funding! MEpoli,FAVOUR,semeval2016,g02539
+semeval:10328,We're Committed to Green in Our Dreams: <user>. What'll Drive Change is Power of Parents & Grandparents CSOTA,FAVOUR,semeval2016,g02540
+semeval:10330,<user> ice cracking in the summer?? SO ALARMING. climatechangehoax,AGAINST,semeval2016,g02542
+semeval:10331,Its July 8th.. I have clean clothes... I just put jeans on though.,NONE,semeval2016,g02543
+semeval:10333,"I understand the rain, but it is only about 60 degrees right now..... It is never 60 degrees in July....",FAVOUR,semeval2016,g02545
+semeval:10334,.<user>'s presentation on shifting the public narrative in a hostile environment should be good anzca2015,NONE,semeval2016,g02546
+semeval:10335,67 degrees Fahrenheit on July 8th. I love this weather! PureMichigan,NONE,semeval2016,g02547
+semeval:10336,coalmining & destruction of our ability to live on earth is so stupid. Don't kill our species habitat duh Shenhua,FAVOUR,semeval2016,g02548
+semeval:10337,<user> <user> how about you give me TWO SENTENCES about climate instead of ending with a bs whale story.,FAVOUR,semeval2016,g02549
+semeval:10338,Someone send some chicken soup or some '80s Conan comics to <user> he's under the weather & noone wants to be there,NONE,semeval2016,g02550
+semeval:10341,"ClimateChangeDefinitions ""settled science"" = flawed computer models with jiggered data to force a predefined conclusion.",AGAINST,semeval2016,g02553
+semeval:10347,Climate change has already cut into the global food supply and is fuelling wars &natural disasters FoodFactsWithHeroRadio,FAVOUR,semeval2016,g02559
+semeval:10348,<user> Still a larval theory. Still poorly modelled. Still unquantified. Still multi-factor. Still flummoxed by albedo.,AGAINST,semeval2016,g02560
+semeval:10349,Whole species Boomers GenerationX GenerationY GenZ Needs a vacation. 25 years on a Greek Island anyone? HumanExtinction,FAVOUR,semeval2016,g02561
+semeval:10354,UK homes & buildings need to be adapted to higher temperatures Daniel Johns <user> weetfEvents adaptation,FAVOUR,semeval2016,g02566
+semeval:10356,"$500,000 on flags in 12 months vs An Inter-Generational Rot that addresses ThingsToSpendMyTaxesOnOtherThanFlags",NONE,semeval2016,g02568
+semeval:10359,<user>: Will we change? That's the reason we are here. Be of good cheer. We're going to win this CSOTA,FAVOUR,semeval2016,g02571
+semeval:10360,Incredibly moving as a scientist weeps on <user> for the ocean & for our grandchildren's future ttp://bbc.in/1G9uil5,FAVOUR,semeval2016,g02572
+semeval:10365,<user> Rettet die Erde! Save the Earth!,FAVOUR,semeval2016,g02577
+semeval:10366,"<user> yes ironic that the alarmists are the actual ""deniers",AGAINST,semeval2016,g02578
+semeval:10367,<user> Hey Justin I will give you 50 cents if you stop talking about climate 'Change' Ottawa davidsuzuki cbc,AGAINST,semeval2016,g02579
+semeval:10369,"If we want a future for our/Canadian kids we all need to seriously wake the fuck up,No more talk only action Harper",FAVOUR,semeval2016,g02581
+semeval:10373,Sea Level Rise above 6 meters - what does that mean? It means 20 ft above current heights.,FAVOUR,semeval2016,g02585
+semeval:10375,We need governments and corporations to respond AND ordinary people to change our daily habits to consume less.,FAVOUR,semeval2016,g02587
+semeval:10377,Mission:Climate @ home > Take a shower instead of a bath Tip LoveOurPlanet,FAVOUR,semeval2016,g02589
+semeval:10379,"Growing concern of Pacific Islanders to adapt to sea level rise, increasing storminess; want to avoid becoming CC refugees",FAVOUR,semeval2016,g02591
+semeval:10380,<user> Everyone should learn this recipe - given summers are going to get warmer every year!,FAVOUR,semeval2016,g02592
+semeval:10381,Rec high temp for this date in Charlotte is 101*. That was set in 1926. T-models were the worst for dangerous emissions.,FAVOUR,semeval2016,g02593
+semeval:10384,If complaining about irrelevant problems were illegal maybe we could solve some of the important issues itsjustaflag,NONE,semeval2016,g02596
+semeval:10386,"Maybe we should start ""labelling every product"" made with its ""Environmental footprint""? Sooner or later we must act!",FAVOUR,semeval2016,g02598
+semeval:10387,If we touch Antarctica for one more reason other than to research the impact of us we would be insane! Democracy Goal?,FAVOUR,semeval2016,g02599
+semeval:10388,Wind power helped stabilize Texas' power grid during a 2014 cold snap that suddenly increased demand. ClimateHope Climate,FAVOUR,semeval2016,g02600

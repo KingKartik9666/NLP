@@ -1,0 +1,243 @@
+{
+  "selection_rule": "highest mean dev Macro-F1 (en+hi+bn dev, >= 3 seeds); best seed within it",
+  "ranking": [
+    {
+      "config_id": "ff7f9d4f946c",
+      "name": "muril_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+      "n_seeds": 3,
+      "mean_macro_f1": 0.6504489952735725,
+      "eligible": true
+    },
+    {
+      "config_id": "11c2ecb715be",
+      "name": "xlmr_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+      "n_seeds": 3,
+      "mean_macro_f1": 0.6347795638442052,
+      "eligible": true
+    },
+    {
+      "config_id": "9eb96c93091f",
+      "name": "xlmr_en_only | train=en | dev=en+hi+bn",
+      "n_seeds": 3,
+      "mean_macro_f1": 0.6132019826851721,
+      "eligible": true
+    },
+    {
+      "config_id": "83fb4a6df2ba",
+      "name": "mbert_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+      "n_seeds": 3,
+      "mean_macro_f1": 0.594433816451883,
+      "eligible": true
+    },
+    {
+      "config_id": "3c2fbc8c2431",
+      "name": "muril_en_only | train=en | dev=en+hi+bn",
+      "n_seeds": 3,
+      "mean_macro_f1": 0.5809066384257635,
+      "eligible": true
+    },
+    {
+      "config_id": "1d98ebb9edcf",
+      "name": "mbert_en_only | train=en | dev=en+hi+bn",
+      "n_seeds": 3,
+      "mean_macro_f1": 0.4870565947729702,
+      "eligible": true
+    }
+  ],
+  "winner": {
+    "run_id": "muril_en_hi_bn_s43_20261119-043226_33af8e",
+    "name": "muril_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+    "seed": 43,
+    "config_id": "ff7f9d4f946c",
+    "run_dir": "K:\\NLP\\runs\\muril_en_hi_bn_s43_20261119-043226_33af8e",
+    "dev_metrics": {
+      "macro_f1": 0.663943816698054,
+      "balanced_accuracy": 0.6725925925925926,
+      "accuracy": 0.7045045045045045,
+      "support": 555,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.8068965517241379,
+          "recall": 0.78,
+          "f1": 0.7932203389830509,
+          "support": 300
+        },
+        "AGAINST": {
+          "precision": 0.5529411764705883,
+          "recall": 0.6266666666666667,
+          "f1": 0.5875,
+          "support": 75
+        },
+        "NONE": {
+          "precision": 0.6111111111111112,
+          "recall": 0.6111111111111112,
+          "f1": 0.6111111111111112,
+          "support": 180
+        }
+      },
+      "confusion": [
+        [
+          234,
+          11,
+          55
+        ],
+        [
+          13,
+          47,
+          15
+        ],
+        [
+          43,
+          27,
+          110
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.6578082329396898,
+          "balanced_accuracy": 0.6666666666666666,
+          "accuracy": 0.6918918918918919,
+          "support": 185
+        },
+        "en": {
+          "macro_f1": 0.6793715722813077,
+          "balanced_accuracy": 0.6977777777777777,
+          "accuracy": 0.7189189189189189,
+          "support": 185
+        },
+        "hi": {
+          "macro_f1": 0.6540828998154052,
+          "balanced_accuracy": 0.6533333333333333,
+          "accuracy": 0.7027027027027027,
+          "support": 185
+        }
+      }
+    }
+  },
+  "holdout": {
+    "all": {
+      "macro_f1": 0.7116000255045646,
+      "balanced_accuracy": 0.7102918069584736,
+      "accuracy": 0.7355072463768116,
+      "support": 552,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.7832167832167832,
+          "recall": 0.7542087542087542,
+          "f1": 0.7684391080617495,
+          "support": 297
+        },
+        "AGAINST": {
+          "precision": 0.6714285714285714,
+          "recall": 0.6266666666666667,
+          "f1": 0.6482758620689655,
+          "support": 75
+        },
+        "NONE": {
+          "precision": 0.6887755102040817,
+          "recall": 0.75,
+          "f1": 0.7180851063829787,
+          "support": 180
+        }
+      },
+      "confusion": [
+        [
+          224,
+          15,
+          58
+        ],
+        [
+          25,
+          47,
+          3
+        ],
+        [
+          37,
+          8,
+          135
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.6781687846203974,
+          "balanced_accuracy": 0.6856902356902358,
+          "accuracy": 0.7065217391304348,
+          "support": 184
+        },
+        "en": {
+          "macro_f1": 0.7280551266655229,
+          "balanced_accuracy": 0.7281818181818182,
+          "accuracy": 0.75,
+          "support": 184
+        },
+        "hi": {
+          "macro_f1": 0.7305677952999381,
+          "balanced_accuracy": 0.717003367003367,
+          "accuracy": 0.75,
+          "support": 184
+        }
+      }
+    },
+    "en_only": {
+      "macro_f1": 0.7280551266655229,
+      "balanced_accuracy": 0.7281818181818182,
+      "accuracy": 0.75,
+      "support": 184,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.7647058823529411,
+          "recall": 0.7878787878787878,
+          "f1": 0.7761194029850746,
+          "support": 99
+        },
+        "AGAINST": {
+          "precision": 0.6538461538461539,
+          "recall": 0.68,
+          "f1": 0.6666666666666666,
+          "support": 25
+        },
+        "NONE": {
+          "precision": 0.7678571428571429,
+          "recall": 0.7166666666666667,
+          "f1": 0.7413793103448276,
+          "support": 60
+        }
+      },
+      "confusion": [
+        [
+          78,
+          8,
+          13
+        ],
+        [
+          8,
+          17,
+          0
+        ],
+        [
+          16,
+          1,
+          43
+        ]
+      ],
+      "per_language": {}
+    }
+  },
+  "test_prediction_counts": {
+    "bn": {
+      "AGAINST": 137,
+      "FAVOUR": 219,
+      "NONE": 144
+    },
+    "hi": {
+      "AGAINST": 121,
+      "FAVOUR": 249,
+      "NONE": 130
+    }
+  },
+  "files": {
+    "predictions": "K:\\NLP\\predictions\\muril_en_hi_bn_s43_20261119-043226_33af8e_test.csv",
+    "submission_bn": "K:\\NLP\\predictions\\muril_en_hi_bn_s43_20261119-043226_33af8e_submission_bn.csv",
+    "submission_hi": "K:\\NLP\\predictions\\muril_en_hi_bn_s43_20261119-043226_33af8e_submission_hi.csv"
+  }
+}

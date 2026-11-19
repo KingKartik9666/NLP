@@ -1,0 +1,198 @@
+{
+  "run_id": "xlmr_en_only_s42_20261119-052220_5fe94f",
+  "timestamp": "2026-11-18T23:53:47+00:00",
+  "model": "xlm-roberta-base",
+  "name": "xlmr_en_only | train=en | dev=en+hi+bn",
+  "seed": 42,
+  "config_id": "9eb96c93091f",
+  "config": {
+    "name": "xlmr_en_only",
+    "model_name": "FacebookAI/xlm-roberta-base",
+    "labels": [
+      "FAVOUR",
+      "AGAINST",
+      "NONE"
+    ],
+    "train_langs": [
+      "en"
+    ],
+    "max_len_train": 128,
+    "max_len_infer": 512,
+    "batch_size": 8,
+    "grad_accum": 2,
+    "lr": 2e-05,
+    "epochs": 5,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01,
+    "class_weighted": true,
+    "patience": 2,
+    "eval_batch_size": 32,
+    "max_grad_norm": 1.0,
+    "freeze_embeddings": true,
+    "seed": 42,
+    "train_fingerprint": "79f43ce8f402032d678563782038ddffabf215901cee335d8b01b1050e45b74e",
+    "dev_fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749"
+  },
+  "train": {
+    "files": {
+      "train.csv": "03b2e9a0d68ae6648727992694234bac8458573668f7a167d5bdc0fa318d3567"
+    },
+    "n_rows": 2233,
+    "langs": {
+      "en": 2233
+    },
+    "fingerprint": "79f43ce8f402032d678563782038ddffabf215901cee335d8b01b1050e45b74e",
+    "label_counts": {
+      "FAVOUR": 908,
+      "AGAINST": 371,
+      "NONE": 954
+    }
+  },
+  "dev": {
+    "files": {
+      "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248",
+      "dev_hi.csv": "29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4",
+      "dev_bn.csv": "4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742"
+    },
+    "n_rows": 555,
+    "langs": {
+      "bn": 185,
+      "en": 185,
+      "hi": 185
+    },
+    "fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749",
+    "metrics": {
+      "macro_f1": 0.6094973113790716,
+      "balanced_accuracy": 0.615925925925926,
+      "accuracy": 0.6324324324324324,
+      "support": 555,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.7692307692307693,
+          "recall": 0.6666666666666666,
+          "f1": 0.7142857142857143,
+          "support": 300
+        },
+        "AGAINST": {
+          "precision": 0.5641025641025641,
+          "recall": 0.5866666666666667,
+          "f1": 0.5751633986928104,
+          "support": 75
+        },
+        "NONE": {
+          "precision": 0.4930875576036866,
+          "recall": 0.5944444444444444,
+          "f1": 0.5390428211586902,
+          "support": 180
+        }
+      },
+      "confusion": [
+        [
+          200,
+          9,
+          91
+        ],
+        [
+          12,
+          44,
+          19
+        ],
+        [
+          48,
+          25,
+          107
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.5434782608695652,
+          "balanced_accuracy": 0.5411111111111112,
+          "accuracy": 0.5891891891891892,
+          "support": 185
+        },
+        "en": {
+          "macro_f1": 0.6602436516229618,
+          "balanced_accuracy": 0.6788888888888889,
+          "accuracy": 0.6810810810810811,
+          "support": 185
+        },
+        "hi": {
+          "macro_f1": 0.6146509603921256,
+          "balanced_accuracy": 0.6277777777777778,
+          "accuracy": 0.6270270270270271,
+          "support": 185
+        }
+      }
+    }
+  },
+  "notes": "",
+  "kind": "encoder",
+  "run_dir": "K:\\NLP\\runs\\xlmr_en_only_s42_20261119-052220_5fe94f",
+  "device": "cuda",
+  "best_epoch": 4,
+  "epochs_run": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.075429814202445,
+      "dev_macro_f1": 0.3394614930199298,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.2867393869344314,
+        "en": 0.42603287119079886,
+        "hi": 0.28815331010452966
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.8972122960970427,
+      "dev_macro_f1": 0.5170715460288711,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.4539858757203667,
+        "en": 0.5863764515683839,
+        "hi": 0.49639349981489933
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6655983737216528,
+      "dev_macro_f1": 0.5975395062765642,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.541244285430332,
+        "en": 0.6390599185573008,
+        "hi": 0.6007973675341032
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5009687156222538,
+      "dev_macro_f1": 0.6094973113790716,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.5434782608695652,
+        "en": 0.6602436516229618,
+        "hi": 0.6146509603921256
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.3827017993335493,
+      "dev_macro_f1": 0.5974296689531323,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.5271892047085845,
+        "en": 0.6550189393939394,
+        "hi": 0.5955597248280174
+      }
+    }
+  ],
+  "class_weights": {
+    "FAVOUR": 0.8197503685951233,
+    "AGAINST": 2.00628924369812,
+    "NONE": 0.7802236080169678
+  },
+  "frozen_params": 192398592,
+  "peak_gpu_mib": 2574.994140625,
+  "wall_time_s": 91.72,
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.23.0"
+  }
+}

@@ -1,0 +1,105 @@
+2026-11-19 04:21:07,414 INFO cache data/cache/translations.jsonl: 1024 rows
+Loading weights:   0%|          | 0/767 [00:00<?, ?it/s]Loading weights:  17%|█▋        | 134/767 [00:00<00:00, 1330.17it/s]Loading weights:  35%|███▍      | 268/767 [00:00<00:00, 1185.60it/s]Loading weights:  51%|█████     | 388/767 [00:00<00:00, 1101.60it/s]Loading weights:  65%|██████▌   | 499/767 [00:00<00:00, 764.70it/s] Loading weights:  77%|███████▋  | 587/767 [00:00<00:00, 782.06it/s]Loading weights:  90%|████████▉ | 688/767 [00:00<00:00, 841.76it/s]Loading weights: 100%|██████████| 767/767 [00:00<00:00, 902.56it/s]
+Fetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]Fetching 16 files: 100%|██████████| 16/16 [00:00<00:00, 437.35it/s]
+K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:202: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
+  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
+K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:71: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
+  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
+2026-11-19 04:21:53,400 INFO en->hi: 512/1578 new rows done (37 s)
+2026-11-19 04:22:07,752 INFO en->hi: 1024/1578 new rows done (52 s)
+2026-11-19 04:22:22,864 INFO en->hi: 1536/1578 new rows done (67 s)
+2026-11-19 04:22:24,836 INFO en->hi: 1578/1578 new rows done (69 s)
+K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:202: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
+  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
+K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:71: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
+  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
+2026-11-19 04:22:48,806 INFO en->bn: 512/2602 new rows done (24 s)
+2026-11-19 04:23:01,666 INFO en->bn: 1024/2602 new rows done (37 s)
+2026-11-19 04:23:34,782 INFO en->bn: 1536/2602 new rows done (70 s)
+2026-11-19 04:23:48,035 INFO en->bn: 2048/2602 new rows done (83 s)
+2026-11-19 04:24:01,592 INFO en->bn: 2560/2602 new rows done (97 s)
+2026-11-19 04:24:03,325 INFO en->bn: 2602/2602 new rows done (98 s)
+Loading weights:   0%|          | 0/767 [00:00<?, ?it/s]Loading weights:  21%|██        | 160/767 [00:00<00:00, 1593.82it/s]Loading weights:  42%|████▏     | 322/767 [00:00<00:00, 1570.99it/s]Loading weights:  63%|██████▎   | 480/767 [00:00<00:00, 591.34it/s] Loading weights:  80%|████████  | 615/767 [00:00<00:00, 736.22it/s]Loading weights:  95%|█████████▌| 729/767 [00:00<00:00, 793.45it/s]Loading weights: 100%|██████████| 767/767 [00:00<00:00, 836.06it/s]
+Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Fetching 15 files: 100%|██████████| 15/15 [00:00<00:00, 2296.65it/s]
+K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:202: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
+  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
+K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:71: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
+  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
+2026-11-19 04:24:48,292 INFO hi->en: 500/500 new rows done (43 s)
+K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:202: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
+  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
+K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:71: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
+  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
+2026-11-19 04:25:17,458 INFO bn->en: 500/500 new rows done (29 s)
+2026-11-19 04:25:17,600 INFO done in 250 s; stats in K:\NLP\data\processed\translate_all.stats.json
+{
+  "jobs": [
+    {
+      "src": "en",
+      "tgt": "hi",
+      "rows": 2602,
+      "distinct_texts": 2602,
+      "translated_now": 1578,
+      "from_cache": 1024,
+      "segments_translated": 1578,
+      "wall_s": 68.92,
+      "generate_s": 67.14,
+      "rows_per_s": 22.9,
+      "segments_per_s": 22.9
+    },
+    {
+      "src": "en",
+      "tgt": "bn",
+      "rows": 2602,
+      "distinct_texts": 2602,
+      "translated_now": 2602,
+      "from_cache": 0,
+      "segments_translated": 2602,
+      "wall_s": 98.38,
+      "generate_s": 96.3,
+      "rows_per_s": 26.45,
+      "segments_per_s": 26.45
+    },
+    {
+      "src": "hi",
+      "tgt": "en",
+      "rows": 500,
+      "distinct_texts": 500,
+      "translated_now": 500,
+      "from_cache": 0,
+      "segments_translated": 1410,
+      "wall_s": 43.24,
+      "generate_s": 42.6,
+      "rows_per_s": 11.56,
+      "segments_per_s": 32.61
+    },
+    {
+      "src": "bn",
+      "tgt": "en",
+      "rows": 500,
+      "distinct_texts": 500,
+      "translated_now": 500,
+      "from_cache": 0,
+      "segments_translated": 1478,
+      "wall_s": 29.13,
+      "generate_s": 28.41,
+      "rows_per_s": 17.16,
+      "segments_per_s": 50.73
+    }
+  ],
+  "gpu_peak": {
+    "en-indic": {
+      "max_allocated_gb": 4.585,
+      "max_reserved_gb": 5.658
+    },
+    "indic-en": {
+      "max_allocated_gb": 5.35,
+      "max_reserved_gb": 5.658
+    }
+  },
+  "total_s": 250.14,
+  "oom_retries": {
+    "en-indic": 0,
+    "indic-en": 0
+  }
+}

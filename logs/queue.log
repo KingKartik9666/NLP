@@ -1,0 +1,20 @@
+2026-11-19 04:25:32 queue start; files: dev_bn.csv dev_hi.csv holdout_bn.csv holdout_hi.csv test_en.csv train_bn.csv train_hi.csv 
+2026-11-19 04:25:52 translate_all pass 2 exit=0
+2026-11-19 04:26:04 xlmr smoke peak_gpu_mib=99999
+2026-11-19 04:26:04 XLM-R: freeze_embeddings set true
+2026-11-19 04:26:04 start muril_en_hi_bn
+2026-11-19 04:43:04 end muril_en_hi_bn exit=0 :: seed 42: best epoch 5, dev Macro-F1 0.6503 {'bn': 0.6551, 'en': 0.6485, 'hi': 0.6503}, pea;seed 43: best epoch 2, dev Macro-F1 0.6639 {'bn': 0.6578, 'en': 0.6794, 'hi': 0.6541}, pea;seed 44: best epoch 3, dev Macro-F1 0.6371 {'bn': 0.6009, 'en': 0.662, 'hi': 0.6471}, peak;
+2026-11-19 04:43:04 start xlmr_en_hi_bn
+2026-11-19 04:55:32 end xlmr_en_hi_bn exit=0 :: seed 42: best epoch 5, dev Macro-F1 0.6173 {'bn': 0.5867, 'en': 0.6387, 'hi': 0.6221}, pea;seed 43: best epoch 2, dev Macro-F1 0.6436 {'bn': 0.5329, 'en': 0.6939, 'hi': 0.6855}, pea;seed 44: best epoch 5, dev Macro-F1 0.6435 {'bn': 0.5884, 'en': 0.6794, 'hi': 0.6573}, pea;
+2026-11-19 04:55:32 start mbert_en_hi_bn
+2026-11-19 05:11:03 end mbert_en_hi_bn exit=0 :: seed 42: best epoch 5, dev Macro-F1 0.6028 {'bn': 0.5796, 'en': 0.6285, 'hi': 0.5998}, pea;seed 43: best epoch 3, dev Macro-F1 0.6166 {'bn': 0.5999, 'en': 0.6428, 'hi': 0.6078}, pea;seed 44: best epoch 2, dev Macro-F1 0.5639 {'bn': 0.5327, 'en': 0.5969, 'hi': 0.5634}, pea;
+2026-11-19 05:11:03 start muril_en_only
+2026-11-19 05:17:38 end muril_en_only exit=0 :: seed 42: best epoch 4, dev Macro-F1 0.5989 {'bn': 0.5794, 'en': 0.6326, 'hi': 0.5825}, pea;seed 43: best epoch 4, dev Macro-F1 0.5481 {'bn': 0.5188, 'en': 0.6061, 'hi': 0.5146}, pea;seed 44: best epoch 5, dev Macro-F1 0.5958 {'bn': 0.5592, 'en': 0.6317, 'hi': 0.5913}, pea;
+2026-11-19 05:17:38 start mbert_en_only
+2026-11-19 05:22:09 end mbert_en_only exit=0 :: seed 42: best epoch 4, dev Macro-F1 0.4681 {'bn': 0.3469, 'en': 0.6253, 'hi': 0.382}, peak;seed 43: best epoch 1, dev Macro-F1 0.4746 {'bn': 0.4711, 'en': 0.5496, 'hi': 0.3935}, pea;seed 44: best epoch 5, dev Macro-F1 0.5185 {'bn': 0.4213, 'en': 0.6744, 'hi': 0.4543}, pea;
+2026-11-19 05:22:09 start xlmr_en_only
+2026-11-19 05:26:35 end xlmr_en_only exit=0 :: seed 42: best epoch 4, dev Macro-F1 0.6095 {'bn': 0.5435, 'en': 0.6602, 'hi': 0.6147}, pea;seed 43: best epoch 4, dev Macro-F1 0.6085 {'bn': 0.502, 'en': 0.668, 'hi': 0.6374}, peak ;seed 44: best epoch 5, dev Macro-F1 0.6216 {'bn': 0.5367, 'en': 0.7184, 'hi': 0.6062}, pea;
+2026-11-19 05:26:35 baselines exit=0
+2026-11-19 05:26:49 final_test exit=0
+2026-11-19 05:26:50 report exit=0 32 runs (0 skipped) -> 12 configs; wrote K:\NLP\ml_pipeline\results.md and K:\NLP\ml_pipeline\figures\12_dev_macro_f1.png
+2026-11-19 05:26:50 QUEUE DONE
