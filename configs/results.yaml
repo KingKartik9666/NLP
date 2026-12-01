@@ -26,7 +26,7 @@ main_dev:
 exclude:
   config_keys: [limit]              # smoke runs (--limit) are never results
   path_parts: [smoke]               # anything under runs/smoke
-  kinds: [rescore]                  # reproduction checks of a saved run (scripts/rescore_llm_dev.py), not results
+  kinds: [rescore, final_test]      # reproduction checks (scripts/rescore_llm_dev.py) and holdout touches (scripts/final_test_llm.py), not dev results
   run_ids:                          # run_id -> reason (required); a calibrated record of a listed parent is dropped too
     mbert_en_hi_bn_synth_s42_20261130-145418_d0eac9: >-
       duplicate seed-42 run of config 8c1f738d50c9 (mbert_en_hi_bn_synth) from the orphaned queue_gpu2 that

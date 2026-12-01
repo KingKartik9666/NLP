@@ -26,6 +26,10 @@ Rescore records (scripts/rescore_llm_dev.py, stance.llm.rescore) have kind='resc
 parent_config_id, overrides, inference, slices ({slice: timing + comparison with the parent's saved
 predictions}) and reproduction. They are checks, not results: no 'dev' block, no run_dir, no
 config_id and no top-level seed, so readers that need dev.metrics or run_dir skip them.
+Holdout records (scripts/final_test_llm.py) have kind='final_test', parent_run_id, parent_config_id,
+split='holdout', guard_touch, files, metrics (all / hi+bn / en), bootstrap, comparison, overrides,
+inference, environment, timing and predictions. Like rescore records they carry no 'dev' block, no
+run_dir, no config_id and no top-level seed; configs/results.yaml excludes the kind.
 """
 
 from __future__ import annotations

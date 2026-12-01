@@ -1,7 +1,7 @@
 {
   "test_fingerprint": "6945fe5211cf7acb2ee4e0c9631b0ea1e4e76e02f1d46c25e2d45a6c3c15f5c3",
   "n_test": 184,
-  "test_touches": 1,
+  "test_touches": 2,
   "duplicates_dropped": 0,
   "split": "stratified label x source halves of heldout_pool (scripts/make_splits.py), seed 42",
   "created": "2026-11-17",
