@@ -76,7 +76,7 @@ Cross-fitted Macro-F1 is honest for the calibration step only. Temperature alone
 
 ## Bookkeeping
 
-- 102 records read; 1 without dev metrics skipped (rescore 1); 0 smoke records excluded; 0 record(s) of excluded kinds (rescore) excluded; 1 record(s) excluded by run id; 9 older duplicate(s) of a (config_id, seed) ignored (latest kept).
+- 103 records read; 2 without dev metrics skipped (final_test 1, rescore 1); 0 smoke records excluded; 0 record(s) of excluded kinds (rescore/final_test) excluded; 1 record(s) excluded by run id; 9 older duplicate(s) of a (config_id, seed) ignored (latest kept).
 - Records used: main 41, calibrated 40, other dev scopes 10.
 - Run ids excluded from every table and the figure (configs/results.yaml exclude.run_ids; the records stay in runs.jsonl; calibrated records of a listed parent are dropped too):
   - mbert_en_hi_bn_synth_s42_20261130-145418_d0eac9 (1 record(s) in the log): duplicate seed-42 run of config 8c1f738d50c9 (mbert_en_hi_bn_synth) from the orphaned queue_gpu2 that shared the GPU with queue_gpu3 on 2026-11-30 from 14:53 to 15:36 (queue-incident bullet in PIPELINE.md); canonical record = mbert_en_hi_bn_synth_s42_20261130-150431_f54ae9

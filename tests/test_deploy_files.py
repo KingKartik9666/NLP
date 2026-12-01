@@ -1,6 +1,6 @@
 """Static checks of deploy/: image pins = the deployed run's logged versions, the Modal app uses only
 config values and current API names, each container / venv imports only what it installs, the web page
-loads nothing third-party, build.sh writes config.js, the smoke files come from OUR dev rows only, and
+loads nothing third-party, vercel.json sends the security headers, the smoke files come from OUR dev rows only, and
 rescore_remote's local verdict agrees with the project's metrics. No Modal, no network, no model.
 """
 
@@ -12,7 +12,6 @@ import importlib.util
 import json
 import random
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -204,13 +203,17 @@ def test_hidden_elements_stay_hidden_despite_display_rules() -> None:
     assert re.search(r"\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}", css)
 
 
-def test_render_blueprint_matches_the_web_folder() -> None:
-    blueprint = yaml.safe_load((DEPLOY / "render.yaml").read_text(encoding="utf-8"))
-    (site,) = blueprint["services"]
-    assert site["type"] == "web" and site["runtime"] == "static" and site["rootDir"] == "deploy/web"
-    assert site["buildCommand"] == "sh build.sh" and site["staticPublishPath"] == "public"
-    csp = next(h["value"] for h in site["headers"] if h["name"] == "Content-Security-Policy")
-    assert "connect-src https://*.modal.run" in csp and "frame-ancestors 'none'" in csp
+def test_vercel_sends_security_headers_and_ignores_local_secrets() -> None:
+    """vercel.json (the live host) must keep the page out of frames and send the hardening headers; the CSP itself
+    is the meta tag in index.html. .vercelignore keeps the CLI's .vercel folder and .env files out of uploads."""
+    vercel = json.loads((WEB / "vercel.json").read_text(encoding="utf-8"))
+    (rule,) = [r for r in vercel["headers"] if r["source"] == "/(.*)"]
+    headers = {h["key"]: h["value"] for h in rule["headers"]}
+    assert headers["X-Frame-Options"] == "DENY" and headers["X-Content-Type-Options"] == "nosniff"
+    assert headers["Referrer-Policy"] == "no-referrer"
+    ignored = (WEB / ".vercelignore").read_text(encoding="utf-8").split()
+    assert ".vercel" in ignored and ".env*" in ignored
+    assert not (DEPLOY / "render.yaml").exists() and not (WEB / "build.sh").exists()  # Render removed 2026-12-02
 
 
 def test_preflight_prints_both_daily_worst_cases() -> None:
@@ -230,33 +233,6 @@ def test_preflight_prints_both_daily_worst_cases() -> None:
     assert f"{d['days_to_spend_credit']:.1f} such days" in checks
     both_s = min(w["busy_s"] + d["busy_s"], 86_400.0 * SETTINGS.modal.max_gpu_containers)
     assert f"GPU busy <= {both_s / 3600:.1f} h/day" in both
-
-
-SH = shutil.which("sh")
-
-
-@pytest.mark.skipif(SH is None, reason="no POSIX sh on PATH")
-@pytest.mark.parametrize("url,ok", [
-    ("", True),
-    ("https://ws--indic-climate-stance-api.modal.run/", True),
-    ("http://ws--x.modal.run", False),
-    ("https://evil.example", False),
-    ('https://a".modal.run', False),
-])
-def test_build_script_writes_config_js(tmp_path: Path, url: str, ok: bool) -> None:
-    site = tmp_path / "web"
-    shutil.copytree(WEB, site, ignore=shutil.ignore_patterns("public"))
-    env = {"PATH": str(Path(SH).parent), **({"STANCE_API_URL": url} if url else {})}
-    proc = subprocess.run([SH, "build.sh"], cwd=site, env=env, capture_output=True, text=True)
-    assert (proc.returncode == 0) is ok, proc.stderr
-    if not ok:
-        return
-    assert sorted(p.name for p in (site / "public").iterdir()) == ["app.js", "config.js", "index.html", "style.css"]
-    config = (site / "public" / "config.js").read_text(encoding="utf-8")
-    if url:
-        assert config == f'window.STANCE_API_URL = "{url.rstrip("/")}";\n'
-    else:
-        assert config == (WEB / "config.js").read_text(encoding="utf-8")
 
 
 # ---- smoke files ---------------------------------------------------------------------------------

@@ -77,7 +77,7 @@ The holdout's second touch (the user's yes of 1 Dec, about 12:21 IST; MuRIL s43 
 
 - Paper blockers: authors, the teacher's blind score (or "not available at submission"), the AI-disclosure wording (`docs/paper/README.md`, "Open items").
 - The teacher's blind grading on the hidden gold (hi 500 + bn 500) through the app, 3 Dec.
-- After everything is finished: the prune audit (user, 1 Dec: "not rn, after everything is finished at last"), including the partial dir `runs/qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-012029_904eb0`; commit and push only when the user says so.
+- Prune: DONE 2026-12-02 (run junk + old-stack leftovers; `docs/handoff/` and the Gemini audit files kept by the user's choice).
 
 ## Key files
 

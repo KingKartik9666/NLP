@@ -179,8 +179,8 @@ Status [V, 2026-12-02; `ml_pipeline/PIPELINE.md` entries of 1 and 2 Dec; `deploy
 
 Architecture [V, `deploy/`, `deploy/config.yaml`]:
 - Front-end: Vercel static site, project `indic-climate-stance`, root `deploy/web` (`index.html`, `app.js`, `style.css`, `config.js`, `vercel.json`), live at https://indic-climate-stance.vercel.app. The project is linked to the GitHub repo, so every push to `main` is a production deploy. `config.js` holds the Modal API URL. The Content-Security-Policy is a `<meta>` tag in `index.html` (`default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `connect-src https://*.modal.run`); `vercel.json` adds `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, a Permissions-Policy, and `no-cache` for `config.js`.
-- The "Try one sentence" box on the page: its back-end route (`POST /demo`) is live; the page change reaches Vercel only when its commit is on `main`. By the local git refs on 2026-12-02 that commit (764358f) was not yet on `origin/main`; pushing needs the user's yes.
-- Unused Render files, kept for the user's prune decision (user, 2026-12-01: prune "after everything is finished"): `deploy/render.yaml` and `deploy/web/build.sh` (excluded from Vercel by `.vercelignore`); `tests/test_deploy_files.py` still checks both. NOT a Render file: `deploy/requirements-web.txt` pins the Modal CPU image (`web_image`) of the live `api` and `sweep_jobs` functions; removing it would break `modal deploy`.
+- The "Try one sentence" box: live since 2026-12-02 (`POST /demo` on Modal; the page box on Vercel from commit 764358f on `main`, redesigned page e63b254).
+- The Render files (`deploy/render.yaml`, `deploy/web/build.sh`) and their tests were removed on 2026-12-02 (user-approved prune). NOT a Render file, and kept: `deploy/requirements-web.txt` pins the Modal CPU image (`web_image`) of the live `api` and `sweep_jobs` functions; removing it would break `modal deploy`.
 - Back-end: Modal app `indic-climate-stance` (`deploy/modal_app.py`, settings in `deploy/config.yaml`, loaded by `stance.serve_config`).
   - API: ONE CPU ASGI container (`web_max_containers: 1`, up to 16 concurrent requests). One asyncio lock per quota, so the rate caps are exact.
   - GPU class `Scorer` on one T4 (`max_gpu_containers: 1`), one job at a time, so spend is capped at one T4-hour per hour. Idle containers scale to zero after 300 s; nothing is kept warm. Start-up limit 1,200 s; job limit 5,400 s.
@@ -285,12 +285,12 @@ Answers to questions raised after 2026-11-29 (user, 2026-12-01):
 
 Still open:
 1. Gate C: one prediction of the 1,000 AISoMe test comments and a holdout re-score of the chosen model. To be asked after the queue finishes (about 09:30 IST on 1 Dec). It needs an explicit yes plus an "Override: final test" line in PIPELINE.md, because the holdout was touched once on 2026-11-19.
-2. Delete the partial LoRA+ dir `runs/qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-012029_904eb0` (Section 13)?
+2. Partial LoRA+ dir `runs/qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-012029_904eb0`: DELETED 2026-12-02 (user-approved prune).
 3. Confirm the re-score reproduction criteria in `configs/rescore.yaml` (label agreement >= 0.99, |dev Macro-F1 delta| <= 0.01; proposed 2026-11-30).
-4. Deployment approvals (Section 9): ANSWERED 2026-12-01. The user approved the Modal uploads, `modal deploy` and the Vercel site (all done), and the demo redeploy (done 2026-12-02). Still open: pushing the demo-box page to `main`, and sharing the URL.
+4. Deployment approvals (Section 9): ANSWERED 2026-12-01. The user approved the Modal uploads, `modal deploy` and the Vercel site (all done), and the demo redeploy (done 2026-12-02). The demo-box page was pushed to `main` on 2026-12-02 (user: "push ok"). Still open: sharing the URL.
 5. App access: ANSWERED 2026-12-01 (about 12:21 IST). The access key stays OFF: an open, rate-limited endpoint. The risk is stated in Section 9; the key remains an option.
 6. If B1 or B2 is accepted on the 4B, port it to the 8B? That would need a Colab run, which the user has ruled out unless asked. Otherwise the result is reported only.
-7. Prune of the unused Render files (`deploy/render.yaml`, `deploy/web/build.sh`): the user said "after everything is finished" (2026-12-01). `deploy/requirements-web.txt` is NOT one of them: it is the live Modal API image.
+7. Prune: DONE 2026-12-02 (user approved two groups): removed `deploy/render.yaml`, `deploy/web/build.sh`, `app/` (old encoder demo) and their tests, `logs/server.log`, and the untracked `runs/..._904eb0`, `runs/smoke/`, `dist/` and `__pycache__` dirs. Kept by the user's choice: `docs/handoff/`, `docs/gemini_audits/`, `docs/audit-2026-11-29.md`. `deploy/requirements-web.txt` stays (live Modal API image).
 
 ## 13. Cleanup (every deletion needs the user's explicit approval, target listed first)
 
@@ -308,8 +308,8 @@ Done on 2026-12-01 at 01:40 IST [V, user-approved]: deleted 4 partial run dirs t
 
 Also done on 2026-12-01: `docs/handoff/CLAUDE.md` swapped in as `CLAUDE.md` (the draft is kept and marked SUPERSEDED).
 
-Pending approval:
-- `runs/qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-012029_904eb0`: the first LoRA+ attempt of 1 Dec. It died at 01:55:46 IST with an NVIDIA driver error and has no record. Kept until the user approves deletion. The queue-2 retry writes a new dir.
+Done 2026-12-02 (user-approved):
+- `runs/qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-012029_904eb0` (the first LoRA+ attempt of 1 Dec; died at 01:55:46 IST with an NVIDIA driver error; no record) deleted, with `runs/smoke/`, `dist/`, `__pycache__`, `app/`, `logs/server.log` and the two Render files. Regenerated reports and figures were byte-identical before and after; CPU suite 1415 passed, 6 skipped.
 - The agent-memory hook path quoting fix was approved on 2026-12-01. The hook still failed at 02:00 IST (unquoted `C:\Users\HP OMEN 16\...` path).
 
 Do not delete:

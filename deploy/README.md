@@ -14,9 +14,9 @@ truncation at 1,280 prompt tokens, first-token verbalizer, NF4 + float16 compute
 | Back-end | Modal app `indic-climate-stance`: **one** CPU API container + **one** T4 GPU container at most, scale to zero when idle (deployed 2026-12-01; redeployed 2026-12-02 with `POST /demo`). Its URL is in `deploy/web/config.js` |
 | Reproduction | the deployed T4 re-scored our 555 dev rows through the upload path: 555/555 labels equal the run's saved predictions, Macro-F1 0.7591, delta 0 (step 6; `runs/<run_id>/rescore_modal/`) |
 | Smoke test | `deploy/examples/smoke_dev.csv` through the public API: `check_smoke.py` OK on 2026-12-01 and again after the 2026-12-02 redeploy |
-| "Try one sentence" | `POST /demo` is live on Modal since 2026-12-02. The page's box reaches the Vercel site only when the commit that adds it is on `main`; by the local git refs on 2026-12-02 it was not yet (`git log origin/main`), and pushing needs your yes |
+| "Try one sentence" | live since 2026-12-02: `POST /demo` on Modal and the box on the Vercel page (commit 764358f on `main`; redesigned page e63b254) |
 | Access key | **off** (your decision, 2026-12-01): `/info` shows `"requires_key": false`. Optional; see step 9 for the risk |
-| Render | **not used**. `deploy/render.yaml` and `deploy/web/build.sh` are left from the Render plan and wait for your prune decision (see "Unused: the Render alternative") |
+| Render | **not used**; its two files were removed on 2026-12-02 (see "Removed: the Render alternative") |
 
 The numbered steps below record how it was set up and what to re-run after a change. Every upload, `modal
 deploy` and push to `main` (= a Vercel production deploy) still needs your explicit yes.
@@ -46,10 +46,9 @@ browser (Vercel static site: deploy/web)          Modal app "indic-climate-stanc
 | `src/stance/serve.py`, `serve_api.py`, `serve_config.py` | upload validation, output files, job ids and retention, HTTP routes, settings (CPU-tested) |
 | `deploy/web/` | the static page Vercel serves (`index.html` with the CSP meta tag, `app.js`, `style.css`, `config.js` = the Modal api URL) |
 | `deploy/web/vercel.json` | Vercel settings: response headers (`nosniff`, `no-referrer`, `X-Frame-Options: DENY`, a Permissions-Policy) and `no-cache` for `config.js` |
-| `deploy/web/.vercelignore` | keeps `build.sh`, `public/`, `.vercel` and `.env*` out of the Vercel upload |
+| `deploy/web/.vercelignore` | keeps `public/`, `.vercel` and `.env*` out of the Vercel upload |
 | `deploy/requirements-modal.txt` | pinned packages of the Modal GPU image (`Scorer`, `download_base`; not the project venv) |
 | `deploy/requirements-web.txt` | pinned packages of the Modal **CPU** image of the live `api` and `sweep_jobs` functions (`web_image` in `modal_app.py`). **In use**: despite the name it is not a Render file, and `modal deploy` fails without it |
-| `deploy/render.yaml`, `deploy/web/build.sh` | **unused** Render Blueprint and Render build step from before the switch to Vercel; kept until you decide on the prune (`tests/test_deploy_files.py` still checks them) |
 | `deploy/requirements-cli.txt` | your separate local venv for the `modal` CLI |
 | `deploy/preflight.py` | CPU checks of the local run + cost estimate (project venv) |
 | `deploy/rescore_remote.py` | runs `rescore_dev` on the deployed app; judges reproduction in the cloud AND locally |
@@ -249,8 +248,8 @@ such as the Volume paths below).
    `<user>`); no label changed. The `--append-log` re-run has not been done, so
    `runs.jsonl` has no `rescore-modal` record yet. Re-run this step after any redeploy that touches scoring.
 7. **Vercel static site (live).** Project `indic-climate-stance`: root directory `deploy/web`, settings in
-   `deploy/web/vercel.json`; the repo gives Vercel no build step (no `package.json`, and `build.sh` is
-   excluded by `.vercelignore`), so the files are served as committed. Vercel Authentication is off so
+   `deploy/web/vercel.json`; the repo gives Vercel no build step (no `package.json`), so the files are served
+   as committed. Vercel Authentication is off so
    the teacher can open the page without a Vercel login. It is linked to the GitHub repo
    (`KingKartik9666/NLP`), so **every push to `main` is a production deploy**; a push to another branch
    does not change the live site. Live URL: https://indic-climate-stance.vercel.app .
@@ -438,23 +437,12 @@ because there is a single GPU container. With the access key off this is what a 
 | the teacher needs another header | change `output.header`, redeploy |
 | `modal` warns that the local Python differs from the image's 3.13 | harmless here (calls pass only strings, dicts and lists); or make the CLI venv with Python 3.13 |
 
-## Unused: the Render alternative
+## Removed: the Render alternative
 
 The first plan hosted the page on a free Render Static Site; on 2026-12-01 the front-end moved to Vercel
-(your decision), and `ml_pipeline/PIPELINE.md` records no Render site. Two files are left from that plan
-and are **not used** by the live app: `deploy/render.yaml` (Render Blueprint: `rootDir: deploy/web`,
-`buildCommand: sh build.sh`, `staticPublishPath: public`, and a CSP **header** with `frame-ancestors
-'none'`) and `deploy/web/build.sh` (copies the page into `public/`; with a `STANCE_API_URL` build variable
-it writes `config.js` from it, refusing anything that is not `https://...modal.run`, else it ships the
-committed `config.js`). Vercel never runs `build.sh` (`.vercelignore`). Both stay until you decide on the
-prune (your answer of 2026-12-01: after everything is finished). `tests/test_deploy_files.py` still checks
-them (`test_render_blueprint_matches_the_web_folder`, `test_build_script_writes_config_js`), so those tests
-go with them. Not part of this set: `deploy/requirements-web.txt` is the live Modal API image (see Files).
-
-If you ever host on Render instead: push the repo, then **New > Blueprint** with Blueprint Path
-`deploy/render.yaml` (or **New > Static Site** with Root Directory `deploy/web`, Build Command `sh build.sh`,
-Publish Directory `public`, and the headers from `render.yaml`), set `STANCE_API_URL` on the site, put the
-Render URL into `web.allowed_origins`, and `modal deploy deploy/modal_app.py` again.
+(your decision). The two Render-only files (`deploy/render.yaml`, `deploy/web/build.sh`) and their tests
+were removed on 2026-12-02 with your approval of the prune; they remain in git history (commit e63b254 and
+earlier). `deploy/requirements-web.txt` was kept: it is the live Modal API image (see Files).
 
 ## Official documentation behind each API used (checked 2026-12-01)
 

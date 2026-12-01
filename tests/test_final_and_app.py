@@ -1,23 +1,17 @@
-"""Tests for tonight's additions: step-14 winner selection, dev back-translation files, demo server.
+"""Tests for step-14 winner selection (scripts/final_test.py) and the dev back-translation files.
 
-Run records, models and texts here are SYNTHETIC (tiny random BERT); no number is a result.
+Run records here are SYNTHETIC; no number is a result. (The old encoder demo server app/ and its
+tests were removed on 2026-12-02; the hosted app is deploy/.)
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
-import threading
-import urllib.error
-import urllib.request
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import pandas as pd
 import pytest
-from _tiny import make_tiny_model_dir, synthetic_frame, tiny_train_config
-
-from stance.train import train_encoder
 
 ROOT = Path(__file__).resolve().parents[1]
 PROC = ROOT / "data" / "processed"
@@ -31,7 +25,6 @@ def _load(name: str, rel: str):
 
 
 final_test = _load("final_test", "scripts/final_test.py")
-server = _load("app_server", "app/server.py")
 
 
 # ---------------------------------------------------------------- winner selection (synthetic records)
@@ -95,52 +88,3 @@ def test_dev_backtranslation_matches_dev(lang: str) -> None:
     assert (bt["text"].str.strip() != "").all()
     gold = dev.set_index("id")["label"]
     assert (bt["id"].str.removesuffix(f"#{lang}").map(gold) == bt["label"]).all()
-
-
-# ---------------------------------------------------------------- demo server (tiny synthetic run)
-@pytest.fixture(scope="module")
-def base_url(tmp_path_factory):
-    tmp = tmp_path_factory.mktemp("app")
-    cfg = tiny_train_config(make_tiny_model_dir(tmp / "tiny_bert"), tmp, epochs=1)
-    run = train_encoder(cfg, synthetic_frame(30, ["en"], "tr"), synthetic_frame(9, ["en", "hi", "bn"], "dv"))
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(server.Predictor(run.run_dir, "cpu")))
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{httpd.server_address[1]}"
-    httpd.shutdown()
-    httpd.server_close()
-
-
-def _call(url: str, body: bytes | None = None) -> tuple[int, bytes]:
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return r.status, r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read()
-
-
-def test_index_and_info(base_url: str) -> None:
-    status, body = _call(base_url + "/")
-    assert status == 200 and b"<html" in body.lower()
-    status, body = _call(base_url + "/api/info")
-    info = json.loads(body)
-    assert status == 200 and sorted(info["labels"]) == ["AGAINST", "FAVOUR", "NONE"]
-
-
-def test_predict_returns_label_and_probabilities(base_url: str) -> None:
-    status, body = _call(base_url + "/api/predict", json.dumps({"text": "warming is a crisis"}).encode())
-    out = json.loads(body)
-    assert status == 200 and out["label"] in out["probs"]
-    assert sum(out["probs"].values()) == pytest.approx(1.0, abs=1e-3)
-    assert out["script"] == "latin"
-
-
-@pytest.mark.parametrize("body", [b"not json", json.dumps({"text": "   "}).encode(),
-                                  json.dumps({"text": "a" * 5001}).encode(), json.dumps([1]).encode()])
-def test_predict_rejects_bad_input(base_url: str, body: bytes) -> None:
-    status, _ = _call(base_url + "/api/predict", body)
-    assert status == 400
-
-
-def test_unknown_route_is_404(base_url: str) -> None:
-    assert _call(base_url + "/nope")[0] == 404
