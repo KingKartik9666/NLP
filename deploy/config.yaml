@@ -85,7 +85,7 @@ output:
 web:
   # The Render static site origin(s), exactly as the browser shows them (no trailing slash).
   # REPLACE after creating the Render site, then re-deploy the Modal app.
-  allowed_origins: ["https://indic-climate-stance.onrender.com"]
+  allowed_origins: ["https://indic-climate-stance.vercel.app"]
   access_key_header: X-Access-Key
   poll_interval_s: 4              # how often the page asks for job status
   progress_update_s: 5            # how often the GPU worker writes progress to the jobs Dict

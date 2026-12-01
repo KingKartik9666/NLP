@@ -1,4 +1,4 @@
-# Hosted app: Render front-end + Modal GPU backend
+# Hosted app: Vercel front-end + Modal GPU backend (Render steps below kept as an alternative)
 
 The graded artefact is the **labels file** this app returns for the teacher's `id,text` CSV
 (about 1,000 rows, Hindi + Bengali). The app serves the deployed run
@@ -165,6 +165,8 @@ such as the Volume paths below).
    `runs/<run_id>/rescore_modal/`; it also gives `model_load_s` (cold start) and the measured tokens/s, which
    replace the estimates below. To log it as a `kind='rescore'` record, re-run with `--append-log` **after the
    local GPU queue has finished** (it appends one line to `ml_pipeline/runs.jsonl`).
+7a. **Vercel static site (what is deployed).** Project `indic-climate-stance` (root directory `deploy/web`, config `deploy/web/vercel.json`), linked to the GitHub repo, so every push to `main` redeploys it. Live URL: https://indic-climate-stance.vercel.app . `deploy/web/config.js` holds the Modal api URL; `deploy/config.yaml` web.allowed_origins holds the Vercel URL. Manual deploy: `cd deploy/web; npx vercel@latest deploy --prod` (Vercel's own login; never paste tokens).
+
 7. **Render static site.** `git remote -v` shows `origin https://github.com/KingKartik9666/NLP.git`, so Render
    can build from GitHub. Commit and push at least `deploy/web/` and `deploy/render.yaml` yourself (Render
    builds only from the pushed repo; Modal deploys from your local files). Then either

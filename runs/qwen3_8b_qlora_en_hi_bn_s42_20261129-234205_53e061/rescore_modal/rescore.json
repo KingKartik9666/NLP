@@ -1,0 +1,304 @@
+{
+  "record": {
+    "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061__rescore-modal_20261201-062655_c13cb0",
+    "timestamp": "2026-12-01T06:26:55+00:00",
+    "kind": "rescore",
+    "model": "qwen3-8b",
+    "name": "rescore of qwen3_8b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn [modal]",
+    "parent_run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+    "parent_config_id": "eb4c8f178dff",
+    "parent_kind": "llm-qlora",
+    "parent_seed": 42,
+    "parent_device": "cuda",
+    "parent_platform": "colab",
+    "parent_versions": {
+      "torch": "2.14.1+cu130",
+      "transformers": "5.23.0",
+      "peft": "0.22.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.16.0"
+    },
+    "tag": "modal",
+    "limit": null,
+    "overrides": {},
+    "inference": {
+      "model_name": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "load_in_4bit": true,
+      "compute_dtype": "float16",
+      "label_head": "full",
+      "embed_on_cpu": false,
+      "eval_batch_size": 4,
+      "max_len_infer": 1280,
+      "device": "auto"
+    },
+    "device": "cuda:0",
+    "gpu": "Tesla T4",
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "transformers": "5.23.0",
+      "peft": "0.22.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.16.0"
+    },
+    "prompt_sha": "4aceea7dc449",
+    "resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "model_load_s": 24.1,
+    "slices": {
+      "dev": {
+        "files": {
+          "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248",
+          "dev_hi.csv": "29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4",
+          "dev_bn.csv": "4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742"
+        },
+        "n_rows": 555,
+        "truncated": 0,
+        "prompt_tokens": 99398,
+        "seconds": 97.3,
+        "tokens_per_s": 1021.5621788283659,
+        "oom_retries": 0,
+        "predictions": "dev_predictions.csv",
+        "comparison": {
+          "n_rows": 555,
+          "n_saved_rows": 555,
+          "subset": false,
+          "label_agreement": 1.0,
+          "n_disagree": 0,
+          "macro_f1": {
+            "saved": 0.759087103633517,
+            "new": 0.759087103633517,
+            "delta": 0.0
+          },
+          "accuracy": {
+            "saved": 0.7711711711711712,
+            "new": 0.7711711711711712,
+            "delta": 0.0
+          },
+          "per_language": {
+            "bn": {
+              "n_rows": 185,
+              "label_agreement": 1.0,
+              "macro_f1": {
+                "saved": 0.6798627023346125,
+                "new": 0.6798627023346125,
+                "delta": 0.0
+              }
+            },
+            "en": {
+              "n_rows": 185,
+              "label_agreement": 1.0,
+              "macro_f1": {
+                "saved": 0.8259059385217618,
+                "new": 0.8259059385217618,
+                "delta": 0.0
+              }
+            },
+            "hi": {
+              "n_rows": 185,
+              "label_agreement": 1.0,
+              "macro_f1": {
+                "saved": 0.7675824175824175,
+                "new": 0.7675824175824175,
+                "delta": 0.0
+              }
+            }
+          },
+          "per_class": {
+            "FAVOUR": {
+              "recall": {
+                "saved": 0.7433333333333333,
+                "new": 0.7433333333333333,
+                "delta": 0.0
+              },
+              "f1": {
+                "saved": 0.8213627992633518,
+                "new": 0.8213627992633518,
+                "delta": 0.0
+              }
+            },
+            "AGAINST": {
+              "recall": {
+                "saved": 0.6933333333333334,
+                "new": 0.6933333333333334,
+                "delta": 0.0
+              },
+              "f1": {
+                "saved": 0.7375886524822695,
+                "new": 0.7375886524822695,
+                "delta": 0.0
+              }
+            },
+            "NONE": {
+              "recall": {
+                "saved": 0.85,
+                "new": 0.85,
+                "delta": 0.0
+              },
+              "f1": {
+                "saved": 0.7183098591549296,
+                "new": 0.7183098591549296,
+                "delta": 0.0
+              }
+            }
+          },
+          "prob_abs_delta": {
+            "FAVOUR": {
+              "mean_abs_delta": 0.0005436433099815834,
+              "max_abs_delta": 0.17320447169494624
+            },
+            "AGAINST": {
+              "mean_abs_delta": 1.9042310369262332e-05,
+              "max_abs_delta": 0.006959701788353062
+            },
+            "NONE": {
+              "mean_abs_delta": 0.0005285331019703492,
+              "max_abs_delta": 0.16624477508617402
+            }
+          },
+          "disagreements": [],
+          "truncated_mismatch": 0,
+          "label_mass_mean": {
+            "saved": 0.9978364672972972,
+            "new": 0.9978323511175207,
+            "delta": -4.116179776580964e-06
+          }
+        }
+      }
+    },
+    "reproduction": {
+      "criteria": {
+        "min_label_agreement": 0.99,
+        "max_abs_macro_f1_delta": 0.01
+      },
+      "label_agreement_ok": true,
+      "macro_f1_delta_ok": true,
+      "reproduced": true
+    },
+    "rescore_dir": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061/rescore_modal",
+    "notes": "hosted-app serving stack (deploy/modal_app.py rescore_dev): dev rows sent through the upload path (parse, clean_text, lang detection, scoring)"
+  },
+  "metrics": {
+    "macro_f1": 0.759087103633517,
+    "weighted_f1": 0.7766193934469604,
+    "balanced_accuracy": 0.7622222222222222,
+    "accuracy": 0.7711711711711712,
+    "support": 555,
+    "per_class": {
+      "FAVOUR": {
+        "precision": 0.9176954732510288,
+        "recall": 0.7433333333333333,
+        "f1": 0.8213627992633518,
+        "support": 300
+      },
+      "AGAINST": {
+        "precision": 0.7878787878787878,
+        "recall": 0.6933333333333334,
+        "f1": 0.7375886524822695,
+        "support": 75
+      },
+      "NONE": {
+        "precision": 0.6219512195121951,
+        "recall": 0.85,
+        "f1": 0.7183098591549296,
+        "support": 180
+      }
+    },
+    "confusion": [
+      [
+        223,
+        3,
+        74
+      ],
+      [
+        4,
+        52,
+        19
+      ],
+      [
+        16,
+        11,
+        153
+      ]
+    ],
+    "per_language": {
+      "bn": {
+        "macro_f1": 0.6798627023346125,
+        "weighted_f1": 0.7197521210579213,
+        "balanced_accuracy": 0.6788888888888889,
+        "accuracy": 0.7135135135135136,
+        "support": 185
+      },
+      "en": {
+        "macro_f1": 0.8259059385217618,
+        "weighted_f1": 0.8257374572413775,
+        "balanced_accuracy": 0.8344444444444444,
+        "accuracy": 0.8216216216216217,
+        "support": 185
+      },
+      "hi": {
+        "macro_f1": 0.7675824175824175,
+        "weighted_f1": 0.7831452331452331,
+        "balanced_accuracy": 0.7733333333333333,
+        "accuracy": 0.7783783783783784,
+        "support": 185
+      }
+    }
+  },
+  "reproduction": {
+    "criteria": {
+      "min_label_agreement": 0.99,
+      "max_abs_macro_f1_delta": 0.01
+    },
+    "label_agreement_ok": true,
+    "macro_f1_delta_ok": true,
+    "reproduced": true
+  },
+  "upload_info": {
+    "n_rows": 555,
+    "n_text_changed_by_cleaning": 4,
+    "n_empty_text": 0,
+    "lang_counts": {
+      "bn": 185,
+      "hi": 185,
+      "und": 185
+    },
+    "lang_source_counts": {
+      "detected": 370,
+      "undetected": 185
+    },
+    "scripts": {
+      "bengali": 183,
+      "devanagari": 182,
+      "latin": 185,
+      "mixed": 5
+    },
+    "columns_used": [
+      "id",
+      "text"
+    ],
+    "n_columns_ignored": 0,
+    "n_ids_formula_escaped": 0,
+    "n_repeated_ids": 0,
+    "n_rows_with_repeated_id": 0,
+    "warnings": []
+  },
+  "detected_lang_by_gold_lang": {
+    "bn": {
+      "bn": 185
+    },
+    "en": {
+      "und": 185
+    },
+    "hi": {
+      "hi": 185
+    }
+  },
+  "local_verdict": {
+    "n_rows": 555,
+    "label_agreement": 1.0,
+    "macro_f1_saved": 0.759087103633517,
+    "macro_f1_new": 0.759087103633517,
+    "macro_f1_delta": 0.0,
+    "reproduced": true
+  }
+}

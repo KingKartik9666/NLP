@@ -2,7 +2,8 @@
 % Every entry is copied from the verified BibTeX in
 %   docs/research/2026-11-29-llm-sources.md   (LS)  and
 %   docs/research/2026-11-29-tech-2024plus.md (TP),
-% except the misc entry aisome2026, built only from the verified URL in LS section 5.
+% except the misc entry aisome2026, built only from the verified URL in LS section 5, and the six
+% entries added or replaced on 2026-12-01 (listed below).
 % NOTE: BibTeX does not treat % lines as comments, so never write an at-sign in these header lines.
 % Changes made while copying (listed so they can be checked):
 %   - nielsen2025encoder: the internal note field ("Cite the published version ...") was removed
@@ -10,14 +11,26 @@
 %   - Where LS and TP both had an entry, the LS entry (official .bib or full author list) was used:
 %     bucher2024finetuned, bharathi2024zeroshot, pangtey2025llmstance, zhang-etal-2024-llm-enabled,
 %     chirkova-nikoulina-2024-zero-shot, yousefiramandi2025finetuning.
-% Open items (see docs/paper/README.md): gemma3_2025 has no author field (authors were not captured
-% in the verified sweep; copy them from https://arxiv.org/abs/2503.19786); thapa2024case has surnames only.
-% NOT in this file because no verified primary source exists in the allowed research files:
-%   mBERT (BERT), SMOTE, temperature scaling, and the Hugging Face model card
-%   Aakash25-11-04/Climate_Stance_Indic -> marked [CITATION NEEDED] in the text.
-% Re-checked 2026-12-01 (paper revision): every entry below is field-for-field identical to the
+% Re-checked 2026-12-01 (paper revision): every LS/TP entry below is field-for-field identical to the
 % BibTeX block of the same key in LS or TP (the nielsen2025encoder note excepted, as listed above).
-% paper.tex cites 33 keys; 7 verified entries are not cited and are not printed by BibTeX
+% Added or replaced 2026-12-01 from official sources fetched by the citation agent (workflow
+% wf_11db82ab-d31), copied as handed over; changes made by that agent:
+%   - devlin-etal-2019-bert: ACL Anthology N19-1423 .bib, verbatim (cited for mBERT; the official
+%     google-bert/bert-base-multilingual-cased card names this paper as its source).
+%   - chawla2002smote: Crossref BibTeX of DOI 10.1613/jair.953; key renamed, month jun, pages with --,
+%     SMOTE braced so IEEEtran does not lowercase it.
+%   - guo2017calibration: PMLR v70 guo17a block; key renamed, abstract dropped, tabs to spaces.
+%   - climatestanceindic2026: built by hand from the Hugging Face page and Hub API (the card has no
+%     BibTeX; revision 75c3cac). Related work only: none of its code, data or numbers is used.
+%   - thapa2024case: Anthology 2024.case-1.33 .bib (full authors); key kept, so paper.tex is unchanged.
+%   - gemma3_2025: arXiv 2503.19786 BibTeX; key kept; "Dmitry and Lepikhin" merged into one author
+%     (215 names). The arXiv record and the paper both list Alex Feng, Noveen Sachdeva, Kat Black and
+%     Nabila Babar twice; left as published. Contains UTF-8 letters (pdfLaTeX reads UTF-8 by default).
+%     Corporate author braced as {Gemma Team} so IEEEtran prints "Gemma Team" and not "G. Team"
+%     (unbraced, BibTeX splits it into first name Gemma and last name Team).
+% IEEEexample:BSTcontrol (last entry) makes IEEEtran.bst print author lists longer than six names as
+% the first author plus et al.; paper.tex activates it with bstctlcite. Delete both to print all names.
+% paper.tex cites 37 keys; 7 verified entries are not cited and are not printed by BibTeX
 % (arabov2026bashkir, bharathi2024zeroshot, bucher2024finetuned, liu2024synthetic,
 % shovo2026ideological, singh2024indicgenbench, yousefiramandi2025finetuning).
 
@@ -100,13 +113,33 @@
   url       = {https://arxiv.org/abs/2505.09388}
 }
 
-% author list not captured in the verified sweep: copy from the arXiv page before submission
 @misc{gemma3_2025,
-  title     = {Gemma 3 Technical Report},
-  year      = {2025},
-  eprint    = {2503.19786},
-  archivePrefix = {arXiv},
-  url       = {https://arxiv.org/abs/2503.19786}
+      title={Gemma 3 Technical Report},
+      author={{Gemma Team} and Aishwarya Kamath and Johan Ferret and Shreya Pathak and Nino Vieillard and Ramona Merhej and Sarah Perrin and Tatiana Matejovicova and Alexandre Ramé and Morgane Rivière and Louis Rouillard and Thomas Mesnard and Geoffrey Cideron and Jean-bastien Grill and Sabela Ramos and Edouard Yvinec and Michelle Casbon and Etienne Pot and Ivo Penchev and Gaël Liu and Francesco Visin and Kathleen Kenealy and Lucas Beyer and Xiaohai Zhai and Anton Tsitsulin and Robert Busa-Fekete and Alex Feng and Noveen Sachdeva and Benjamin Coleman and Yi Gao and Basil Mustafa and Iain Barr and Emilio Parisotto and David Tian and Matan Eyal and Colin Cherry and Jan-Thorsten Peter and Danila Sinopalnikov and Surya Bhupatiraju and Rishabh Agarwal and Mehran Kazemi and Dan Malkin and Ravin Kumar and David Vilar and Idan Brusilovsky and Jiaming Luo and Andreas Steiner and Abe Friesen and Abhanshu Sharma and Abheesht Sharma and Adi Mayrav Gilady and Adrian Goedeckemeyer and Alaa Saade and Alex Feng and Alexander Kolesnikov and Alexei Bendebury and Alvin Abdagic and Amit Vadi and András György and André Susano Pinto and Anil Das and Ankur Bapna and Antoine Miech and Antoine Yang and Antonia Paterson and Ashish Shenoy and Ayan Chakrabarti and Bilal Piot and Bo Wu and Bobak Shahriari and Bryce Petrini and Charlie Chen and Charline Le Lan and Christopher A. Choquette-Choo and CJ Carey and Cormac Brick and Daniel Deutsch and Danielle Eisenbud and Dee Cattle and Derek Cheng and Dimitris Paparas and Divyashree Shivakumar Sreepathihalli and Doug Reid and Dustin Tran and Dustin Zelle and Eric Noland and Erwin Huizenga and Eugene Kharitonov and Frederick Liu and Gagik Amirkhanyan and Glenn Cameron and Hadi Hashemi and Hanna Klimczak-Plucińska and Harman Singh and Harsh Mehta and Harshal Tushar Lehri and Hussein Hazimeh and Ian Ballantyne and Idan Szpektor and Ivan Nardini and Jean Pouget-Abadie and Jetha Chan and Joe Stanton and John Wieting and Jonathan Lai and Jordi Orbay and Joseph Fernandez and Josh Newlan and Ju-yeong Ji and Jyotinder Singh and Kat Black and Kathy Yu and Kevin Hui and Kiran Vodrahalli and Klaus Greff and Linhai Qiu and Marcella Valentine and Marina Coelho and Marvin Ritter and Matt Hoffman and Matthew Watson and Mayank Chaturvedi and Michael Moynihan and Min Ma and Nabila Babar and Natasha Noy and Nathan Byrd and Nick Roy and Nikola Momchev and Nilay Chauhan and Noveen Sachdeva and Oskar Bunyan and Pankil Botarda and Paul Caron and Paul Kishan Rubenstein and Phil Culliton and Philipp Schmid and Pier Giuseppe Sessa and Pingmei Xu and Piotr Stanczyk and Pouya Tafti and Rakesh Shivanna and Renjie Wu and Renke Pan and Reza Rokni and Rob Willoughby and Rohith Vallu and Ryan Mullins and Sammy Jerome and Sara Smoot and Sertan Girgin and Shariq Iqbal and Shashir Reddy and Shruti Sheth and Siim Põder and Sijal Bhatnagar and Sindhu Raghuram Panyam and Sivan Eiger and Susan Zhang and Tianqi Liu and Trevor Yacovone and Tyler Liechty and Uday Kalra and Utku Evci and Vedant Misra and Vincent Roseberry and Vlad Feinberg and Vlad Kolesnikov and Woohyun Han and Woosuk Kwon and Xi Chen and Yinlam Chow and Yuvein Zhu and Zichuan Wei and Zoltan Egyed and Victor Cotruta and Minh Giang and Phoebe Kirk and Anand Rao and Kat Black and Nabila Babar and Jessica Lo and Erica Moreira and Luiz Gustavo Martins and Omar Sanseviero and Lucas Gonzalez and Zach Gleicher and Tris Warkentin and Vahab Mirrokni and Evan Senter and Eli Collins and Joelle Barral and Zoubin Ghahramani and Raia Hadsell and Yossi Matias and D. Sculley and Slav Petrov and Noah Fiedel and Noam Shazeer and Oriol Vinyals and Jeff Dean and Demis Hassabis and Koray Kavukcuoglu and Clement Farabet and Elena Buchatskaya and Jean-Baptiste Alayrac and Rohan Anil and Dmitry Lepikhin and Sebastian Borgeaud and Olivier Bachem and Armand Joulin and Alek Andreev and Cassidy Hardin and Robert Dadashi and Léonard Hussenot},
+      year={2025},
+      eprint={2503.19786},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2503.19786},
+}
+
+@inproceedings{devlin-etal-2019-bert,
+    title = "{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    author = "Devlin, Jacob  and
+      Chang, Ming-Wei  and
+      Lee, Kenton  and
+      Toutanova, Kristina",
+    editor = "Burstein, Jill  and
+      Doran, Christy  and
+      Solorio, Thamar",
+    booktitle = "Proceedings of the 2019 Conference of the {N}orth {A}merican Chapter of the {A}ssociation for {C}omputational {L}inguistics: Human Language Technologies, Volume 1 (Long and Short Papers)",
+    month = jun,
+    year = "2019",
+    address = "Minneapolis, Minnesota",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/N19-1423/",
+    doi = "10.18653/v1/N19-1423",
+    pages = "4171--4186"
 }
 
 @misc{khanuja2021muril,
@@ -244,14 +277,37 @@
   note      = {arXiv:2505.18916}
 }
 
-% only surnames captured in the verified sweep: use the Anthology .bib before submission
 @inproceedings{thapa2024case,
-  title     = {Stance and Hate Event Detection in Tweets Related to Climate Activism - Shared Task at {CASE} 2024},
-  author    = {Thapa and Rauniyar and Jafri and Shiwakoti and Veeramani and Jain and Kohli and H{\"u}rriyeto{\u{g}}lu and Naseem},
-  booktitle = {Proceedings of CASE 2024 (at EACL 2024)},
-  pages     = {234--247},
-  year      = {2024},
-  url       = {https://aclanthology.org/2024.case-1.33/}
+    title = "Stance and Hate Event Detection in Tweets Related to Climate Activism - Shared Task at {CASE} 2024",
+    author = {Thapa, Surendrabikram  and
+      Rauniyar, Kritesh  and
+      Jafri, Farhan  and
+      Shiwakoti, Shuvam  and
+      Veeramani, Hariram  and
+      Jain, Raghav  and
+      Kohli, Guneet Singh  and
+      H{\"u}rriyeto{\u{g}}lu, Ali  and
+      Naseem, Usman},
+    editor = {H{\"u}rriyeto{\u{g}}lu, Ali  and
+      Tanev, Hristo  and
+      Thapa, Surendrabikram  and
+      Uludo{\u{g}}an, G{\"o}k{\c{c}}e},
+    booktitle = "Proceedings of the 7th Workshop on Challenges and Applications of Automated Extraction of Socio-political Events from Text ({CASE} 2024)",
+    month = mar,
+    year = "2024",
+    address = "St. Julians, Malta",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.case-1.33/",
+    doi = "10.18653/v1/2024.case-1.33",
+    pages = "234--247"
+}
+
+@misc{climatestanceindic2026,
+  author       = {{Aakash25-11-04}},
+  title        = {{Indic Climate Stance (Hindi / Bengali)}},
+  howpublished = {\url{https://huggingface.co/Aakash25-11-04/Climate_Stance_Indic}},
+  year         = {2026},
+  note         = {Hugging Face model card, revision 75c3cac (last modified 2026-11-30), accessed 2026-12-01}
 }
 
 @inproceedings{christodoulou-2024-nlpdame,
@@ -392,6 +448,20 @@
   url       = {https://aclanthology.org/2025.emnlp-main.418/}
 }
 
+@article{chawla2002smote,
+  title={{SMOTE}: Synthetic Minority Over-sampling Technique},
+  volume={16},
+  ISSN={1076-9757},
+  url={http://dx.doi.org/10.1613/jair.953},
+  DOI={10.1613/jair.953},
+  journal={Journal of Artificial Intelligence Research},
+  publisher={AI Access Foundation},
+  author={Chawla, N. V. and Bowyer, K. W. and Hall, L. O. and Kegelmeyer, W. P.},
+  year={2002},
+  month=jun,
+  pages={321--357}
+}
+
 @inproceedings{liu2024synthetic,
   title     = {Best Practices and Lessons Learned on Synthetic Data},
   author    = {Liu, Ruibo and Wei, Jerry and Liu, Fangyu and Si, Chenglei and Zhang, Yanzhe and Rao, Jinmeng and Zheng, Steven and Peng, Daiyi and Yang, Diyi and Zhou, Denny and Dai, Andrew M.},
@@ -444,6 +514,21 @@
   note      = {arXiv v1 posted September 2023}
 }
 
+@InProceedings{guo2017calibration,
+  title =      {On Calibration of Modern Neural Networks},
+  author =     {Chuan Guo and Geoff Pleiss and Yu Sun and Kilian Q. Weinberger},
+  booktitle =  {Proceedings of the 34th International Conference on Machine Learning},
+  pages =      {1321--1330},
+  year =       {2017},
+  editor =     {Precup, Doina and Teh, Yee Whye},
+  volume =     {70},
+  series =     {Proceedings of Machine Learning Research},
+  month =      {06--11 Aug},
+  publisher =  {PMLR},
+  pdf =        {http://proceedings.mlr.press/v70/guo17a/guo17a.pdf},
+  url =        {https://proceedings.mlr.press/v70/guo17a.html}
+}
+
 @inproceedings{shen2024thermometer,
   title     = {Thermometer: Towards Universal Calibration for Large Language Models},
   author    = {Shen, Maohao and Das, Subhro and Greenewald, Kristjan and Sattigeri, Prasanna and Wornell, Gregory W. and Ghosh, Soumya},
@@ -455,4 +540,11 @@
   eprint    = {2403.08819},
   archivePrefix = {arXiv},
   url       = {https://proceedings.mlr.press/v235/shen24c.html}
+}
+
+% ---------- IEEEtran.bst control (not a reference; activated by bstctlcite in paper.tex) ----------
+@IEEEtranBSTCTL{IEEEexample:BSTcontrol,
+  CTLuse_forced_etal       = "yes",
+  CTLmax_names_forced_etal = "6",
+  CTLnames_show_etal       = "1"
 }
