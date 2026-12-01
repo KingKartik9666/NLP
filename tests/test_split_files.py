@@ -135,3 +135,53 @@ def test_wrong_lang_column_raises(parent_csv: Path, tmp_path: Path, cfg: Config)
 def test_file_sha256_is_stable(parent_csv: Path) -> None:
     assert file_sha256(parent_csv) == file_sha256(parent_csv)
     assert len(file_sha256(parent_csv)) == 64
+
+
+# ---- train-only extras, eval-slice guard, shared loaders ---------------------------------------
+
+def test_assert_train_only_checks_every_path_component() -> None:
+    from stance.split_files import assert_train_only
+
+    for ok in ("data/synthetic/synth_hi.csv", "data/processed/train_hi.csv", "synth.csv"):
+        assert_train_only(ok)
+    for bad in ("data/processed/dev.csv", "dev_dhoroni_bn.csv", "holdout.csv", "test_inputs.csv",
+                "data/external/aisome2026_test/a.csv", "data/devset/a.csv", "data/synthetic/x_test.csv"):
+        with pytest.raises(PermissionError):
+            assert_train_only(bad)
+
+
+def test_assert_eval_slice_refuses_holdout_and_test_dir() -> None:
+    from stance.split_files import assert_eval_slice
+
+    assert_eval_slice("data/processed/dev_dhoroni_bn.csv")
+    for bad in ("data/processed/holdout.csv", "data/processed/test_en.csv", "data/external/aisome2026_test/x.csv"):
+        with pytest.raises(PermissionError):
+            assert_eval_slice(bad)
+
+
+def test_load_extra_labelled_needs_own_lang(tmp_path: Path, cfg) -> None:
+    from stance.split_files import load_extra_labelled
+
+    p = tmp_path / "synth.csv"
+    pd.DataFrame({"id": ["s1", "s2"], "text": ["a", "b"], "label": ["favor", "NONE"], "lang": [" HI", "bn"],
+                  "source": ["synthetic", "synthetic"]}).to_csv(p, index=False)
+    df = load_extra_labelled(p, cfg)
+    assert list(df.columns) == ["id", "text", "label", "lang"]
+    assert df["label"].tolist() == ["FAVOUR", "NONE"] and df["lang"].tolist() == ["hi", "bn"]
+    pd.DataFrame({"id": ["s1"], "text": ["a"], "label": ["NONE"]}).to_csv(p, index=False)
+    with pytest.raises(ValueError, match="lang"):
+        load_extra_labelled(p, cfg)
+    pd.DataFrame({"id": ["s1"], "text": ["a"], "label": ["NONE"], "lang": ["ta"]}).to_csv(p, index=False)
+    with pytest.raises(ValueError, match="outside"):
+        load_extra_labelled(p, cfg)
+    pd.DataFrame({"id": ["s1"], "text": ["  "], "label": ["NONE"], "lang": ["hi"]}).to_csv(p, index=False)
+    with pytest.raises(ValueError, match="empty"):
+        load_extra_labelled(p, cfg)
+
+
+def test_frame_fingerprint_is_order_free() -> None:
+    from stance.split_files import frame_fingerprint
+
+    df = pd.DataFrame({"id": ["a", "b"], "lang": ["en", "hi"], "label": ["NONE", "FAVOUR"], "text": ["x", "y"]})
+    assert frame_fingerprint(df) == frame_fingerprint(df.iloc[::-1])
+    assert frame_fingerprint(df) != frame_fingerprint(df.assign(text=["x", "z"]))

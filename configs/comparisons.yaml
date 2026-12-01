@@ -1,0 +1,116 @@
+# Pairs for `python -X utf8 scripts/compare_runs.py --plan configs/comparisons.yaml`.
+# A = candidate, B = reference (differences are A - B). Paths are run directories relative to the repo root.
+# Optional `note`: printed under the pair's heading (no numbers here; numbers come from the outputs).
+# Outputs are generated; never edit them by hand.
+out_md: ml_pipeline/comparisons.md
+out_json: ml_pipeline/comparisons.json
+
+pairs:
+  - title: "Qwen3-8B QLoRA s42 vs Qwen3-4B QLoRA (L1) s42"
+    a: runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061
+    b: runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16
+    note: >-
+      Model-size comparison: same recipe, train data, prompt and seed, but different platform and
+      compute dtype (8B: Colab, float16; 4B: local GPU, bfloat16). 8B has one seed; L1 has three
+      (pairs 1-3), so seed noise is visible only on the 4B side.
+  - title: "Qwen3-8B QLoRA s42 vs Qwen3-4B QLoRA (L1) s43"
+    a: runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061
+    b: runs/qwen3_4b_qlora_en_hi_bn_s43_20261130-120912_b58d93
+    note: Same caveats as pair 1 (different seed of the 4B reference).
+  - title: "Qwen3-8B QLoRA s42 vs Qwen3-4B QLoRA (L1) s44"
+    a: runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061
+    b: runs/qwen3_4b_qlora_en_hi_bn_s44_20261130-131436_3a3d38
+    note: Same caveats as pair 1 (different seed of the 4B reference).
+  - title: "Qwen3-8B QLoRA s42 vs MuRIL en+hi+bn s43 (best kept encoder checkpoint)"
+    a: runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061
+    b: runs/muril_en_hi_bn_s43_20261119-043226_33af8e
+    note: >-
+      Method-family comparison, not a single change. B is the best of three MuRIL seeds chosen on this
+      dev, so B is optimistic and the gap is if anything understated.
+  - title: "Qwen3-4B QLoRA (L1) s42 vs Qwen3-4B zero-shot s42"
+    a: runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16
+    b: runs/qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc
+    note: >-
+      Same base model and prompt template (same prompt hash); the difference is QLoRA fine-tuning on
+      en + IndicTrans2 hi/bn train rows. The zero-shot run predates revision pinning (no revision logged).
+  - title: "MuRIL+synth (E1) s42 vs MuRIL en+hi+bn s43"
+    a: runs/muril_en_hi_bn_synth_s42_20261130-142749_4103b7
+    b: runs/muril_en_hi_bn_s43_20261119-043226_33af8e
+    note: >-
+      Different seeds (42 vs 43), and B is the best of three seeds chosen on this dev. Round E1 ran three
+      seeds, so its verdict follows the three-seed form of loop rule 5 on the config means in
+      ml_pipeline/results.md (muril_en_hi_bn_synth vs muril_en_hi_bn), not this pair's single-seed column.
+  - title: "mBERT+synth (E1) s42 vs mBERT en+hi+bn s43 (kept checkpoint)"
+    a: runs/mbert_en_hi_bn_synth_s42_20261130-150431_f54ae9
+    b: runs/mbert_en_hi_bn_s43_20261119-050112_2fbd03
+    note: >-
+      A is the canonical seed-42 record of mbert_en_hi_bn_synth; the duplicate seed-42 run from the
+      orphaned queue (d0eac9) is excluded in configs/results.yaml and refused here. Different seeds
+      (42 vs 43), and B is the kept checkpoint, i.e. the best of three mbert_en_hi_bn seeds chosen on this
+      dev, so B is optimistic. E1 mBERT ran one seed (user decision 2026-11-30), so the single-seed rule
+      applies; the config mean of mbert_en_hi_bn (three seeds) is in ml_pipeline/results.md.
+  # Pending calibration decision: out-of-fold (5-fold cross-fitted) temperature+bias decisions vs the raw run.
+  - title: "Qwen3-8B s42 temperature+bias (cross-fitted) vs Qwen3-8B s42 raw"
+    a: runs/calibrated/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061__cal-temperature-bias_20261130-145849_bee436
+    b: runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061
+    note: >-
+      A = out-of-fold decisions of five fold fits (each fitted on the other folds), which estimates the
+      calibration step honestly; the map that would be served is the full-dev fit. The bias is a
+      label-prior shift tuned to this dev's label mix; the Dhoroni slice and the 4B seeds are in the
+      calibrated block of ml_pipeline/results.md.
+  # 2026-12-01 queue 1 (one seed, 42, each). Pre-registered acceptance for B1/B2/L3/Gemma QLoRA is vs the L1
+  # three-seed MEAN (threshold in PIPELINE.md); these pairs give the paired dev-sampling interval vs the
+  # same-seed L1 twin and add the pooled hi+bn slice used by the deployment switch rule.
+  - title: "Round B1: Qwen3-4B QLoRA class-weighted CE s42 vs Qwen3-4B QLoRA (L1) s42"
+    a: runs/qwen3_4b_qlora_en_hi_bn_cw_s42_20261201-020004_d1bbd7
+    b: runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16
+    note: >-
+      One-change test (configs/llm/qwen3_4b_qlora_en_hi_bn_cw.yaml): inverse-frequency class weights from
+      TRAIN labels on the answer-token loss; same seed, data, steps and eval schedule as L1. Hypothesis
+      (written before the run): higher AGAINST recall. The round is decided on the pre-registered threshold
+      vs the L1 seed mean, not on this pair alone.
+  - title: "Round B2: Qwen3-4B QLoRA oversampled train s42 vs Qwen3-4B QLoRA (L1) s42"
+    a: runs/qwen3_4b_qlora_en_hi_bn_oversample_s42_20261201-030642_7c4d23
+    b: runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16
+    note: >-
+      Random oversampling of TRAIN to label parity within each language (configs/llm/
+      qwen3_4b_qlora_en_hi_bn_oversample.yaml). Not a pure one-change test: more rows means more optimizer
+      steps and, with the same eval_every, more selection-dev checkpoints to choose from (run.json history),
+      which if anything favours A.
+  - title: "Round L3: Qwen3-4B QLoRA + synthetic hi/bn s42 vs Qwen3-4B QLoRA (L1) s42"
+    a: runs/qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2
+    b: runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16
+    note: >-
+      One-change test: the 600 LLM-generated native-style hi/bn comments added to TRAIN (synthetic_files);
+      the extra rows add optimizer steps and one more selection-dev eval. The dev is translated news/tweets,
+      so it can show a regression but not the intended gain on native comments.
+  - title: "Gemma-3-4B-it QLoRA s42 vs Qwen3-4B QLoRA (L1) s42"
+    a: runs/gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a
+    b: runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16
+    note: >-
+      Base-model swap at the same size class: same recipe, train rows, prompt template (same prompt hash),
+      seed and local GPU; differs in model, revision, chat template / end-of-turn token and scoring batch
+      size. Gemma is a paper comparison row only (user decision 2026-12-01).
+  - title: "Gemma-3-4B-it QLoRA s42 vs Qwen3-8B QLoRA s42 (deployed)"
+    a: runs/gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a
+    b: runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061
+    note: >-
+      Candidate vs the deployed model. Different model, size, platform and compute dtype (Gemma: local GPU,
+      bfloat16; 8B: Colab, float16). The approved switch rule compares observed dev Macro-F1 (all rows and
+      hi+bn) with fixed thresholds; this interval only shows how far the dev can resolve the gap.
+  - title: "Gemma-3-4B-it zero-shot vs Qwen3-4B zero-shot"
+    a: runs/gemma3_4b_zeroshot_s42_20261201-053305_9070e8
+    b: runs/qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc
+    note: >-
+      Same prompt template (same prompt hash), no training, label scored from the answer-token
+      probabilities; differs in model and chat template. The Qwen zero-shot run predates revision pinning
+      (no revision logged). Neither model was tuned on this dev.
+  - title: "LoRA+ (Qwen3-4B QLoRA) s42 vs Qwen3-4B QLoRA (L1) s42"
+    a: runs/qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-061910_69cf0d
+    b: runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16
+    note: >-
+      One-change test (configs/llm/qwen3_4b_qlora_en_hi_bn_loraplus.yaml): optimizer loraplus (lora_B at
+      loraplus_lr_ratio x lr, lora_A at lr) instead of AdamW; same seed, revision, train and dev
+      fingerprints, local GPU, steps and eval schedule. Pre-registered acceptance is vs the L1 seed mean
+      (threshold in PIPELINE.md). Only the retry run is used; the earlier killed attempt (904eb0) has no
+      record and is ignored.

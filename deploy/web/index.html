@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src https://*.modal.run; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Climate Stance Labeller</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Climate stance labeller</h1>
+      <p class="lede">Hindi and Bengali comments, one label each toward the claim
+        <q id="claim">Climate change and global warming is a serious concern.</q></p>
+    </header>
+
+    <noscript><p class="error">This page needs JavaScript to upload a file and fetch the labels.</p></noscript>
+
+    <section aria-labelledby="how-title" class="card">
+      <h2 id="how-title">Upload a CSV</h2>
+      <p>The file needs a header row with an <code>id</code> column and a <code>text</code> column
+        (UTF-8). Other columns are ignored. You get back a file with <code id="out-header">id,label</code>;
+        each label is <code>FAVOUR</code>, <code>AGAINST</code> or <code>NONE</code>.</p>
+      <p id="ids-help">Ids may repeat, for example Hindi and Bengali comments that are both numbered 1..500
+        in one file. The output keeps your row order: row 1 of the labels file is the first comment of your
+        file, row 2 the second, and so on. The page tells you how many ids repeat.</p>
+
+      <form id="upload-form" novalidate>
+        <div class="field">
+          <label for="file">CSV file</label>
+          <input id="file" name="file" type="file" accept=".csv,text/csv" aria-describedby="file-help" required>
+          <p id="file-help" class="help">Up to <span id="max-rows">1,500</span> rows and
+            <span id="max-size">8 MB</span> per file.</p>
+        </div>
+        <div class="field" id="key-field" hidden>
+          <label for="key">Access key</label>
+          <input id="key" name="key" type="password" autocomplete="off" aria-describedby="key-help">
+          <p id="key-help" class="help">The key you were given with this address.</p>
+        </div>
+        <button type="submit" id="submit">Label the comments</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="status-title" class="card" id="status-card" hidden aria-busy="false">
+      <h2 id="status-title" tabindex="-1">Progress</h2>
+      <p id="status" role="status" aria-live="polite"></p>
+      <progress id="progress" max="1" value="0" hidden aria-labelledby="status"></progress>
+      <p id="elapsed" class="help"></p>
+      <div id="warnings" class="warning" aria-live="polite" hidden></div>
+      <dl id="summary" hidden></dl>
+      <div id="downloads" class="actions" hidden>
+        <button type="button" id="dl-labels">Download labels (id,label)</button>
+        <button type="button" id="dl-details" class="secondary">Download details (probabilities, language)</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="delete" class="secondary" hidden>Delete this job and its results now</button>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <details class="card">
+      <summary>What happens to the file</summary>
+      <ul>
+        <li>The file goes to our model server (Modal, GPU). Only the <code>id</code> and <code>text</code>
+          columns are read; other columns are dropped before scoring.</li>
+        <li>Each text is cleaned the way the training data was (broken characters repaired, links and
+          mentions replaced by placeholders). A text that is empty after cleaning is not scored and gets
+          <code>NONE</code>; the details file marks it <code>empty_text=True</code>.</li>
+        <li>The model is a fine-tuned Qwen3-8B (QLoRA). It reads each comment and picks one of the three labels.</li>
+        <li>The result files (ids, labels, probabilities; no comment text) can be downloaded for
+          <span id="retention">24</span> hours through the job link in this page's address, then they are
+          deleted. You can delete them earlier with the button above. Our code does not write the comments
+          to disk or to logs; Modal's job system holds a job's input while the job runs.</li>
+        <li>Both result files have one row per comment, in the order of your file. When ids repeat, match
+          labels to comments by position, not by id; the details file adds each comment's row number
+          (<code>row</code>, 1 = first comment) and its detected language (<code>lang</code>).</li>
+        <li>An id that starts with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> (and is not a
+          plain number) is written with a leading <code>'</code>, so a spreadsheet does not run it as a formula.</li>
+        <li>The first file after a quiet period waits a few minutes while the model loads.</li>
+      </ul>
+    </details>
+
+    <footer>
+      <p class="help">Model run: <span id="run-id">unknown</span>. No analytics, no cookies, no third-party scripts.</p>
+    </footer>
+  </main>
+</body>
+</html>

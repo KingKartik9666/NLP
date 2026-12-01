@@ -1,0 +1,243 @@
+{
+  "run_id": "qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc",
+  "timestamp": "2026-11-29T14:03:00+00:00",
+  "model": "qwen3-4b-instruct-2507",
+  "name": "qwen3_4b_zeroshot | train=- | dev=en+hi+bn",
+  "seed": 42,
+  "config_id": "661605db5eb6",
+  "config": {
+    "name": "qwen3_4b_zeroshot",
+    "kind": "llm-zeroshot",
+    "model_name": "Qwen/Qwen3-4B-Instruct-2507",
+    "claim": "Climate change and global warming is a serious concern.",
+    "labels": [
+      "FAVOUR",
+      "AGAINST",
+      "NONE"
+    ],
+    "answers": {
+      "FAVOUR": "FAVOUR",
+      "AGAINST": "AGAINST",
+      "NONE": "NONE"
+    },
+    "eot_token": "<|im_end|>",
+    "max_len_infer": 1280,
+    "eval_batch_size": 4,
+    "load_in_4bit": true,
+    "bnb_quant_type": "nf4",
+    "bnb_double_quant": true,
+    "compute_dtype": "bfloat16",
+    "attn_implementation": "sdpa",
+    "train_langs": [
+      "en"
+    ],
+    "dev_langs": [
+      "en",
+      "hi",
+      "bn"
+    ],
+    "few_shot_per_class": 0,
+    "max_len_train": null,
+    "batch_size": null,
+    "grad_accum": null,
+    "lr": null,
+    "epochs": null,
+    "warmup_ratio": null,
+    "weight_decay": null,
+    "max_grad_norm": null,
+    "eval_every": null,
+    "patience": null,
+    "lora_r": null,
+    "lora_alpha": null,
+    "lora_dropout": null,
+    "target_modules": null,
+    "gradient_checkpointing": null,
+    "kbit_prepare": false,
+    "length_bucket": 0,
+    "peft_method": "lora",
+    "label_head_trainable": false,
+    "label_head": "full",
+    "embed_on_cpu": false,
+    "class_weighted": null,
+    "oversample": null,
+    "synthetic_files": [],
+    "seed": 42,
+    "prompt_sha": "4aceea7dc449",
+    "dev_fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749"
+  },
+  "train": {
+    "files": {},
+    "n_rows": 0,
+    "langs": {}
+  },
+  "dev": {
+    "files": {
+      "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248",
+      "dev_hi.csv": "29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4",
+      "dev_bn.csv": "4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742"
+    },
+    "n_rows": 555,
+    "langs": {
+      "bn": 185,
+      "en": 185,
+      "hi": 185
+    },
+    "fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749",
+    "truncated": 0,
+    "label_mass_mean": 0.9986664652824402,
+    "metrics": {
+      "macro_f1": 0.6050948764127059,
+      "weighted_f1": 0.6221316453874594,
+      "balanced_accuracy": 0.5877777777777778,
+      "accuracy": 0.6198198198198198,
+      "support": 555,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.6904761904761905,
+          "recall": 0.6766666666666666,
+          "f1": 0.6835016835016835,
+          "support": 300
+        },
+        "AGAINST": {
+          "precision": 0.7222222222222222,
+          "recall": 0.52,
+          "f1": 0.6046511627906976,
+          "support": 75
+        },
+        "NONE": {
+          "precision": 0.4927536231884058,
+          "recall": 0.5666666666666667,
+          "f1": 0.5271317829457365,
+          "support": 180
+        }
+      },
+      "confusion": [
+        [
+          203,
+          7,
+          90
+        ],
+        [
+          21,
+          39,
+          15
+        ],
+        [
+          70,
+          8,
+          102
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.5588088297836014,
+          "weighted_f1": 0.5963056342739521,
+          "balanced_accuracy": 0.5444444444444444,
+          "accuracy": 0.5945945945945946,
+          "support": 185
+        },
+        "en": {
+          "macro_f1": 0.7230517381315945,
+          "weighted_f1": 0.714594996135172,
+          "balanced_accuracy": 0.7244444444444444,
+          "accuracy": 0.7135135135135136,
+          "support": 185
+        },
+        "hi": {
+          "macro_f1": 0.5179461618494244,
+          "weighted_f1": 0.5506650629260683,
+          "balanced_accuracy": 0.49444444444444446,
+          "accuracy": 0.5513513513513514,
+          "support": 185
+        }
+      }
+    }
+  },
+  "notes": "",
+  "kind": "llm-zeroshot",
+  "run_dir": "K:\\NLP\\runs\\qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc",
+  "device": "cuda:0",
+  "few_shot_ids": [],
+  "dev_slices": {
+    "dhoroni_bn": {
+      "files": {
+        "dev_dhoroni_bn.csv": "2ad57fc991799c761dce60054fdfd48bc8672980e232684b7f9b8aee7dba2dbf"
+      },
+      "n_rows": 473,
+      "langs": {
+        "bn": 473
+      },
+      "fingerprint": "72f92c6753b37cfdcdc2de321524ebe67146982fa6b099ea6d4d63ce6086f523",
+      "truncated": 426,
+      "label_mass_mean": 0.9992226362228394,
+      "metrics": {
+        "macro_f1": 0.3365823739074128,
+        "weighted_f1": 0.5102839822359516,
+        "balanced_accuracy": 0.35761792621137517,
+        "accuracy": 0.5602536997885835,
+        "support": 473,
+        "per_class": {
+          "FAVOUR": {
+            "precision": 0.5924932975871313,
+            "recall": 0.8185185185185185,
+            "f1": 0.687402799377916,
+            "support": 270
+          },
+          "AGAINST": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 30
+          },
+          "NONE": {
+            "precision": 0.44,
+            "recall": 0.2543352601156069,
+            "f1": 0.32234432234432236,
+            "support": 173
+          }
+        },
+        "confusion": [
+          [
+            221,
+            0,
+            49
+          ],
+          [
+            23,
+            0,
+            7
+          ],
+          [
+            129,
+            0,
+            44
+          ]
+        ],
+        "per_language": {
+          "bn": {
+            "macro_f1": 0.3365823739074128,
+            "weighted_f1": 0.5102839822359516,
+            "balanced_accuracy": 0.35761792621137517,
+            "accuracy": 0.5602536997885835,
+            "support": 473
+          }
+        }
+      }
+    }
+  },
+  "truncated": {
+    "dev": 0,
+    "dhoroni_bn": 426
+  },
+  "peak_gpu_mib": 4869.5400390625,
+  "peak_gpu_reserved_mib": 5394.0,
+  "wall_time_s": 583.64,
+  "tokens_per_s": 1194.8,
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.23.0",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.16.0"
+  }
+}

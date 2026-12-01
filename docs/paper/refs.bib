@@ -1,0 +1,458 @@
+% refs.bib for docs/paper/paper.tex
+% Every entry is copied from the verified BibTeX in
+%   docs/research/2026-11-29-llm-sources.md   (LS)  and
+%   docs/research/2026-11-29-tech-2024plus.md (TP),
+% except the misc entry aisome2026, built only from the verified URL in LS section 5.
+% NOTE: BibTeX does not treat % lines as comments, so never write an at-sign in these header lines.
+% Changes made while copying (listed so they can be checked):
+%   - nielsen2025encoder: the internal note field ("Cite the published version ...") was removed
+%     so it does not print; the published Anthology version is the one cited.
+%   - Where LS and TP both had an entry, the LS entry (official .bib or full author list) was used:
+%     bucher2024finetuned, bharathi2024zeroshot, pangtey2025llmstance, zhang-etal-2024-llm-enabled,
+%     chirkova-nikoulina-2024-zero-shot, yousefiramandi2025finetuning.
+% Open items (see docs/paper/README.md): gemma3_2025 has no author field (authors were not captured
+% in the verified sweep; copy them from https://arxiv.org/abs/2503.19786); thapa2024case has surnames only.
+% NOT in this file because no verified primary source exists in the allowed research files:
+%   mBERT (BERT), SMOTE, temperature scaling, and the Hugging Face model card
+%   Aakash25-11-04/Climate_Stance_Indic -> marked [CITATION NEEDED] in the text.
+% Re-checked 2026-12-01 (paper revision): every entry below is field-for-field identical to the
+% BibTeX block of the same key in LS or TP (the nielsen2025encoder note excepted, as listed above).
+% paper.tex cites 33 keys; 7 verified entries are not cited and are not printed by BibTeX
+% (arabov2026bashkir, bharathi2024zeroshot, bucher2024finetuned, liu2024synthetic,
+% shovo2026ideological, singh2024indicgenbench, yousefiramandi2025finetuning).
+
+% ---------- Task, data, translation ----------
+@misc{aisome2026,
+  title        = {{AISoMe}: Artificial Intelligence on Social Media, Evaluation Track at {FIRE} 2026},
+  howpublished = {\url{https://aisome2026.my.canva.site/}},
+  year         = {2026},
+  note         = {Track website, accessed 2026-11-29}
+}
+
+@inproceedings{luo-etal-2020-detecting,
+  title     = "Detecting Stance in Media On Global Warming",
+  author    = "Luo, Yiwei and Card, Dallas and Jurafsky, Dan",
+  editor    = "Cohn, Trevor and He, Yulan and Liu, Yang",
+  booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {EMNLP} 2020",
+  month     = nov,
+  year      = "2020",
+  address   = "Online",
+  publisher = "Association for Computational Linguistics",
+  url       = "https://aclanthology.org/2020.findings-emnlp.296/",
+  doi       = "10.18653/v1/2020.findings-emnlp.296",
+  pages     = "3296--3315"
+}
+
+@inproceedings{mohammad-etal-2016-semeval,
+  title     = "{S}em{E}val-2016 Task 6: Detecting Stance in Tweets",
+  author    = "Mohammad, Saif and Kiritchenko, Svetlana and Sobhani, Parinaz and Zhu, Xiaodan and Cherry, Colin",
+  editor    = "Bethard, Steven and Carpuat, Marine and Cer, Daniel and Jurgens, David and Nakov, Preslav and Zesch, Torsten",
+  booktitle = "Proceedings of the 10th {I}nternational {W}orkshop on {S}emantic {E}valuation ({S}em{E}val-2016)",
+  month     = jun,
+  year      = "2016",
+  address   = "San Diego, California",
+  publisher = "Association for Computational Linguistics",
+  url       = "https://aclanthology.org/S16-1003/",
+  doi       = "10.18653/v1/S16-1003",
+  pages     = "31--41"
+}
+
+@article{gala2023indictrans,
+  title   = {IndicTrans2: Towards High-Quality and Accessible Machine Translation Models for all 22 Scheduled Indian Languages},
+  author  = {Jay Gala and Pranjal A Chitale and A K Raghavan and Varun Gumma and Sumanth Doddapaneni and Aswanth Kumar M and Janki Atul Nawale and Anupama Sujatha and Ratish Puduppully and Vivek Raghavan and Pratyush Kumar and Mitesh M Khapra and Raj Dabre and Anoop Kunchukuttan},
+  journal = {Transactions on Machine Learning Research},
+  issn    = {2835-8856},
+  year    = {2023},
+  url     = {https://openreview.net/forum?id=vfT4YuzAYA}
+}
+
+@misc{wasi2024dhoroni,
+  title         = {Dhoroni: Exploring Bengali Climate Change and Environmental Views with a Multi-Perspective News Dataset and Natural Language Processing},
+  author        = {Azmine Toushik Wasi and Wahid Faisal and Taj Ahmad and Abdur Rahman and Mst Rafia Islam},
+  year          = {2024},
+  eprint        = {2410.17225},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2410.17225}
+}
+
+@inproceedings{wang-etal-2024-multiclimate,
+  title     = "{M}ulti{C}limate: Multimodal Stance Detection on Climate Change Videos",
+  author    = "Wang, Jiawen and Zuo, Longfei and Peng, Siyao and Plank, Barbara",
+  editor    = "Dementieva, Daryna and Ignat, Oana and Jin, Zhijing and Mihalcea, Rada and Piatti, Giorgio and Tetreault, Joel and Wilson, Steven and Zhao, Jieyu",
+  booktitle = "Proceedings of the Third Workshop on {NLP} for Positive Impact",
+  month     = nov,
+  year      = "2024",
+  address   = "Miami, Florida, USA",
+  publisher = "Association for Computational Linguistics",
+  url       = "https://aclanthology.org/2024.nlp4pi-1.27/",
+  doi       = "10.18653/v1/2024.nlp4pi-1.27",
+  pages     = "315--326"
+}
+
+% ---------- Models ----------
+@misc{yang2025qwen3,
+  title     = {Qwen3 Technical Report},
+  author    = {Yang, An and others},
+  year      = {2025},
+  eprint    = {2505.09388},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2505.09388}
+}
+
+% author list not captured in the verified sweep: copy from the arXiv page before submission
+@misc{gemma3_2025,
+  title     = {Gemma 3 Technical Report},
+  year      = {2025},
+  eprint    = {2503.19786},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2503.19786}
+}
+
+@misc{khanuja2021muril,
+  title         = {MuRIL: Multilingual Representations for Indian Languages},
+  author        = {Simran Khanuja and Diksha Bansal and Sarvesh Mehtani and Savya Khosla and Atreyee Dey and Balaji Gopalan and Dilip Kumar Margam and Pooja Aggarwal and Rajiv Teja Nagipogu and Shachi Dave and Shruti Gupta and Subhash Chandra Bose Gali and Vish Subramanian and Partha Talukdar},
+  year          = {2021},
+  eprint        = {2103.10730},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2103.10730}
+}
+
+@inproceedings{conneau-etal-2020-unsupervised,
+  title     = "Unsupervised Cross-lingual Representation Learning at Scale",
+  author    = "Conneau, Alexis and Khandelwal, Kartikay and Goyal, Naman and Chaudhary, Vishrav and Wenzek, Guillaume and Guzm{\'a}n, Francisco and Grave, Edouard and Ott, Myle and Zettlemoyer, Luke and Stoyanov, Veselin",
+  editor    = "Jurafsky, Dan and Chai, Joyce and Schluter, Natalie and Tetreault, Joel",
+  booktitle = "Proceedings of the 58th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics",
+  month     = jul,
+  year      = "2020",
+  address   = "Online",
+  publisher = "Association for Computational Linguistics",
+  url       = "https://aclanthology.org/2020.acl-main.747/",
+  doi       = "10.18653/v1/2020.acl-main.747",
+  pages     = "8440--8451"
+}
+
+% ---------- PEFT ----------
+@inproceedings{hu2022lora,
+  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
+  author    = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and Wang, Lu and Chen, Weizhu},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2022},
+  url       = {https://openreview.net/forum?id=nZeVKeeFYf9},
+  note      = {arXiv:2106.09685}
+}
+
+@inproceedings{NEURIPS2023_1feb8787,
+  author    = {Dettmers, Tim and Pagnoni, Artidoro and Holtzman, Ari and Zettlemoyer, Luke},
+  booktitle = {Advances in Neural Information Processing Systems},
+  doi       = {10.52202/075280-0441},
+  editor    = {A. Oh and T. Naumann and A. Globerson and K. Saenko and M. Hardt and S. Levine},
+  pages     = {10088--10115},
+  publisher = {Curran Associates, Inc.},
+  title     = {QLoRA: Efficient Finetuning of Quantized LLMs},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2023/file/1feb87871436031bdc0f2beaa62a049b-Paper-Conference.pdf},
+  volume    = {36},
+  year      = {2023}
+}
+
+@inproceedings{hayou2024loraplus,
+  title     = {{LoRA+}: Efficient Low Rank Adaptation of Large Models},
+  author    = {Hayou, Soufiane and Ghosh, Nikhil and Yu, Bin},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  pages     = {17783--17806},
+  year      = {2024},
+  eprint    = {2402.12354},
+  archivePrefix = {arXiv},
+  url       = {https://proceedings.mlr.press/v235/hayou24a.html}
+}
+
+@inproceedings{liu2024dora,
+  title     = {{DoRA}: Weight-Decomposed Low-Rank Adaptation},
+  author    = {Liu, Shih-Yang and Wang, Chien-Yi and Yin, Hongxu and Molchanov, Pavlo and Wang, Yu-Chiang Frank and Cheng, Kwang-Ting and Chen, Min-Hung},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year      = {2024},
+  note      = {Oral},
+  eprint    = {2402.09353},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2402.09353}
+}
+
+@inproceedings{lee2026auditing,
+  title     = {Auditing {PEFT} Claims: A Stability Probe Unifying Three {LoRA}-Variant Fragility Patterns},
+  author    = {Lee, Suan and Kim, JaeSeong},
+  booktitle = {Proceedings of IJCNLP-AACL 2026 (Volume 2: Short Papers)},
+  pages     = {474--494},
+  year      = {2026},
+  url       = {https://aclanthology.org/2026.aacl-short.32/}
+}
+
+@misc{wijewardhana2026whichlora,
+  title     = {Which {LoRA}? An Empirical Study on the Effectiveness of {LoRA} Techniques During Multilingual Instruction Tuning},
+  author    = {Wijewardhana, Thamali and Reyes, Napoleon H. and Ranathunga, Surangika},
+  year      = {2026},
+  eprint    = {2606.10428},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2606.10428}
+}
+
+% ---------- Stance detection and LLMs ----------
+@misc{pangtey2025llmstance,
+  title         = {Large Language Models Meet Stance Detection: A Survey of Tasks, Methods, Applications, Challenges and Future Directions},
+  author        = {Lata Pangtey and Anukriti Bhatnagar and Shubhi Bansal and Shahid Shafi Dar and Nagendra Kumar},
+  year          = {2025},
+  eprint        = {2505.08464},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2505.08464}
+}
+
+@inproceedings{zhang-etal-2024-llm-enabled,
+  title     = "An {LLM}-Enabled Knowledge Elicitation and Retrieval Framework for Zero-Shot Cross-Lingual Stance Identification",
+  author    = "Zhang, Ruike and Tian, Yuan and Wei, Penghui and Zeng, Daniel Dajun and Mao, Wenji",
+  editor    = "Al-Onaizan, Yaser and Bansal, Mohit and Chen, Yun-Nung",
+  booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {EMNLP} 2024",
+  month     = nov,
+  year      = "2024",
+  address   = "Miami, Florida, USA",
+  publisher = "Association for Computational Linguistics",
+  url       = "https://aclanthology.org/2024.findings-emnlp.714/",
+  doi       = "10.18653/v1/2024.findings-emnlp.714",
+  pages     = "12253--12266"
+}
+
+@misc{bharathi2024zeroshot,
+  title         = {Zero-shot Cross-lingual Stance Detection via Adversarial Language Adaptation},
+  author        = {Bharathi A and Arkaitz Zubiaga},
+  year          = {2024},
+  eprint        = {2404.14339},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2404.14339}
+}
+
+@inproceedings{li2026scrum9,
+  title     = {{SCRum-9}: Multilingual Stance Classification over Rumours on Social Media},
+  author    = {Li, Yue and Vasilakes, Jake and Zhao, Zhixue and Scarton, Carolina},
+  booktitle = {Proceedings of the International AAAI Conference on Web and Social Media},
+  volume    = {20},
+  number    = {1},
+  pages     = {1471--1487},
+  year      = {2026},
+  doi       = {10.1609/icwsm.v20i1.42707},
+  note      = {arXiv:2505.18916}
+}
+
+% only surnames captured in the verified sweep: use the Anthology .bib before submission
+@inproceedings{thapa2024case,
+  title     = {Stance and Hate Event Detection in Tweets Related to Climate Activism - Shared Task at {CASE} 2024},
+  author    = {Thapa and Rauniyar and Jafri and Shiwakoti and Veeramani and Jain and Kohli and H{\"u}rriyeto{\u{g}}lu and Naseem},
+  booktitle = {Proceedings of CASE 2024 (at EACL 2024)},
+  pages     = {234--247},
+  year      = {2024},
+  url       = {https://aclanthology.org/2024.case-1.33/}
+}
+
+@inproceedings{christodoulou-2024-nlpdame,
+  title     = "{NLPD}ame at {C}limate{A}ctivism 2024: {M}istral Sequence Classification with {PEFT} for Hate Speech, Targets and Stance Event Detection",
+  author    = "Christodoulou, Christina",
+  editor    = {H{\"u}rriyeto{\u{g}}lu, Ali and Tanev, Hristo and Thapa, Surendrabikram and Uludo{\u{g}}an, G{\"o}k{\c{c}}e},
+  booktitle = "Proceedings of the 7th Workshop on Challenges and Applications of Automated Extraction of Socio-political Events from Text ({CASE} 2024)",
+  month     = mar,
+  year      = "2024",
+  address   = "St. Julians, Malta",
+  publisher = "Association for Computational Linguistics",
+  url       = "https://aclanthology.org/2024.case-1.13/",
+  doi       = "10.18653/v1/2024.case-1.13",
+  pages     = "96--104"
+}
+
+@inproceedings{baruah-2026-abaruah,
+  title     = "{ABARUAH} at {S}em{E}val-2026 Task 9: Multilingual Polarization Detection across Seven {I}ndic Languages using {Q}wen3",
+  author    = "Baruah, Arup",
+  editor    = "Kochmar, Ekaterina and Ghosh, Debanjan and North, Kai and Komachi, Mamoru and Zampieri, Marcos",
+  booktitle = "Proceedings of the 20th {I}nternational {W}orkshop on {S}emantic {E}valuation (2026)",
+  month     = jul,
+  year      = "2026",
+  address   = "San Diego, California, USA",
+  publisher = "Association for Computational Linguistics",
+  url       = "https://aclanthology.org/2026.semeval-1.377/",
+  doi       = "10.18653/v1/2026.semeval-1.377",
+  pages     = "3002--3009"
+}
+
+@misc{shovo2026ideological,
+  title         = {Ideological Stance Detection in a Low-Resource Language: Polarization in Bangladeshi Public vs Private University Discourse on Social Media},
+  author        = {Safaruzzaman Shovo and Monowar Islam and Asif Hossain and Sameya Akhter and Md. Shamsul Islam},
+  year          = {2026},
+  eprint        = {2610.04401},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2610.04401}
+}
+
+% ---------- Fine-tuning vs prompting; encoders vs decoders ----------
+@inproceedings{edwards2024icl,
+  title     = {Language Models for Text Classification: Is In-Context Learning Enough?},
+  author    = {Edwards, Aleksandra and Camacho-Collados, Jose},
+  booktitle = {Proceedings of LREC-COLING 2024},
+  pages     = {10058--10072},
+  year      = {2024},
+  url       = {https://aclanthology.org/2024.lrec-main.879/}
+}
+
+@misc{bucher2024finetuned,
+  title         = {Fine-Tuned 'Small' LLMs (Still) Significantly Outperform Zero-Shot Generative AI Models in Text Classification},
+  author        = {Martin Juan Jos{\'e} Bucher and Marco Martini},
+  year          = {2024},
+  eprint        = {2406.08660},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2406.08660}
+}
+
+@inproceedings{nielsen2025encoder,
+  title     = {Encoder vs Decoder: Comparative Analysis of Encoder and Decoder Language Models on Multilingual {NLU} Tasks},
+  author    = {Nielsen, Dan Saattrup and Enevoldsen, Kenneth and Schneider-Kamp, Peter},
+  booktitle = {Proceedings of NoDaLiDa/Baltic-HLT 2025},
+  pages     = {561--572},
+  year      = {2025},
+  url       = {https://aclanthology.org/2025.nodalida-1.60/}
+}
+
+@misc{arabov2026bashkir,
+  title         = {Parameter-Efficient Adaptation of Large Language Models to a Low-Resource Agglutinative Language: A Corpus, Datasets, and a Reproducible Benchmark for the Bashkir Language},
+  author        = {Mullosharaf K. Arabov and Svetlana S. Khaybullina},
+  year          = {2026},
+  eprint        = {2610.31397},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2610.31397}
+}
+
+% ---------- Cross-lingual transfer and translation ----------
+@inproceedings{chirkova-nikoulina-2024-zero-shot,
+  title     = "Zero-shot cross-lingual transfer in instruction tuning of large language models",
+  author    = "Chirkova, Nadezhda and Nikoulina, Vassilina",
+  editor    = "Mahamood, Saad and Minh, Nguyen Le and Ippolito, Daphne",
+  booktitle = "Proceedings of the 17th International Natural Language Generation Conference",
+  month     = sep,
+  year      = "2024",
+  address   = "Tokyo, Japan",
+  publisher = "Association for Computational Linguistics",
+  url       = "https://aclanthology.org/2024.inlg-main.53/",
+  doi       = "10.18653/v1/2024.inlg-main.53",
+  pages     = "695--708"
+}
+
+@inproceedings{shaham2024pinch,
+  title     = {Multilingual Instruction Tuning With Just a Pinch of Multilinguality},
+  author    = {Shaham, Uri and Herzig, Jonathan and Aharoni, Roee and Szpektor, Idan and Tsarfaty, Reut and Eyal, Matan},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  pages     = {2304--2317},
+  year      = {2024},
+  url       = {https://aclanthology.org/2024.findings-acl.136/}
+}
+
+@inproceedings{liu2025translation,
+  title     = {Is Translation All You Need? A Study on Solving Multilingual Tasks with Large Language Models},
+  author    = {Liu, Chaoqun and Zhang, Wenxuan and Zhao, Yiran and Luu, Anh Tuan and Bing, Lidong},
+  booktitle = {Proceedings of NAACL 2025 (Long Papers)},
+  pages     = {9594--9614},
+  year      = {2025},
+  url       = {https://aclanthology.org/2025.naacl-long.485/}
+}
+
+@inproceedings{singh2024indicgenbench,
+  title     = {{IndicGenBench}: A Multilingual Benchmark to Evaluate Generation Capabilities of {LLMs} on {I}ndic Languages},
+  author    = {Singh, Harman and Gupta, Nitish and Bharadwaj, Shikhar and Tewari, Dinesh and Talukdar, Partha},
+  booktitle = {Proceedings of ACL 2024 (Long Papers)},
+  pages     = {11047--11073},
+  year      = {2024},
+  url       = {https://aclanthology.org/2024.acl-long.595/}
+}
+
+% ---------- Synthetic data ----------
+@inproceedings{wagner2025synthetic,
+  title     = {The Power of {LLM}-Generated Synthetic Data for Stance Detection in Online Political Discussions},
+  author    = {Wagner, Stefan Sylvius and Behrendt, Maike and Ziegele, Marc and Harmeling, Stefan},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  eprint    = {2406.12480},
+  archivePrefix = {arXiv},
+  url       = {https://iclr.cc/virtual/2025/poster/27816}
+}
+
+@inproceedings{anikina2025rigorous,
+  title     = {A Rigorous Evaluation of {LLM} Data Generation Strategies for Low-Resource Languages},
+  author    = {Anikina, Tatiana and Cegin, Jan and Simko, Jakub and Ostermann, Simon},
+  booktitle = {Proceedings of EMNLP 2025},
+  pages     = {8282--8303},
+  year      = {2025},
+  url       = {https://aclanthology.org/2025.emnlp-main.418/}
+}
+
+@inproceedings{liu2024synthetic,
+  title     = {Best Practices and Lessons Learned on Synthetic Data},
+  author    = {Liu, Ruibo and Wei, Jerry and Liu, Fangyu and Si, Chenglei and Zhang, Yanzhe and Rao, Jinmeng and Zheng, Steven and Peng, Daiyi and Yang, Diyi and Zhou, Denny and Dai, Andrew M.},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year      = {2024},
+  eprint    = {2404.07503},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2404.07503}
+}
+
+% ---------- Scoring, label bias, calibration ----------
+@inproceedings{wang2024myanswer,
+  title     = {``My Answer is {C}'': First-Token Probabilities Do Not Match Text Answers in Instruction-Tuned Language Models},
+  author    = {Wang, Xinpeng and Ma, Bolei and Hu, Chengzhi and Weber-Genzel, Leon and R{\"o}ttger, Paul and Kreuter, Frauke and Hovy, Dirk and Plank, Barbara},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  pages     = {7407--7416},
+  year      = {2024},
+  url       = {https://aclanthology.org/2024.findings-acl.441/}
+}
+
+@misc{yousefiramandi2025finetuning,
+  title         = {Fine-Tuning Causal LLMs for Text Classification: Embedding-Based vs. Instruction-Based Approaches},
+  author        = {Amirhossein Yousefiramandi and Ciaran Cooney},
+  year          = {2025},
+  eprint        = {2512.12677},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2512.12677}
+}
+
+@inproceedings{reif2024labelbias,
+  title     = {Beyond Performance: Quantifying and Mitigating Label Bias in {LLMs}},
+  author    = {Reif, Yuval and Schwartz, Roy},
+  booktitle = {Proceedings of NAACL 2024 (Long Papers)},
+  pages     = {6784--6798},
+  year      = {2024},
+  eprint    = {2405.02743},
+  archivePrefix = {arXiv},
+  url       = {https://aclanthology.org/2024.naacl-long.378/}
+}
+
+@inproceedings{zhou2024batchcal,
+  title     = {Batch Calibration: Rethinking Calibration for In-Context Learning and Prompt Engineering},
+  author    = {Zhou, Han and Wan, Xingchen and Proleev, Lev and Mincu, Diana and Chen, Jilin and Heller, Katherine and Roy, Subhrajit},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  eprint    = {2309.17249},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2309.17249},
+  note      = {arXiv v1 posted September 2023}
+}
+
+@inproceedings{shen2024thermometer,
+  title     = {Thermometer: Towards Universal Calibration for Large Language Models},
+  author    = {Shen, Maohao and Das, Subhro and Greenewald, Kristjan and Sattigeri, Prasanna and Wornell, Gregory W. and Ghosh, Soumya},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  pages     = {44687--44711},
+  year      = {2024},
+  eprint    = {2403.08819},
+  archivePrefix = {arXiv},
+  url       = {https://proceedings.mlr.press/v235/shen24c.html}
+}

@@ -1,0 +1,57 @@
+# Results tables (src/stance/results.py, run by scripts/make_report.py). Every number in the outputs comes
+# from ml_pipeline/runs.jsonl or, for reporting slices a record does not carry, from the run's saved
+# dev_<slice>_predictions.csv (scored against the slice's gold file). Paths are relative to the repo root.
+
+runs_log: ml_pipeline/runs.jsonl
+runs_dir: runs                      # where runs/<run_id>/ live locally (records may hold Colab paths)
+out_md: ml_pipeline/results.md
+figure: ml_pipeline/figures/12_dev_macro_f1.png
+paper_dir: docs/paper/tables
+paper_stem: main_results            # -> main_results.md and main_results.tex
+
+# The selection dev every main-table row must be scored on (pipeline step 6 split + IndicTrans2 copies).
+# A record joins the main table only if its dev rows, langs, file hashes and (when logged) fingerprint match.
+main_dev:
+  n_rows: 555
+  langs: [en, hi, bn]
+  fingerprint: 4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749
+  files:
+    dev.csv: e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248
+    dev_hi.csv: 29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4
+    dev_bn.csv: 4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742
+
+# Records that never reach any table or figure (they stay in runs.jsonl; results.md lists what was dropped).
+# Exclusion happens BEFORE the latest-per-(config_id, seed) dedup, so an excluded record can never displace
+# the canonical record of the same config and seed. scripts/compare_runs.py refuses run_ids listed here.
+exclude:
+  config_keys: [limit]              # smoke runs (--limit) are never results
+  path_parts: [smoke]               # anything under runs/smoke
+  kinds: [rescore]                  # reproduction checks of a saved run (scripts/rescore_llm_dev.py), not results
+  run_ids:                          # run_id -> reason (required); a calibrated record of a listed parent is dropped too
+    mbert_en_hi_bn_synth_s42_20261130-145418_d0eac9: >-
+      duplicate seed-42 run of config 8c1f738d50c9 (mbert_en_hi_bn_synth) from the orphaned queue_gpu2 that
+      shared the GPU with queue_gpu3 on 2026-11-30 from 14:53 to 15:36 (queue-incident bullet in PIPELINE.md);
+      canonical record = mbert_en_hi_bn_synth_s42_20261130-150431_f54ae9
+
+# Reporting-only slices: name -> gold labelled file (never used for selection).
+slices:
+  dhoroni_bn: data/processed/dev_dhoroni_bn.csv
+slice_display:                      # paper-table column names
+  dhoroni_bn: Dhoroni (bn news)
+
+# Row order: family (record kind; baselines by model name), then model, then config name.
+family_order: [majority, tfidf, encoder, llm-zeroshot, llm-fewshot, llm-qlora]
+
+# Paper-table model names (record 'model' -> display); unknown models print as logged.
+display_names:
+  majority: Majority class
+  tfidf: TF-IDF + linear SVM
+  muril-base-cased: MuRIL-base
+  xlm-roberta-base: XLM-R-base
+  bert-base-multilingual-cased: mBERT-base
+  qwen3-4b-instruct-2507: Qwen3-4B-Instruct-2507
+  qwen3-8b: Qwen3-8B
+  gemma-3-4b-it: Gemma-3-4B-it
+
+decimals: 4                         # results.md
+paper_decimals: 3                   # docs/paper/tables

@@ -1,0 +1,49 @@
+# Screening run: QLoRA on Qwen3-1.7B (hybrid thinking model; prompts use enable_thinking=False),
+# English + hi/bn translated training rows. Cheap end-to-end check before the 4B/8B runs.
+# UNVERIFIED defaults until scripts/vram_probe.py has run on the RTX 4050.
+kind: llm-qlora
+model_name: Qwen/Qwen3-1.7B
+revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e   # Hub commit SHA; every from_pretrained loads this snapshot
+claim: "Climate change and global warming is a serious concern."
+labels: [FAVOUR, AGAINST, NONE]
+answers: {FAVOUR: FAVOUR, AGAINST: AGAINST, NONE: NONE}
+eot_token: "<|im_end|>"
+max_len_train: 512
+max_len_infer: 1280
+eval_batch_size: 8
+load_in_4bit: true
+bnb_quant_type: nf4
+bnb_double_quant: true
+compute_dtype: bfloat16
+attn_implementation: sdpa
+train_langs: [en, hi, bn]
+dev_langs: [en, hi, bn]
+few_shot_per_class: 0
+seeds: [42, 43, 44]
+batch_size: 2
+grad_accum: 8                # effective batch 16 -> 419 optimizer steps per epoch
+length_bucket: 64            # sort each shuffled run of 64 rows by length before batching (less padding)
+lr: 2.0e-4
+epochs: 1
+warmup_ratio: 0.05
+weight_decay: 0.0
+max_grad_norm: 1.0
+eval_every: 105
+patience: 2
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+gradient_checkpointing: true
+kbit_prepare: false          # fp32 upcast OOMed for 4B on the RTX 4050; kept off for consistency
+peft_method: lora             # lora | dora (DoRA, ICML 2024; works on NF4) | pissa / pissa_niter_<n> (16-bit base only)
+label_head: full              # full | label_rows (LM head replaced by the 3 label-token rows; 3-way CE)
+label_head_trainable: false   # with label_rows: also train the 3-row head
+embed_on_cpu: false           # keep the input embedding (and a tied/replaced lm_head) on the CPU
+class_weighted: false
+oversample: false
+device: auto
+runs_dir: runs
+runs_log: ml_pipeline/runs.jsonl
+dhoroni_dev: data/processed/dev_dhoroni_bn.csv
+eval_dhoroni: true

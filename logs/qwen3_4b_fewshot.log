@@ -1,0 +1,15 @@
+﻿k:\NLP\.venv\Scripts\python.exe : INFO llm_eval: qwen3_4b_fewshot seed 42: dev Macro-F1 0.5993 {'bn': 0.5624, 'en': 
+0.7065, 'hi': 0.5227}, other slices {'dhoroni_bn': 0.3431}, label mass 1.000, truncated {'dev': 0, 'dhoroni_bn': 469} 
+-> K:\NLP\runs\qwen3_4b_fewshot_s42_20261129-193324_02bc94
+At line:1 char:552
++ ... fewshot') { k:\NLP\.venv\Scripts\python.exe -X utf8 scripts\llm_eval. ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO llm_eval: ...9-193324_02bc94:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO llm_eval: qwen3_4b_fewshot seed 43: dev Macro-F1 0.5692 {'bn': 0.5252, 'en': 0.6249, 'hi': 0.552}, other slices 
+{'dhoroni_bn': 0.3352}, label mass 1.000, truncated {'dev': 0, 'dhoroni_bn': 465} -> 
+K:\NLP\runs\qwen3_4b_fewshot_s43_20261129-194528_75b58f
+INFO llm_eval: qwen3_4b_fewshot seed 44: dev Macro-F1 0.5859 {'bn': 0.4891, 'en': 0.6925, 'hi': 0.5563}, other slices 
+{'dhoroni_bn': 0.3415}, label mass 1.000, truncated {'dev': 0, 'dhoroni_bn': 465} -> 
+K:\NLP\runs\qwen3_4b_fewshot_s44_20261129-195705_f3257c

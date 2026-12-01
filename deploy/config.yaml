@@ -1,0 +1,104 @@
+# Hosted app settings: Render static front-end (deploy/web) + Modal serverless GPU backend
+# (deploy/modal_app.py). Read by src/stance/serve_config.py; every number the app uses lives here.
+# Changing a value here needs a re-deploy (`modal deploy deploy/modal_app.py`).
+
+run:
+  # The deployed model (user decision 2026-12-01): Qwen3-8B QLoRA s42, RAW ARGMAX, dev Macro-F1 0.7591.
+  run_id: qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061
+  # sha256 of runs/<run_id>/adapter/adapter_model.safetensors (computed 2026-12-01 on the local file,
+  # 174,655,536 bytes). The GPU container refuses to start if the uploaded adapter differs.
+  adapter_file: adapter/adapter_model.safetensors
+  adapter_sha256: 248fbfd28268f4b5c8dc866f5104203e255759e7fea632e77f1544c698f24055
+  # What the run Volume holds under /<run_id>/ (uploaded once by the user; see deploy/README.md).
+  # Our own artefacts only: no test data, no gold labels. dev_predictions.csv is needed by rescore_dev.
+  # No tokenizer files: stance.llm.model.load_model takes the tokenizer from the pinned base snapshot.
+  files:
+    - adapter/adapter_config.json
+    - adapter/adapter_model.safetensors
+    - llm_config.yaml
+    - run.json
+    - dev_predictions.csv
+  # stance.llm.overrides keys (embed_on_cpu, label_head, eval_batch_size, compute_dtype, device).
+  # Empty = the run's own scoring settings: T4 (16 GB), float16, NF4, full LM head, eval_batch_size 4,
+  # max_len_infer 1280 -- the stack the run was trained and scored on (Colab T4, peak 7,143 MiB).
+  inference_overrides: {}
+
+modal:
+  app_name: indic-climate-stance
+  python_version: "3.13"          # the Colab run used Python 3.13.16 (cloud_provenance.json)
+  torch_version: "2.14.1"         # run.json versions.torch = 2.14.1+cu130
+  torch_index_url: https://download.pytorch.org/whl/cu130
+  gpu: T4                         # Modal GPU type string (modal.com/docs/guide/gpu)
+  run_volume: stance-run          # Modal Volume with the run files (see run.files)
+  run_mount: /stance_run
+  hf_volume: stance-hf-cache      # Modal Volume used as HF_HOME (Qwen/Qwen3-8B at the pinned revision)
+  hf_mount: /hf_cache
+  jobs_dict: stance-jobs          # Modal Dict: job entries, progress, results, submission times
+  project_root: /root/project     # where the repo files are placed inside the containers
+  job_timeout_s: 5400             # one job must finish within 90 min (worst case 1,500 x 1,280 tokens ~ 42 min)
+  startup_timeout_s: 1200         # loading 8B NF4 from the Volume (cold start) within 20 min
+  scaledown_window_s: 300         # idle GPU container kept 5 min (Modal allows 2 s .. 20 min), then scale to zero
+  max_gpu_containers: 1           # at most one T4 at a time: spend is capped at one T4-hour per hour
+  gpu_cpu_cores: 2.0
+  gpu_memory_mib: 16384           # host RAM request while the 8B checkpoint is read and quantised
+  web_max_containers: 1           # ONE API container (CPU): its lock keeps the rate limit exact
+  web_max_concurrent_inputs: 16   # @modal.concurrent(max_inputs) of the API container
+  download_timeout_s: 3600        # one-off download of the base weights into the HF Volume
+  download_allow_patterns: ["*.json", "*.safetensors", "*.txt", "*.jinja"]
+  # null = open endpoint (preflight warns). Set to stance-access-key (a Modal Secret holding access_key_env)
+  # BEFORE anyone but the owner gets the URL: the rate caps are global (deploy/README.md step 9).
+  access_key_secret: null
+  access_key_env: STANCE_ACCESS_KEY
+
+limits:
+  # The teacher's file is expected to have 1,000 rows (hi 500 + bn 500); 1,500 leaves 50% headroom.
+  max_rows: 1500
+  max_bytes: 8388608              # 8 MiB upload cap
+  # New jobs accepted per rolling hour / 24 h, ALL users together: they bound GPU spend (deploy/README.md).
+  max_jobs_per_hour: 4
+  max_jobs_per_day: 12
+
+jobs:
+  id_bytes: 32                    # secrets.token_urlsafe(32): 256 random bits, 43 URL-safe characters
+  retention_hours: 24             # labels / details / progress are deleted 24 h after the upload
+  sweep_every_minutes: 60         # scheduled deletion of expired entries (one Modal schedule)
+
+input:
+  id_column: id                   # matched case-insensitively, surrounding spaces ignored
+  text_column: text
+  undetected_lang: und            # lang written for Latin-script / empty / two-script rows (reporting only)
+  empty_text_label: NONE          # label for a row whose text is empty after cleaning (not scored, flagged)
+  # Ids that repeat in one upload (e.g. Hindi and Bengali files that are both numbered 1..500, joined):
+  #   warn   accept the file, label every row, keep the input row order (labels.csv row k = input row k;
+  #          details.csv adds the 1-based input row number) and say "N ids repeat; output keeps your
+  #          row order" in the API reply and on the page;
+  #   refuse answer 400 and ask for unique ids (hi_1, bn_1) or two files.
+  on_duplicate_ids: warn
+
+output:
+  header: [id, label]             # labels file header (the teacher computes F1 on this file)
+  probability_decimals: 6         # p_<label> columns of the details file
+  # CSV-injection guard: an id that starts with = + - @ (and is not a plain number) is written as '<id>
+  # so a spreadsheet shows it as text instead of running it. Such ids are counted and shown to the user.
+  escape_formula_ids: true
+
+web:
+  # The Render static site origin(s), exactly as the browser shows them (no trailing slash).
+  # REPLACE after creating the Render site, then re-deploy the Modal app.
+  allowed_origins: ["https://indic-climate-stance.onrender.com"]
+  access_key_header: X-Access-Key
+  poll_interval_s: 4              # how often the page asks for job status
+  progress_update_s: 5            # how often the GPU worker writes progress to the jobs Dict
+  cors_max_age_s: 600             # browsers may cache the CORS preflight answer this long
+
+cost:
+  # https://modal.com/pricing, checked 2026-12-01 (Starter plan).
+  gpu_usd_per_s: 0.000164         # Nvidia T4
+  cpu_usd_per_core_s: 0.0000131   # per physical core (= 2 vCPU)
+  memory_usd_per_gib_s: 0.00000222
+  monthly_credit_usd: 30
+  expected_job_rows: 1000         # the teacher's file (hi 500 + bn 500): the size of the per-job estimate
+  # NOT measured: placeholder for model loading on a cold start. Replace it with model_load_s from the
+  # rescore_dev report (deploy/rescore_remote.py) before quoting a cost.
+  assumed_cold_start_s: 300
+  prices_checked: "2026-12-01"

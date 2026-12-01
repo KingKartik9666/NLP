@@ -1,0 +1,243 @@
+% IEEE conference paper (IEEEtran, two columns). Compile on Overleaf with pdfLaTeX + BibTeX; see
+% docs/paper/README.md. Every number traces to ml_pipeline/runs.jsonl through ml_pipeline/results.md,
+% comparisons.md, grading_2026-11-30.md (incl. its 2026-12-01 erratum), grading_2026-12-01.md,
+% error_analysis.md or docs/paper/figures/fig_values.json; run ids are in the table and figure notes.
+% Items not yet logged are marked \pending{...}; missing citations \citeneeded{...}.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+
+\newcommand{\pending}[1]{\textbf{[PENDING: #1]}}
+\newcommand{\citeneeded}[1]{\textbf{[CITATION NEEDED: #1]}}
+\newcommand{\run}[1]{\texttt{#1}}
+% Page-budget switches: if the compiled PDF is clearly over about 6 pages, change \datafigtrue to
+% \datafigfalse (drops the data-balance figure; its numbers are also in Section III) and, if still
+% long, \conffigtrue to \conffigfalse (drops the 8B confusion figure; its key cells are in Section VII).
+\newif\ifdatafig
+\datafigtrue
+\newif\ifconffig
+\conffigtrue
+
+\begin{document}
+% Reference lists with more than six authors print as "first author et al." (control entry in refs.bib).
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\title{Hindi and Bengali Climate-Stance Detection from English-Only Labels with QLoRA-Tuned Small Open LLMs}
+
+\author{[Authors]}
+
+\maketitle
+
+\begin{abstract}
+We classify the stance of Hindi and Bengali YouTube comments toward the claim ``Climate change and global warming is a serious concern'' (FAVOUR, AGAINST, NONE) when all human labels are English, as in the FIRE 2026 AISoMe track. Small open LLMs are fine-tuned with QLoRA on 2,233 English news sentences and tweets plus their IndicTrans2 Hindi and Bengali translations, and the label is read from the first-token scores of three verbalizer words; the 4B models train on a 6\,GB laptop GPU and Qwen3-8B on a free cloud T4. On a 555-row selection set of English held-out items and their translations, Qwen3-8B reaches Macro-F1 0.759 (weighted F1 0.777) and Gemma-3-4B 0.743 (one seed each), against 0.722\,$\pm$\,0.010 for Qwen3-4B (three seeds), 0.650\,$\pm$\,0.013 for the best fine-tuned encoder (MuRIL), 0.605 to 0.607 for zero-shot prompting and 0.163 for the majority class. Paired bootstrap intervals exclude zero for the 8B over MuRIL and for fine-tuning over prompting, but not, on all rows, for differences among the three QLoRA models. Neither train-only rebalancing nor a LoRA+ optimiser helps: class-weighted loss raises AGAINST recall from 0.680 to 0.800 without raising Macro-F1, oversampling and 600 LLM-written comments do not raise it, and one LoRA+ run lowers it to 0.668. The main error is FAVOUR predicted as NONE, and translation removes the dismissive words that signal AGAINST. All Hindi and Bengali selection text is machine-translated, so performance on native comments awaits blind grading.
+\end{abstract}
+
+\begin{IEEEkeywords}
+stance detection, cross-lingual transfer, Hindi, Bengali, climate change, large language models, QLoRA, class imbalance
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+
+Climate change is increasingly discussed in Hindi and Bengali comment threads, but labelled data for measuring stance in these languages is scarce. The AISoMe track of FIRE 2026~\cite{aisome2026} asks whether a Hindi or Bengali YouTube comment agrees (FAVOUR), disagrees (AGAINST) or is neutral (NONE) toward ``Climate change and global warming is a serious concern,'' with English-only training data: GWSD news sentences~\cite{luo-etal-2020-detecting} and SemEval-2016 Task~6 climate tweets~\cite{mohammad-etal-2016-semeval}. We adopt the track's task and data; our system is graded blind by the course instructor, who uploads a hidden file of 500 Hindi and 500 Bengali comments to our hosted app and computes F1 on the returned labels.
+
+Four constraints shape the problem: no human-labelled Hindi or Bengali comment exists for training or selection (we found no public Hindi or Bengali climate-stance dataset); training text (news, tweets) differs from target text (longer comments); AGAINST is 16.6\% of training rows; and compute is one 6\,GB laptop GPU plus a free cloud GPU. The intended users are researchers who track climate discourse in Indian-language social media without annotating every language. We compare against fine-tuned multilingual encoders and prompted LLMs, and measure success by Macro-F1, the track metric, with weighted F1 (the grader's F1 variant is unspecified), per-class recall and per-language scores. Our contributions are modest and empirical:
+\begin{enumerate}
+\item A QLoRA recipe for small open LLMs (Qwen3-4B and Gemma-3-4B on a 6\,GB GPU, Qwen3-8B on a free T4) with first-token verbalizer scoring and IndicTrans2 translate-train, packaged as a hosted app.
+\item A controlled comparison against majority, TF-IDF, three fine-tuned encoders and prompting of two LLM families, with seed variation, paired bootstrap intervals, pre-registered acceptance rules and independent grading. We found no prior peer-reviewed comparison of a QLoRA-tuned decoder with MuRIL or XLM-R for Hindi or Bengali classification.
+\item A train-only class-imbalance study and a cross-fitted calibration analysis, reported in full although mostly negative.
+\item An error analysis linking the main error to source annotation conventions and showing that translation removes AGAINST cues.
+\end{enumerate}
+
+% =====================================================================
+\section{Related Work}
+
+\textit{Stance and climate.} SemEval-2016 Task~6~\cite{mohammad-etal-2016-semeval} defined target-specific tweet stance, including a climate target, and GWSD~\cite{luo-etal-2020-detecting} labels news sentences toward our claim. In the CASE 2024 climate-activism task~\cite{thapa2024case}, a Mistral-7B fine-tuned with LoRA or prompt tuning beat the organisers' baselines~\cite{christodoulou-2024-nlpdame}. MultiClimate~\cite{wang-etal-2024-multiclimate} labels English YouTube videos, not comments, and Dhoroni~\cite{wasi2024dhoroni} labels Bengali climate news. A survey of LLM stance detection lists low-resource adaptation as open~\cite{pangtey2025llmstance}.
+
+\textit{Cross-lingual and Indic stance.} KEAR~\cite{zhang-etal-2024-llm-enabled} addresses zero-shot cross-lingual stance with LLM-elicited knowledge, and SCRum-9~\cite{li2026scrum9} compares LLM prompting with fine-tuned multilingual encoders for rumour stance in nine languages including Hindi. Closest in method, a SemEval-2026 system fine-tuned Qwen3-8B with QLoRA for polarization in seven Indic languages~\cite{baruah-2026-abaruah}, but with in-language labels, so its scores are not comparable with ours. A third-party Hugging Face model card (\texttt{Aakash25-11-04/Climate\_Stance\_Indic})~\cite{climatestanceindic2026} targets our claim; it is related work only, and we used none of its code, data or numbers.
+
+\textit{Fine-tuning and PEFT.} Fine-tuned smaller models can still outperform few-shot prompting of larger LLMs across 16 classification datasets~\cite{edwards2024icl}, and encoders outperformed decoders on multilingual NLU in~\cite{nielsen2025encoder}. Our foundation, LoRA~\cite{hu2022lora} and QLoRA~\cite{NEURIPS2023_1feb8787} (a frozen 4-bit NF4 base with LoRA adapters), predates 2024. LoRA+~\cite{hayou2024loraplus} gives the $B$ matrices a larger learning rate and DoRA~\cite{liu2024dora} decomposes weights into magnitude and direction, but an audit found no supported DoRA gain in any of its seven audited cells~\cite{lee2026auditing}, and a multilingual preprint covering Hindi and Bengali found no reliable gain of DoRA or PiSSA over LoRA~\cite{wijewardhana2026whichlora}.
+
+\textit{Translation, synthetic data, scoring, calibration.} IndicTrans2~\cite{gala2023indictrans} covers all 22 scheduled Indian languages. A few multilingual examples improve cross-lingual instruction following~\cite{shaham2024pinch}; English-only tuning transfers when hyperparameters are chosen with the target languages in mind~\cite{chirkova-nikoulina-2024-zero-shot}, which motivates selection on translated dev data; and translating into English is not universally optimal~\cite{liu2025translation}. On-topic LLM-generated data helped stance detection~\cite{wagner2025synthetic}, and generation strategies for low-resource languages were compared in~\cite{anikina2025rigorous}. First-token probabilities can disagree with an instruction-tuned model's text answer~\cite{wang2024myanswer}; training on the label token is our mitigation, not that paper's. Label bias persists after fine-tuning~\cite{reif2024labelbias}, Batch Calibration estimates a label prior from unlabelled inputs~\cite{zhou2024batchcal}, and instruction-tuned LLMs are often poorly calibrated~\cite{shen2024thermometer}.
+
+% =====================================================================
+\section{Data}
+\label{sec:data}
+
+\ifdatafig
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_data_balance.pdf}
+\caption{Class distribution per data set. Train hi/bn are IndicTrans2 copies of the English train; synthetic rows are LLM-written and used only in rounds L3 and E1; dev is the English held-out set plus IndicTrans2 copies; Dhoroni is a Bengali news proxy for reporting only; test labels are hidden.}
+\label{fig:data}
+\end{figure*}
+\fi
+
+\textit{English data and split.} GWSD (agree, neutral, disagree mapped to FAVOUR, NONE, AGAINST) and the SemEval-2016 climate rows give 2,603 English rows after removing 250 GWSD screening rows and 11 duplicates; a deterministic text-repair function (69 GWSD rows changed) is applied identically to all text, including test inputs. The held-out pool (GWSD's 200 held-out sentences and the 169 SemEval test-gold tweets) is halved into a 185-row dev set and a 184-row English holdout, stratified by label and source with near-duplicates kept together (seed 42); 2,233 rows remain for training. No result in this paper uses the holdout. Training is 40.7\% FAVOUR, 16.6\% AGAINST and 42.7\% NONE, but dev is 54.1\%, 13.5\% and 32.4\%, because SemEval test gold is FAVOUR-heavy\ifdatafig{} (Fig.~\ref{fig:data})\fi.
+
+\textit{Translations and synthetic comments.} The distilled 200M IndicTrans2 models (pinned revisions, beam 4) translate every training and dev row into Hindi and Bengali, giving 6,699 training and 555 dev rows; a translated row keeps its English base id. Under our library versions the translator's remote code silently left its sinusoidal position tables zero-filled, giving fluent but scrambled output; we rebuilt and verified the tables before translating. Separately, Claude, a model family different from our classifiers, wrote and labelled 600 YouTube-style comments (300 Hindi, 300 Bengali; 100 per label per language) under written boundary rules and without access to any test file. They are flagged and used for training only; a blind relabelling of the Hindi set by a second Claude instance agreed on all 300 rows, but that is the same model family, not human validation.
+
+\textit{Proxy and test inputs.} Dhoroni~\cite{wasi2024dhoroni} gives 473 climate-focused Bengali news articles (FAVOUR 270, AGAINST 30, NONE 173), used for reporting only. The 1,000 test comments are never labelled or tuned on; profiling their inputs shows a median of 146 characters in both languages against 105 for GWSD sentences (median words 29 Hindi, 23 Bengali, 17 GWSD), and native script alone in most comments (Hindi 449, Bengali 466 of 500 before encoding repair).
+
+% =====================================================================
+\section{Method}
+\label{sec:method}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_method.pdf}
+\caption{Method. Training: English stance data are translated with IndicTrans2 (translate-train) and the LLM is fine-tuned with QLoRA; the 555-row dev selects checkpoints and models. Inference: the label is the argmax of the first answer-token scores. The hosted app runs this path on an uploaded \texttt{id,text} CSV with the deployed Qwen3-8B (\run{53e061}).}
+\label{fig:method}
+\end{figure*}
+
+Fig.~\ref{fig:method} summarises training and inference.
+
+\textit{Prompt and verbalizer scoring.} The system message states the claim and label definitions, and the user turn is ``Comment: $\langle$text$\rangle$'':
+\begin{quote}\footnotesize\ttfamily
+Stance of a comment toward the claim: "Climate change and global warming is a serious concern."\\
+FAVOUR: agrees or supports.\\
+AGAINST: disagrees, denies or dismisses.\\
+NONE: neutral, unrelated or no clear stance.\\
+The comment may be Hindi, Bengali, English or code-mixed. Answer with exactly one word: FAVOUR, AGAINST, NONE.
+\end{quote}
+Gemma's chat template folds this text into the first user turn, and thinking is disabled for the hybrid Qwen3-8B. With $z$ the logits at the first answer position and $t_y$ the (distinct) first token of label $y$'s answer word,
+\begin{equation}
+p(y\mid x)=\frac{\exp(z_{t_y})}{\sum_{y'}\exp(z_{t_{y'}})},\qquad \hat{y}=\arg\max_y p(y\mid x).
+\label{eq:verb}
+\end{equation}
+Nothing is generated or parsed, so decisions are deterministic; on dev the three tokens hold 0.998 of the full-vocabulary probability mass on average for each QLoRA model.
+
+\textit{QLoRA fine-tuning.} The base is frozen in 4-bit NF4 with double quantization~\cite{NEURIPS2023_1feb8787}, with LoRA adapters~\cite{hu2022lora} of rank 16 ($\alpha=32$, dropout 0.05) on all seven linear projections (trainable: 33.0M for Qwen3-4B, 29.8M for Gemma-3-4B, 43.6M for Qwen3-8B). The loss covers the answer and end-of-turn tokens only, $\mathcal{L}=-\sum_{j}\log p_\theta(a_j\mid\text{prompt},a_{<j})$. We use AdamW (learning rate $2\times10^{-4}$, 5\% warm-up), one epoch of 419 steps at effective batch 16, at most 512 tokens (no training row is cut) and gradient checkpointing; dev Macro-F1 is computed every 105 steps, the best checkpoint is kept, and training stops after two evaluations without gain. Qwen3-4B-Instruct-2507~\cite{yang2025qwen3} and Gemma-3-4B-it~\cite{gemma3_2025} (text-only weights) train in bfloat16 on an RTX~4050 Laptop GPU (6\,GB); Qwen3-8B~\cite{yang2025qwen3} trains on a Colab T4, which lacks bfloat16, in float16 with loss scaling (2 updates skipped). Data, prompt and hyperparameters are shared, and model revisions are pinned.
+
+\textit{Baselines.} Majority class; TF-IDF word (1--2) and character (2--5) n-grams with a class-balanced linear SVM; and MuRIL~\cite{khanuja2021muril}, XLM-R~\cite{conneau-etal-2020-unsupervised} and mBERT~\cite{devlin-etal-2019-bert} base models, fully fine-tuned (learning rate $2\times10^{-5}$, up to 5 epochs, 128 tokens, class-weighted cross-entropy, early stopping on dev; XLM-R embeddings frozen to fit 6\,GB). Prompting uses the same prompt with Qwen3-4B-Instruct-2507 (zero-shot, and 3-shot with one training example per label) and Gemma-3-4B-it (zero-shot).
+
+\textit{Class imbalance (train only).} AGAINST is 1,113 of 6,699 training rows. We rebalance training data only: dev, holdout, test and gold keep their real distributions, because changing an evaluation set's class mix changes what its F1 measures, and Macro-F1 already weights classes equally. Three one-change rounds on Qwen3-4B (seed 42) were pre-registered against round L1, the three-seed Qwen3-4B QLoRA reference. B1 weights the cross-entropy of the first answer token by $w_c=N/(3N_c)$ (AGAINST 2.006, FAVOUR 0.820, NONE 0.780). B2 randomly oversamples each language to label parity (8,586 rows). L3 adds the 600 class-balanced synthetic comments (7,299 rows; AGAINST 18.0\%). SMOTE~\cite{chawla2002smote} interpolates between feature vectors of neighbouring minority examples; an interpolated vector is not a token sequence an LLM can be trained on, so SMOTE would only fit a classifier on fixed sentence embeddings, which is not our method. We did not train a GAN text generator either: it would have to learn Hindi and Bengali from 1,113 AGAINST rows that are themselves translations, whereas an instruction-tuned LLM can write minority-class comments in the target languages directly, as evaluated in~\cite{wagner2025synthetic,anikina2025rigorous}.
+
+\textit{Calibration and PEFT variants.} We fit temperature scaling by negative log-likelihood~\cite{guo2017calibration} and temperature plus a per-class bias, $p_{T,b}(y\mid x)\propto\exp(\log p(y\mid x)/T+b_y)$ with $b_{\text{FAVOUR}}=0$ and $b$ chosen by grid search for Macro-F1, both 5-fold cross-fitted on dev (folds grouped by base id). The bias is a dev-estimated prior correction in the spirit of~\cite{zhou2024batchcal}, never estimated on test inputs. LoRA+~\cite{hayou2024loraplus} trains the $B$ matrices at 16 times the base learning rate, otherwise as L1 seed 42. DoRA~\cite{liu2024dora} ran at 80 tokens/s against 423 for LoRA in a 4B probe (about 4.3\,h per epoch) and ran out of memory on the 8B, so it was not trained.
+
+\textit{Serving.} The deployed model (Qwen3-8B, raw argmax) is packaged as a web app: a static Render page sends an \texttt{id,text} CSV to a Modal back end that applies Eq.~(\ref{eq:verb}) on one T4 and returns \texttt{id,label}. Re-scoring the 555 dev rows on the 6\,GB RTX~4050 (NF4, embeddings on CPU, a three-row label head) reproduced all 555 saved labels and Macro-F1 0.7591 (151.2\,s, peak 3,743\,MiB); the same check on the Modal stack is \pending{remote dev re-score before the URL is shared}.
+
+% =====================================================================
+\section{Experimental Setup}
+
+\textit{Metrics.} The 555-row dev set (FAVOUR 300, AGAINST 75, NONE 180; 25 AGAINST rows per language) serves early stopping, checkpoint selection, cross-fitted calibration and model selection, so all dev scores are optimistic. We report Macro-F1 (primary), weighted F1, balanced accuracy, accuracy, per-class recall, per-language Macro-F1, and pooled Hindi+Bengali Macro-F1 (370 rows), whose language mix matches the graded set.
+
+\textit{Seeds and uncertainty.} Encoders, TF-IDF, 3-shot prompting and L1 used seeds 42--44; later configurations used seed 42 only, a deadline decision. The L1 seed sd (0.0101) is the noise reference: two single runs differ with sd $\approx\sqrt{2}\times0.0101\approx0.014$, so a change is accepted only if its gain exceeds 0.014 and 0.01 (for a Qwen3-4B round, dev Macro-F1 above 0.7357); class-recall drops above 0.05 and language drops above 0.03 are warnings. The translate-train encoders' own seed sds (0.0134 to 0.0273) are larger, so 0.014 understates their noise. Paired bootstraps resample the 185 base ids (an English item and its translations together; 10,000 resamples, 95\% percentile intervals); they cover dev sampling only, not seed variance, selection on dev, or shift to native comments.
+
+\textit{Protocol and compute.} Each round states one hypothesis before running, changes one thing and logs its configuration and data fingerprints; an independent grader who sees metrics and predictions, not the author's reasoning, gives the verdict. A pre-registered rule keeps the 8B deployed unless a 4B-class run reaches $\ge0.7451$ on all rows and $\ge0.7106$ on Hindi+Bengali (the 8B's scores minus 0.014). Qwen3-4B run \run{d2ec16} trained for 3,066\,s at 390 tokens/s (peak 3,510\,MiB training, 5,064\,MiB scoring), Gemma-3-4B \run{e5529a} for 2,062\,s at 395 tokens/s (peak 3,558\,MiB) and Qwen3-8B \run{53e061} for 5,148\,s at 237 tokens/s (peak 7,143\,MiB), with transformers 5.23.0, peft 0.22.0 and bitsandbytes 0.50.2. Runs are named by run-id suffix (Table~\ref{tab:main}).
+
+\input{tables/main_results_ieee.tex}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_main_results.pdf}
+\caption{Dev Macro-F1 (555 rows). Black tick: all rows (seed mean; whisker = sample sd when $n\ge2$); markers: per-language seed means; right: all-row value and number of seeds. Grey band: L1 mean $\pm$ sd (0.722\,$\pm$\,0.010); dashed line: acceptance threshold for one-change rounds (L1 mean $+$ 0.014). MuRIL is the best encoder family. Run ids as in Table~\ref{tab:main}.}
+\label{fig:main}
+\end{figure*}
+
+% =====================================================================
+\section{Results}
+\label{sec:res}
+
+\textit{Overview.} QLoRA fine-tuning gives the best rows of Table~\ref{tab:main} and Fig.~\ref{fig:main}: Qwen3-8B 0.7591, Gemma-3-4B 0.7432 and Qwen3-4B 0.7217\,$\pm$\,0.0101 (seeds 0.7244, 0.7301, 0.7104). The best encoder, MuRIL with translate-train, reaches 0.6504\,$\pm$\,0.0134 (XLM-R 0.6348, mBERT 0.5944), TF-IDF 0.5205 and the majority class 0.1633. Weighted F1 keeps the order (8B 0.7766, Gemma 0.7664, Qwen3-4B 0.7375, MuRIL 0.6840). Table~\ref{tab:boot} lists paired comparisons.
+
+\begin{table}[!t]
+\centering
+\caption{Paired bootstrap over 185 base ids (10,000 resamples): $\Delta$ = A $-$ B in dev Macro-F1 on all 555 rows and on the 370 Hindi+Bengali rows, with 95\% intervals (3 decimals). $^{\dagger}$Against the mean of the three L1 seeds on each resample (grading files; the Gemma row uses the grader's own implementation, within 0.002 of the project code); other rows are pairs in \texttt{comparisons.md}.}
+\label{tab:boot}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}p{2.55cm}r@{\,}lr@{\,}l@{}}
+\toprule
+A $-$ B & \multicolumn{2}{c}{All rows} & \multicolumn{2}{c}{Hindi+Bengali} \\
+\midrule
+8B $-$ L1 mean$^{\dagger}$ & +0.037 & [$-$0.001, +0.078] & +0.048 & [$-$0.001, +0.098] \\
+8B $-$ L1 s42 & +0.035 & [$-$0.006, +0.077] & +0.058 & [+0.003, +0.114] \\
+8B $-$ MuRIL s43 & +0.095 & [+0.037, +0.159] & +0.069 & [+0.003, +0.138] \\
+L1 s42 $-$ Qwen3-4B zero-shot & +0.119 & [+0.057, +0.180] & +0.128 & [+0.050, +0.208] \\
+B1 $-$ L1 s42 & $-$0.007 & [$-$0.042, +0.029] & +0.003 & [$-$0.042, +0.050] \\
+B2 $-$ L1 s42 & $-$0.016 & [$-$0.043, +0.012] & +0.002 & [$-$0.027, +0.033] \\
+L3 $-$ L1 s42 & $-$0.014 & [$-$0.043, +0.017] & $-$0.016 & [$-$0.053, +0.020] \\
+Gemma $-$ L1 mean$^{\dagger}$ & +0.022 & [$-$0.018, +0.061] & +0.034 & [$-$0.018, +0.086] \\
+Gemma $-$ 8B & $-$0.016 & [$-$0.062, +0.027] & $-$0.013 & [$-$0.072, +0.042] \\
+LoRA+ $-$ L1 s42 & $-$0.056 & [$-$0.107, $-$0.005] & $-$0.072 & [$-$0.139, $-$0.003] \\
+Gemma ZS $-$ Qwen3-4B ZS & +0.002 & [$-$0.058, +0.060] & +0.037 & [$-$0.042, +0.114] \\
+MuRIL+syn s42 $-$ MuRIL s43 & +0.017 & [$-$0.026, +0.060] & +0.022 & [$-$0.026, +0.071] \\
+8B temp.+bias $-$ 8B raw & +0.021 & [+0.002, +0.041] & +0.019 & [$-$0.002, +0.042] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Fine-tuning versus prompting.} Zero-shot Qwen3-4B reaches 0.6051 with a large language gap (English 0.7231, Hindi 0.5179, Bengali 0.5588), and 3-shot prompting is lower (0.5848\,$\pm$\,0.0151). QLoRA on the same model and prompt adds +0.1193 for seed 42, with intervals excluding zero on Hindi (+0.1550 [+0.0751, +0.2383]) and Bengali (+0.1020 [+0.0038, +0.2019]); every seed's overall interval excludes zero, in line with~\cite{edwards2024icl}. Zero-shot Gemma-3-4B ties zero-shot Qwen3-4B (0.6071; +0.0020 [$-$0.0578, +0.0603]), trading English ($-$0.0581) for Hindi (+0.0670).
+
+\textit{LLM versus encoders.} On seed means Qwen3-4B beats MuRIL by +0.0712, but mostly in English (+0.1453; Hindi +0.0317, Bengali +0.0343). On pooled Hindi+Bengali, the slice the grader scores, the Qwen3-4B seeds reach 0.6668 to 0.6828 against 0.6561 for MuRIL's best seed. The 8B's lead over MuRIL excludes zero overall and on Hindi (+0.1135 [+0.0436, +0.1893]) but not on Bengali (+0.0221 [$-$0.0646, +0.1088]).
+
+\textit{Model size and family.} The 8B beats each Qwen3-4B seed by +0.0290 to +0.0487 and the seed mean by +0.0374, but that interval touches zero; the gain is in Hindi (+0.0854 over the 4B mean), and Bengali is a tie (+0.0077). This is not a clean size test: checkpoint type (instruction-only 4B, hybrid-thinking 8B), platform and precision differ, and the 8B's dev score moved between evaluations (0.681, 0.721, 0.658, 0.759; the last was kept). Gemma-3-4B passes the pre-registered rule against L1 (0.7432 $>$ 0.7357; gain +0.0216, mostly Hindi +0.049), but its interval includes zero, it has one seed, and the swap also changes the chat template and scoring batch size, so it is a base-model comparison, not an attributable recipe gain. It misses the switch rule by 0.0019 on all rows (0.7432 $<$ 0.7451) while passing on Hindi+Bengali (0.7114 $\ge$ 0.7106), so the 8B (0.7591; Hindi+Bengali 0.7246) stays deployed. Gemma's tokenizer needs 1.40 (Hindi) and 1.80 (Bengali) tokens per word on our dev rows against 4.83 and 7.27 for Qwen3; whether this explains its Hindi gain is untested.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_imbalance.pdf}
+\caption{Per-class dev recall of the train-only rounds (Qwen3-4B QLoRA, one change each vs L1, seed 42) next to L1 (seed 42 and three-seed mean; grey band and whisker = sample sd) and the deployed Qwen3-8B. Train shares: FAVOUR 40.7\%, AGAINST 16.6\%, NONE 42.7\%. Runs: L1 \run{d2ec16}, \run{b58d93}, \run{3a3d38}; B1 \run{d1bbd7}; B2 \run{7c4d23}; L3 \run{cfc0b2}; 8B \run{53e061}.}
+\label{fig:imb}
+\end{figure}
+
+\textit{Class imbalance.} The independent grader rejected all three train-only rounds (Fig.~\ref{fig:imb}). B1 (class-weighted loss) scores 0.7176 (weighted F1 0.7328), $-$0.0040 against the L1 mean, and its hypothesis held only in part. AGAINST recall rose from 0.680 (L1 seed 42; mean 0.702) to 0.800, a paired gain of +0.120 [+0.044, +0.206], and Bengali AGAINST recall from 0.560 to 0.760. But B1 predicts AGAINST 93 times for 75 gold rows, NONE$\to$AGAINST errors rise from 15--19 (L1 seeds) to 27 (14 Bengali), and AGAINST precision falls to 0.645, so AGAINST F1 stays at the L1 mean (0.714). B2 (oversampling) scores 0.7084 ($-$0.0132); its target slice moved the wrong way (AGAINST recall 0.653, below every L1 seed; Bengali 0.560), and its English score fell by 0.0494 [$-$0.1019, $-$0.0029] against seed 42, although its longer epoch gave it six checkpoints to choose from instead of four. L3 (synthetic comments) scores 0.7107 ($-$0.0109), with Hindi $-$0.0137 and Bengali $-$0.0378 against the L1 means; because dev Hindi and Bengali are translated news and tweets, dev can show only a regression here, not a gain in native comment style. No round touches the main error: FAVOUR$\to$NONE is 90 (B1) and 94 (B2) against 74 to 88 for the L1 seeds, as expected, since FAVOUR and NONE are about equally frequent in training.
+
+\textit{LoRA+.} The grader also rejected the one-change LoRA+ round (\run{69cf0d}, one seed): 0.6680, below every L1 seed and $-$0.0537 against their mean, with $-$0.0564 [$-$0.1070, $-$0.0046] against seed 42. English stays at the L1 mean (0.8129); the loss is in Hindi (0.6268) and Bengali (0.5645), and FAVOUR$\to$NONE errors rise to 103. Its dev Macro-F1 was 0.1633, the all-NONE score, at step 105 (L1 seed 42: 0.6411) and was still rising when the learning rate reached zero (0.4131, 0.5786, 0.6680). This tests one setting (learning rate $2\times10^{-4}$, ratio 16, one epoch), not LoRA+ in general; whether the $B$ learning rate of $3.2\times10^{-3}$ slowed early training is untested.
+
+\textit{Translate-train and synthetic data (encoders).} Translations raise every encoder (MuRIL 0.5809 to 0.6504, XLM-R 0.6132 to 0.6348, mBERT 0.4871 to 0.5944); an English-only QLoRA run was not completed. The encoder round E1 with the 600 synthetic comments was rejected for all three families (MuRIL +0.0122 on three-seed means, below its seed sd; XLM-R +0.0083 and mBERT +0.0137 on single seeds, below 0.014), and AGAINST recall did not rise consistently.
+
+\textit{Calibration.} Temperature scaling never changes a decision; it mainly fixes prompting (Qwen3-4B zero-shot: temperature 14.5, expected calibration error 0.3749 to 0.0367), while the fine-tuned 8B is already close (0.0396 to 0.0370). Temperature plus bias raises the 8B's cross-fitted Macro-F1 from 0.7591 to 0.7798 (Hindi+Bengali 0.7246 to 0.7438), but we did not adopt it: across all 20 such records the change has mean +0.0001 (sd 0.0150; 11 up, 9 down), including +0.0026, $-$0.0126 and $-$0.0057 on the three Qwen3-4B seeds, and the 8B's bias (AGAINST $-$0.60, NONE $-$0.40) moves the predicted FAVOUR share on Hindi+Bengali from 0.432 to 0.486, toward this dev set's FAVOUR-heavy gold mix (0.541) rather than an unknown test prior. The largest of the 20, B1 at 0.7401 (+0.0225), was not pre-registered, its bias (AGAINST $-$1.00) undoes the class weighting (AGAINST recall back to 0.680), and against L1 seed 42 calibrated the same way it gains only +0.0130. The deployed model uses raw argmax.
+
+\textit{Dhoroni.} All configurations score 0.261 to 0.389 on Dhoroni, and the scores do not follow dev (MuRIL 0.3201, 8B 0.3124, Gemma zero-shot 0.3889; Section~\ref{sec:err}).
+
+\textit{Test predictions.} The deployed 8B predicted the 1,000 test comments once, locally with the re-scoring settings of Section~\ref{sec:method} (one Bengali prompt cut at 1,280 tokens). Without gold labels this gives no score, only label counts: Hindi FAVOUR 205, AGAINST 154, NONE 141; Bengali 183, 157, 160. AGAINST is 31.1\% of predictions against 16.6\% of training rows and 13.5\% of dev gold; whether this reflects a prior shift from English news and tweets to YouTube comments or over-prediction of AGAINST is unknown until blind grading: \pending{teacher grading on the hidden gold}.
+
+% =====================================================================
+\section{Error Analysis}
+\label{sec:err}
+
+\ifconffig
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_confusion_8b.pdf}
+\caption{Row-normalised dev confusion matrices of the deployed Qwen3-8B (\run{53e061}, raw argmax), all rows and per language; cell = share of the gold class (recall on the diagonal), count in brackets.}
+\label{fig:conf}
+\end{figure*}
+\fi
+
+\textit{The main error.} Of the 8B's 127 dev errors, 74 (58\%) are FAVOUR predicted as NONE\ifconffig{} (Fig.~\ref{fig:conf})\fi, also the largest error cell of every Qwen3-4B seed (74 to 88), zero-shot Qwen3-4B (90) and MuRIL (55). The 8B predicts NONE 246 times against 180 gold (FAVOUR precision 0.918, recall 0.743). Fifty of the 74 are SemEval rows, 16 of them in 42 dev rows: 14 SemEval tweets with conference hashtags (e.g., CFCC15) and their Hindi and Bengali translations, all gold FAVOUR and often stating no stance (8B accuracy 0.595 on these 42 rows, 0.786 on the other 513). Others follow GWSD's convention that a reported climate-impact fact supports the claim: ``The globally averaged sea surface temperature for 2013 is among the 10 warmest on record'' is gold FAVOUR and predicted NONE in all three languages. Many are near misses (median $p(\text{FAVOUR})$ 0.238), and part of this error is disagreement with source conventions that the hidden gold may or may not share.
+
+\textit{Bengali, AGAINST and translation.} The 8B's Bengali Macro-F1 is 0.680 and its Bengali AGAINST recall 0.52 (English 0.84), with 0.44 of Bengali AGAINST rows predicted NONE; with 25 AGAINST rows per language, one row moves recall by 0.04. The 8B is right in English but wrong in Bengali for 33 base items (Hindi 20), and the reverse for 13 (Hindi 12). Of 16 translated AGAINST rows whose English source has a dismissive marker (e.g., alarm, hoax, scare), IndicTrans2 neutralised it in 13: ``alarmists'' became ``those who give warnings'' (Hindi \textit{chetavani dene vale}), ``climate scare'' became ``climate fear'', and the hashtag ``climatechangehoax'' was dropped. The 8B is right on 5 of these 13 rows but on 11 of their English sources. Round-trip chrF barely predicts errors, so the damage comes from specific stance words, not poor translation overall. As the training translations were made the same way, the model rarely saw native dismissive vocabulary, a risk for native AGAINST comments that loss reweighting (B1) cannot address because it adds no vocabulary.
+
+\textit{Instability and confidence.} Across the three Qwen3-4B seeds, 130 of 555 rows (23\%) change prediction, 89 between FAVOUR and NONE, with mean maximum probability 0.594 against 0.793 for stable rows. The 8B's accuracy rises from 0.368 below confidence 0.5 (19 rows) to 0.909 at 0.9 or above (209 rows), whereas zero-shot Qwen3-4B puts 531 of 555 rows at 0.9 or above with accuracy 0.629.
+
+\textit{Qualitative sample.} One analyst categorised 30 stratified 8B errors without relabelling: hedged or neutral reporting 9, translation artefact 7 (English copy correct in all 7), implicit stance 6, possible gold-label noise 4, topic drift 2, sarcasm 1, other 1. For example, two GWSD sentences that both deny a detectable warming effect on hurricanes are labelled NONE (\texttt{gwsd:4\_3\_t1}) and AGAINST (\texttt{gwsd:4\_9\_t1}).
+
+\textit{Why Dhoroni does not rank models.} All six models of the error analysis (the 8B, three Qwen3-4B seeds, zero-shot Qwen3-4B and MuRIL) have AGAINST recall 0 on Dhoroni. By the analyst's reading, none of its 30 ``Negative'' headlines expresses denial (9 report climate impacts, 9 are weather reports, 6 concern pollution or governance, 6 politics or opinion); FAVOUR-versus-NONE AUC is 0.50 to 0.57; and truncation is not the cause (46 untruncated articles: 0.318 against 0.304).
+
+% =====================================================================
+\section{Limitations}
+
+(1) The setting is zero-shot cross-lingual transfer from English labels with no native labelled dev set: dev Hindi and Bengali are IndicTrans2 translations of English news and tweets, so code-mixing, slang, comment length and native dismissive vocabulary are untested, and training translations share the losses of Section~\ref{sec:err}. (2) Early stopping, checkpoint choice, calibration and model selection used the same 555 rows, so dev scores are optimistic; the test gold remains unseen, and the blind score is \pending{teacher grading}. (3) Every configuration after L1 ran one seed; the Qwen3-4B seed sd (0.0101) is the only LLM noise reference. (4) The 8B-versus-4B and Gemma-versus-Qwen comparisons confound model with checkpoint type, chat template, platform or precision. (5) Dhoroni is a weak proxy whose labels do not match our claim. (6) The synthetic comments are LLM-written and LLM-labelled without human validation. (7) Slices are small (25 AGAINST rows per language), and source conventions may differ from the hidden gold. (8) No English-only QLoRA run was completed, and LoRA+ was tried at one setting and seed. (9) QLoRA, LoRA, IndicTrans2 and the datasets predate 2024; our 2024+ elements are the Qwen3 and Gemma~3 backbones, LoRA+, and selection, scoring and calibration choices backed by 2024+ work. (10) The model card \texttt{Aakash25-11-04/Climate\_Stance\_Indic} is related work only; we did not compare against it.
+
+% =====================================================================
+\section{Ethics and Data Statement}
+
+\textit{Data.} GWSD and SemEval-2016 are public research releases whose files state no licence; Dhoroni is MIT-licensed; tweet user handles appear as a placeholder. The 1,000 test comments were never labelled by hand or by an LLM and never tuned on. Besides profiling their script and length, we machine-translated them into English once with IndicTrans2 on our own GPU; the encoder-stage MuRIL checkpoint predicted them once on 2026-11-19, when the holdout (184 English rows and their Hindi and Bengali translations) was also scored once; and the deployed 8B predicted them once on 2026-12-01 for submission. No reported score uses any of these; Section~\ref{sec:res} gives only the 8B's predicted label counts. Cloud notebooks received only the training data, its translations and public data. The hosted app reads only the id and text columns of the instructor's file; the gold labels stay with the instructor and never reach us or the app. The synthetic comments are flagged, train-only, attribute no invented quote to a real person and contain no slurs or URLs.
+
+\textit{Use, compute and AI assistance.} The classifier is meant for aggregate analysis of public discourse, not for judging individuals; its errors are systematic (FAVOUR under-recalled as NONE, lower Bengali AGAINST recall), so aggregate shares should be reported with per-class error rates. Each 4B-class QLoRA run trained for 34 to 61 minutes on the laptop GPU, and the 8B for about 1.4 hours on a free cloud GPU. An AI assistant (Claude) generated the synthetic comments and helped write the code and this manuscript; every number is traceable to a logged run. \pending{authors to confirm the disclosure wording against the course policy}.
+
+% =====================================================================
+\section{Conclusion}
+
+With only English stance labels, QLoRA fine-tuning of small open LLMs on English plus IndicTrans2 translations gave the best Hindi and Bengali dev scores we measured (Qwen3-8B 0.7591; Gemma-3-4B 0.7432; Qwen3-4B 0.7217\,$\pm$\,0.0101; MuRIL 0.6504\,$\pm$\,0.0134; zero-shot 0.6051 to 0.6071) on a 6\,GB laptop GPU and a free cloud T4. The evidence has quantified limits: differences among the three QLoRA models are within dev sampling noise, train-only rebalancing moved AGAINST recall but not Macro-F1, the one LoRA+ setting we tried lowered it, a dev-fitted bias did not replicate across runs, Bengali gains over MuRIL are not significant, and the translated dev set hides comment length and the dismissive vocabulary that translation removes. The blind score is \pending{teacher grading}; the most useful next step is a small native-language labelled set with at least two annotators and reported agreement.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

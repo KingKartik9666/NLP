@@ -1,113 +1,0 @@
-2026-11-19 04:25:35,003 INFO cache data/cache/translations.jsonl: 6204 rows
-Loading weights:   0%|          | 0/767 [00:00<?, ?it/s]Loading weights:  25%|██▍       | 191/767 [00:00<00:00, 1908.60it/s]Loading weights:  50%|████▉     | 382/767 [00:00<00:00, 1680.55it/s]Loading weights:  72%|███████▏  | 552/767 [00:00<00:00, 1224.29it/s]Loading weights:  90%|█████████ | 692/767 [00:00<00:00, 1277.04it/s]Loading weights: 100%|██████████| 767/767 [00:00<00:00, 1370.05it/s]
-Fetching 16 files:   0%|          | 0/16 [00:00<?, ?it/s]Fetching 16 files: 100%|██████████| 16/16 [00:00<00:00, 1249.33it/s]
-Loading weights:   0%|          | 0/767 [00:00<?, ?it/s]Loading weights:  26%|██▌       | 200/767 [00:00<00:00, 1978.88it/s]Loading weights:  52%|█████▏    | 398/767 [00:00<00:00, 1926.25it/s]Loading weights:  77%|███████▋  | 591/767 [00:00<00:00, 1050.18it/s]Loading weights:  98%|█████████▊| 748/767 [00:00<00:00, 1183.04it/s]Loading weights: 100%|██████████| 767/767 [00:00<00:00, 1283.55it/s]
-Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Fetching 15 files: 100%|██████████| 15/15 [00:00<00:00, 2500.68it/s]
-K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:202: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
-  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
-K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:71: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
-  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
-2026-11-19 04:25:46,135 INFO hi->en: 185/185 new rows done (5 s)
-K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:202: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
-  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
-K:\NLP\.venv\Lib\site-packages\transformers\modeling_attn_mask_utils.py:71: FutureWarning: The attention mask API under `transformers.modeling_attn_mask_utils` (`AttentionMaskConverter`) is deprecated and will be removed in Transformers v5.10. Please use the new API in `transformers.masking_utils`.
-  warnings.warn(DEPRECATION_MESSAGE, FutureWarning)
-2026-11-19 04:25:51,336 INFO bn->en: 185/185 new rows done (5 s)
-2026-11-19 04:25:51,440 INFO done in 16 s; stats in K:\NLP\data\processed\translate_all.stats.json
-{
-  "jobs": [
-    {
-      "src": "en",
-      "tgt": "hi",
-      "rows": 2602,
-      "distinct_texts": 2602,
-      "translated_now": 0,
-      "from_cache": 2602,
-      "segments_translated": 0,
-      "wall_s": 0.0,
-      "generate_s": 0.0,
-      "rows_per_s": null,
-      "segments_per_s": null
-    },
-    {
-      "src": "en",
-      "tgt": "bn",
-      "rows": 2602,
-      "distinct_texts": 2602,
-      "translated_now": 0,
-      "from_cache": 2602,
-      "segments_translated": 0,
-      "wall_s": 0.0,
-      "generate_s": 0.0,
-      "rows_per_s": null,
-      "segments_per_s": null
-    },
-    {
-      "src": "hi",
-      "tgt": "en",
-      "rows": 500,
-      "distinct_texts": 500,
-      "translated_now": 0,
-      "from_cache": 500,
-      "segments_translated": 0,
-      "wall_s": 0.0,
-      "generate_s": 0.0,
-      "rows_per_s": null,
-      "segments_per_s": null
-    },
-    {
-      "src": "bn",
-      "tgt": "en",
-      "rows": 500,
-      "distinct_texts": 500,
-      "translated_now": 0,
-      "from_cache": 500,
-      "segments_translated": 0,
-      "wall_s": 0.0,
-      "generate_s": 0.0,
-      "rows_per_s": null,
-      "segments_per_s": null
-    },
-    {
-      "src": "hi",
-      "tgt": "en",
-      "rows": 185,
-      "distinct_texts": 185,
-      "translated_now": 185,
-      "from_cache": 0,
-      "segments_translated": 224,
-      "wall_s": 5.22,
-      "generate_s": 4.86,
-      "rows_per_s": 35.43,
-      "segments_per_s": 42.9
-    },
-    {
-      "src": "bn",
-      "tgt": "en",
-      "rows": 185,
-      "distinct_texts": 185,
-      "translated_now": 185,
-      "from_cache": 0,
-      "segments_translated": 225,
-      "wall_s": 5.17,
-      "generate_s": 5.05,
-      "rows_per_s": 35.78,
-      "segments_per_s": 43.51
-    }
-  ],
-  "gpu_peak": {
-    "en-indic": {
-      "max_allocated_gb": 0.551,
-      "max_reserved_gb": 0.568
-    },
-    "indic-en": {
-      "max_allocated_gb": 2.107,
-      "max_reserved_gb": 2.556
-    }
-  },
-  "total_s": 16.38,
-  "oom_retries": {
-    "en-indic": 0,
-    "indic-en": 0
-  }
-}

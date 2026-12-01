@@ -1,0 +1,63 @@
+name: qwen3_4b_fewshot
+kind: llm-fewshot
+model_name: Qwen/Qwen3-4B-Instruct-2507
+claim: Climate change and global warming is a serious concern.
+labels:
+- FAVOUR
+- AGAINST
+- NONE
+answers:
+  FAVOUR: FAVOUR
+  AGAINST: AGAINST
+  NONE: NONE
+eot_token: <|im_end|>
+max_len_infer: 1280
+eval_batch_size: 4
+load_in_4bit: true
+bnb_quant_type: nf4
+bnb_double_quant: true
+compute_dtype: bfloat16
+attn_implementation: sdpa
+train_langs:
+- en
+- hi
+- bn
+dev_langs:
+- en
+- hi
+- bn
+few_shot_per_class: 1
+seeds:
+- 42
+- 43
+- 44
+max_len_train: null
+batch_size: null
+grad_accum: null
+lr: null
+epochs: null
+warmup_ratio: null
+weight_decay: null
+max_grad_norm: null
+eval_every: null
+patience: null
+lora_r: null
+lora_alpha: null
+lora_dropout: null
+target_modules: null
+gradient_checkpointing: null
+kbit_prepare: false
+length_bucket: 0
+peft_method: lora
+label_head_trainable: false
+label_head: full
+embed_on_cpu: false
+class_weighted: null
+oversample: null
+device: auto
+runs_dir: K:\NLP\runs
+runs_log: K:\NLP\ml_pipeline\runs.jsonl
+dhoroni_dev: data/processed/dev_dhoroni_bn.csv
+eval_dhoroni: true
+synthetic_files: []
+seed: 43

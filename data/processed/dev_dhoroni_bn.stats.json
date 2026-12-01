@@ -1,0 +1,310 @@
+{
+ "source": {
+  "dataset": "Dhoroni (Wasi et al., 2024), MIT; Zenodo 10.5281/zenodo.13695110",
+  "table": "data/external/dhoroni/extracted/dataset.csv",
+  "table_sha256": "db2c493dd648512c2f85a0caa5687e1abf3967bf4afebb7c531c0ecd89e2b829",
+  "articles_dir": "data/external/dhoroni/extracted/dataset_files",
+  "table_rows": 2300
+ },
+ "built_by": "scripts/build_dhoroni_dev.py",
+ "use": "separate real-domain slice dhoroni_bn; never merged into train or the selection dev",
+ "columns_used": {
+  "file": "File",
+  "focus": "Focus",
+  "stance": "Stance Detection"
+ },
+ "climate_focus_values": [
+  "Climate Change",
+  "Global Warming"
+ ],
+ "stance_map": {
+  "Positive": "FAVOUR",
+  "Negative": "AGAINST",
+  "Neutral": "NONE"
+ },
+ "stance_dropped": [
+  "Problematic"
+ ],
+ "value_counts_used": {
+  "focus_all_rows": {
+   "Environmental Pollution": 390,
+   "Climate Change": 351,
+   "Air Pollution": 249,
+   "Plastic Pollution": 248,
+   "Water Pollution": 180,
+   "Environmental Protection": 168,
+   "Global Warming": 149,
+   "Natural Disaster": 146,
+   "Water Resource Pollution": 114,
+   "Forestry and Tree Plantation": 67,
+   "Sound Pollution": 59,
+   "Rain": 28,
+   "Wildlife": 26,
+   "Sea Level Rising": 25,
+   "Foresty and Tree Plantation": 23,
+   "Environmental  Protection": 17,
+   "Heavy Metal": 16,
+   "Soil Pollution": 15,
+   "Light Pollution": 12,
+   "Ozone Layer": 10,
+   "E-Waste": 6,
+   "Water Pollution ": 1
+  },
+  "stance_all_rows": {
+   "Positive": 1586,
+   "Neutral": 470,
+   "Negative": 137,
+   "Problematic": 107
+  },
+  "stance_in_climate_focus": {
+   "Positive": 272,
+   "Neutral": 173,
+   "Negative": 30,
+   "Problematic": 25
+  },
+  "focus_in_climate_focus": {
+   "Climate Change": 351,
+   "Global Warming": 149
+  }
+ },
+ "empty_articles": {
+  "all_rows": 10,
+  "all_rows_by_stance": {
+   "Positive": 9,
+   "Neutral": 1
+  },
+  "in_climate_focus": 2,
+  "in_climate_focus_ids": [
+   "dhoroni:4930",
+   "dhoroni:5998"
+  ]
+ },
+ "clean_text_changes": {
+  "note": "Bengali nukta letters (e.g. U+09DF) are NFC composition exclusions, so NFC rewrites most articles",
+  "rows_changed_beyond_whitespace": 470,
+  "rows_changed_by_nfc": 470,
+  "rows_changed_beyond_nfc_and_whitespace": 5
+ },
+ "rules": [
+  {
+   "rule": "0 all rows",
+   "rows_after": 2300,
+   "stance_counts": {
+    "Positive": 1586,
+    "Neutral": 470,
+    "Negative": 137,
+    "Problematic": 107
+   }
+  },
+  {
+   "rule": "1 Focus in climate_focus_values",
+   "rows_before": 2300,
+   "rows_after": 500,
+   "removed": 1800,
+   "stance_counts": {
+    "Positive": 272,
+    "Neutral": 173,
+    "Negative": 30,
+    "Problematic": 25
+   }
+  },
+  {
+   "rule": "2 drop stance_dropped (Problematic)",
+   "rows_before": 500,
+   "rows_after": 475,
+   "removed": 25,
+   "stance_counts": {
+    "Positive": 272,
+    "Neutral": 173,
+    "Negative": 30
+   },
+   "removed_ids": [
+    "dhoroni:2451",
+    "dhoroni:2639",
+    "dhoroni:4356",
+    "dhoroni:4544",
+    "dhoroni:4633",
+    "dhoroni:4635",
+    "dhoroni:4748",
+    "dhoroni:4763",
+    "dhoroni:4772",
+    "dhoroni:487",
+    "dhoroni:4923",
+    "dhoroni:4924",
+    "dhoroni:4943",
+    "dhoroni:5267",
+    "dhoroni:5410",
+    "dhoroni:5676",
+    "dhoroni:5734",
+    "dhoroni:5759",
+    "dhoroni:5867",
+    "dhoroni:5941",
+    "dhoroni:5984",
+    "dhoroni:5991",
+    "dhoroni:5996",
+    "dhoroni:672",
+    "dhoroni:814"
+   ]
+  },
+  {
+   "rule": "3 drop empty raw article",
+   "rows_before": 475,
+   "rows_after": 473,
+   "removed": 2,
+   "stance_counts": {
+    "Positive": 270,
+    "Neutral": 173,
+    "Negative": 30
+   },
+   "removed_ids": [
+    "dhoroni:4930",
+    "dhoroni:5998"
+   ]
+  },
+  {
+   "rule": "4 drop empty after clean_text",
+   "rows_before": 473,
+   "rows_after": 473,
+   "removed": 0,
+   "stance_counts": {
+    "Positive": 270,
+    "Neutral": 173,
+    "Negative": 30
+   },
+   "removed_ids": []
+  },
+  {
+   "rule": "5 drop exact duplicate cleaned text (same label)",
+   "rows_before": 473,
+   "rows_after": 473,
+   "removed": 0,
+   "stance_counts": {
+    "Positive": 270,
+    "Neutral": 173,
+    "Negative": 30
+   },
+   "removed_ids": []
+  }
+ ],
+ "rows": 473,
+ "label_counts": {
+  "FAVOUR": 270,
+  "AGAINST": 30,
+  "NONE": 173
+ },
+ "char_length": {
+  "unit": "Unicode code points of the cleaned text (what downstream sees), not tokens",
+  "all": {
+   "n": 473,
+   "min": 633,
+   "p10": 1099.0,
+   "p25": 1441.0,
+   "p50": 2156.0,
+   "p75": 3581.0,
+   "p90": 5449.8,
+   "p95": 6590.0,
+   "p99": 8169.5,
+   "max": 11483,
+   "mean": 2758.0,
+   "share_over_chars": {
+    "500": 1.0,
+    "1000": 0.926,
+    "2000": 0.5497,
+    "4000": 0.1966
+   }
+  },
+  "by_label": {
+   "FAVOUR": {
+    "n": 270,
+    "min": 738,
+    "p10": 1174.5,
+    "p25": 1537.2,
+    "p50": 2272.0,
+    "p75": 3767.5,
+    "p90": 5789.5,
+    "p95": 6965.0,
+    "p99": 8243.3,
+    "max": 11483,
+    "mean": 2938.8,
+    "share_over_chars": {
+     "500": 1.0,
+     "1000": 0.9556,
+     "2000": 0.5926,
+     "4000": 0.2259
+    }
+   },
+   "AGAINST": {
+    "n": 30,
+    "min": 674,
+    "p10": 926.0,
+    "p25": 1795.8,
+    "p50": 2562.5,
+    "p75": 3606.0,
+    "p90": 4616.9,
+    "p95": 6555.5,
+    "p99": 7392.3,
+    "max": 7495,
+    "mean": 2907.8,
+    "share_over_chars": {
+     "500": 1.0,
+     "1000": 0.8667,
+     "2000": 0.6333,
+     "4000": 0.1667
+    }
+   },
+   "NONE": {
+    "n": 173,
+    "min": 633,
+    "p10": 973.6,
+    "p25": 1221.0,
+    "p50": 1864.0,
+    "p75": 3231.0,
+    "p90": 4653.6,
+    "p95": 6013.4,
+    "p99": 7168.5,
+    "max": 8079,
+    "mean": 2449.8,
+    "share_over_chars": {
+     "500": 1.0,
+     "1000": 0.8902,
+     "2000": 0.4682,
+     "4000": 0.1561
+    }
+   }
+  }
+ },
+ "chars_to_end_of_sentence": {
+  "k": 3,
+  "definition": "chars up to and including the k-th danda (U+0964), '?' or '!' followed by whitespace or end",
+  "rows_with_fewer_than_k_sentence_ends": 3,
+  "rows_with_k_sentence_ends": {
+   "n": 470,
+   "min": 64,
+   "p10": 152.0,
+   "p25": 202.5,
+   "p50": 260.5,
+   "p75": 343.8,
+   "p90": 452.2,
+   "p95": 531.2,
+   "p99": 760.5,
+   "max": 1064,
+   "mean": 287.1,
+   "share_over_chars": {
+    "500": 0.0638,
+    "1000": 0.0021,
+    "2000": 0.0,
+    "4000": 0.0
+   }
+  }
+ },
+ "output": {
+  "csv": "data/processed/dev_dhoroni_bn.csv",
+  "csv_sha256": "2ad57fc991799c761dce60054fdfd48bc8672980e232684b7f9b8aee7dba2dbf",
+  "columns": [
+   "id",
+   "text",
+   "label",
+   "lang"
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+WARNING accelerate.big_modeling: Some parameters are on the meta device because they were offloaded to the cpu.
+qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061__rescore-local_20261130-202647_ba2d25: overrides {'embed_on_cpu': {'run': False, 'local': True}, 'label_head': {'run': 'full', 'local': 'label_rows'}, 'eval_batch_size': {'run': 4, 'local': 1}}
+  dev: n=24 agreement 100.00% (0 flips), Macro-F1 saved 0.6634 new 0.6634 (delta +0.0000; per lang bn +0.0000 en +0.0000 hi +0.0000); |dp| mean/max FAVOUR 7.63e-04/3.91e-03 AGAINST 5.62e-04/3.63e-03 NONE 1.20e-03/3.89e-03; 7.4s, 595.6 tok/s, peak 3735.38037109375 MiB
+  reproduced: True {'min_label_agreement': 0.99, 'max_abs_macro_f1_delta': 0.01}
+record -> K:\NLP\runs\qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061\rescore_local_limit24

@@ -1,0 +1,12 @@
+# Local inference overrides for running a SAVED LLM run on the 6 GB RTX 4050 (Laptop GPU).
+# Read by src/stance/llm/overrides.py via --overrides in scripts/rescore_llm_dev.py and
+# scripts/predict_llm.py; CLI flags (--embed-on-cpu, --label-head, --eval-batch-size,
+# --compute-dtype, --device) win over these values.
+# Only memory placement and batch size change; prompt, verbalizer, max_len_infer, revision and
+# adapter stay the run's own. compute_dtype is NOT overridden: a run trained in float16 (Colab T4)
+# is scored in float16 here too (the RTX 4050 supports fp16), so numerics stay as close as possible.
+# Measured 2026-11-30 with scripts/vram_probe.py (PIPELINE.md): Qwen3-8B NF4 needs embed_on_cpu +
+# the label_rows head to fit, and scoring needs eval_batch_size 1.
+embed_on_cpu: true        # 152k-row input embedding (and the replaced LM head) stay in CPU RAM
+label_head: label_rows    # 3-row head = the label tokens' LM-head rows; same label probabilities, label_mass 1
+eval_batch_size: 1

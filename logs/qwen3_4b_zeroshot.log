@@ -1,0 +1,9 @@
+﻿k:\NLP\.venv\Scripts\python.exe : INFO llm_eval: qwen3_4b_zeroshot seed 42: dev Macro-F1 0.6051 {'bn': 0.5588, 'en': 
+0.7231, 'hi': 0.5179}, other slices {'dhoroni_bn': 0.3366}, label mass 0.999, truncated {'dev': 0, 'dhoroni_bn': 426} 
+-> K:\NLP\runs\qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc
+At line:1 char:552
++ ... fewshot') { k:\NLP\.venv\Scripts\python.exe -X utf8 scripts\llm_eval. ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO llm_eval: ...9-192316_a0c0dc:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -1,80 +1,0 @@
-INFO train_encoder: train rows per lang {'en': 2233, 'hi': 2233, 'bn': 2233}; dev rows per lang {'en': 185, 'hi': 185, 'bn': 185}
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
-Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/199 [00:00<00:04, 41.20it/s]Loading weights:   5%|▌         | 10/199 [00:00<00:04, 42.69it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 827.37it/s]
-[transformers] [1mBertForSequenceClassification LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
-Key                                        | Status     | 
--------------------------------------------+------------+-
-cls.predictions.bias                       | UNEXPECTED | 
-cls.predictions.transform.LayerNorm.weight | UNEXPECTED | 
-cls.predictions.transform.dense.weight     | UNEXPECTED | 
-cls.seq_relationship.bias                  | UNEXPECTED | 
-cls.predictions.transform.dense.bias       | UNEXPECTED | 
-cls.predictions.transform.LayerNorm.bias   | UNEXPECTED | 
-cls.seq_relationship.weight                | UNEXPECTED | 
-classifier.bias                            | MISSING    | 
-classifier.weight                          | MISSING    | 
-
-Notes:
-- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.08it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.08it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.68it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.68it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.77it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.77it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.81it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.81it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.77it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.77it/s]
-INFO train_encoder: mbert_en_hi_bn seed 42: best epoch 5, dev Macro-F1 0.6028 {'bn': 0.5796, 'en': 0.6285, 'hi': 0.5998}, peak GPU MiB 3438.7958984375, 331s -> K:\NLP\runs\mbert_en_hi_bn_s42_20261119-045541_21a64b
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
-Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:   4%|▎         | 7/199 [00:00<00:03, 62.04it/s]Loading weights:   7%|▋         | 14/199 [00:00<00:03, 57.43it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 614.21it/s]
-[transformers] [1mBertForSequenceClassification LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
-Key                                        | Status     | 
--------------------------------------------+------------+-
-cls.predictions.bias                       | UNEXPECTED | 
-cls.predictions.transform.LayerNorm.weight | UNEXPECTED | 
-cls.predictions.transform.dense.weight     | UNEXPECTED | 
-cls.seq_relationship.bias                  | UNEXPECTED | 
-cls.predictions.transform.dense.bias       | UNEXPECTED | 
-cls.predictions.transform.LayerNorm.bias   | UNEXPECTED | 
-cls.seq_relationship.weight                | UNEXPECTED | 
-classifier.bias                            | MISSING    | 
-classifier.weight                          | MISSING    | 
-
-Notes:
-- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.78it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.78it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.56it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.56it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.69it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.69it/s]
-INFO train_encoder: mbert_en_hi_bn seed 43: best epoch 3, dev Macro-F1 0.6166 {'bn': 0.5999, 'en': 0.6428, 'hi': 0.6078}, peak GPU MiB 3444.939453125, 329s -> K:\NLP\runs\mbert_en_hi_bn_s43_20261119-050112_2fbd03
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
-Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:   6%|▌         | 11/199 [00:00<00:02, 83.47it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 973.55it/s]
-[transformers] [1mBertForSequenceClassification LOAD REPORT[0m from: google-bert/bert-base-multilingual-cased
-Key                                        | Status     | 
--------------------------------------------+------------+-
-cls.predictions.bias                       | UNEXPECTED | 
-cls.predictions.transform.LayerNorm.weight | UNEXPECTED | 
-cls.predictions.transform.dense.weight     | UNEXPECTED | 
-cls.seq_relationship.bias                  | UNEXPECTED | 
-cls.predictions.transform.dense.bias       | UNEXPECTED | 
-cls.predictions.transform.LayerNorm.bias   | UNEXPECTED | 
-cls.seq_relationship.weight                | UNEXPECTED | 
-classifier.bias                            | MISSING    | 
-classifier.weight                          | MISSING    | 
-
-Notes:
-- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.30it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.30it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.74it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.74it/s]
-INFO train_encoder: mbert_en_hi_bn seed 44: best epoch 2, dev Macro-F1 0.5639 {'bn': 0.5327, 'en': 0.5969, 'hi': 0.5634}, peak GPU MiB 3442.87548828125, 264s -> K:\NLP\runs\mbert_en_hi_bn_s44_20261119-050641_b59812

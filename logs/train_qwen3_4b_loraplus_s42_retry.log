@@ -1,0 +1,10 @@
+INFO train_qlora: train rows per lang {'en': 2233, 'hi': 2233, 'bn': 2233}; dev slices {'dev': 555, 'dhoroni_bn': 473}
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+INFO train_qlora: qwen3_4b_qlora_en_hi_bn_loraplus seed 42: best step 419/419, dev Macro-F1 0.6680 {'bn': 0.5645, 'en': 0.8129, 'hi': 0.6268}, other slices {'dhoroni_bn': 0.2653}, skipped updates 0, peak GPU MiB 5063.35107421875, 3573s -> K:\NLP\runs\qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-061910_69cf0d

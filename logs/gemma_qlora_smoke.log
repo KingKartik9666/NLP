@@ -1,0 +1,6 @@
+WARNING train_qlora: SMOKE RUN: --limit 48; its scores are not results
+INFO train_qlora: train rows per lang {'en': 16, 'bn': 16, 'hi': 16}; dev slices {'dev': 48, 'dhoroni_bn': 48}
+INFO stance.llm.model: text_only: loaded Gemma3ForCausalLM from google/gemma-3-4b-it; 439 non-text checkpoint tensors left unloaded
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in google/gemma-3-4b-it - will assume that the vocabulary was not modified.
+  warnings.warn(
+INFO train_qlora: gemma3_4b_qlora_en_hi_bn seed 42: best step 3/3, dev Macro-F1 0.4883 {'bn': 0.5238, 'en': 0.4492, 'hi': 0.455}, other slices {'dhoroni_bn': 0.3148}, skipped updates 0, peak GPU MiB 3511.06005859375, 50s -> K:\NLP\runs\smoke\gemma3_4b_qlora_en_hi_bn_s42_20261201-053628_1a2bf4

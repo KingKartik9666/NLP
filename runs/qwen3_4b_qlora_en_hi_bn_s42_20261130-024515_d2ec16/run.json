@@ -1,0 +1,338 @@
+{
+  "run_id": "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+  "timestamp": "2026-11-29T22:20:40+00:00",
+  "model": "qwen3-4b-instruct-2507",
+  "name": "qwen3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+  "seed": 42,
+  "config_id": "a8ad6ab036d2",
+  "config": {
+    "name": "qwen3_4b_qlora_en_hi_bn",
+    "kind": "llm-qlora",
+    "model_name": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "claim": "Climate change and global warming is a serious concern.",
+    "labels": [
+      "FAVOUR",
+      "AGAINST",
+      "NONE"
+    ],
+    "answers": {
+      "FAVOUR": "FAVOUR",
+      "AGAINST": "AGAINST",
+      "NONE": "NONE"
+    },
+    "eot_token": "<|im_end|>",
+    "max_len_infer": 1280,
+    "eval_batch_size": 4,
+    "load_in_4bit": true,
+    "bnb_quant_type": "nf4",
+    "bnb_double_quant": true,
+    "compute_dtype": "bfloat16",
+    "attn_implementation": "sdpa",
+    "train_langs": [
+      "en",
+      "hi",
+      "bn"
+    ],
+    "dev_langs": [
+      "en",
+      "hi",
+      "bn"
+    ],
+    "few_shot_per_class": 0,
+    "max_len_train": 512,
+    "batch_size": 2,
+    "grad_accum": 8,
+    "lr": 0.0002,
+    "epochs": 1,
+    "warmup_ratio": 0.05,
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "eval_every": 105,
+    "patience": 2,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "gradient_checkpointing": true,
+    "kbit_prepare": false,
+    "length_bucket": 64,
+    "peft_method": "lora",
+    "label_head_trainable": false,
+    "label_head": "full",
+    "embed_on_cpu": false,
+    "class_weighted": false,
+    "oversample": false,
+    "synthetic_files": [],
+    "seed": 42,
+    "prompt_sha": "4aceea7dc449",
+    "train_fingerprint": "8e1cfcb643465d81ec264d98a2f0e2c7737bcf980a8ae72db7d4cbdb9fe89588",
+    "dev_fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749"
+  },
+  "train": {
+    "files": {
+      "train.csv": "03b2e9a0d68ae6648727992694234bac8458573668f7a167d5bdc0fa318d3567",
+      "train_hi.csv": "2e928e25e7305b085dc041ae6bf5b792ca695a1c62b77fb63b89aa4bd3666671",
+      "train_bn.csv": "f81fb0204fcb36d7cefcb4d336567cc8bc3809e109b4a13268427dadf20e4117"
+    },
+    "n_rows": 6699,
+    "langs": {
+      "bn": 2233,
+      "en": 2233,
+      "hi": 2233
+    },
+    "fingerprint": "8e1cfcb643465d81ec264d98a2f0e2c7737bcf980a8ae72db7d4cbdb9fe89588",
+    "label_counts": {
+      "FAVOUR": 2724,
+      "AGAINST": 1113,
+      "NONE": 2862
+    },
+    "label_counts_trained": {
+      "FAVOUR": 2724,
+      "AGAINST": 1113,
+      "NONE": 2862
+    },
+    "truncated": 0,
+    "truncated_examples_trained": 0
+  },
+  "dev": {
+    "files": {
+      "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248",
+      "dev_hi.csv": "29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4",
+      "dev_bn.csv": "4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742"
+    },
+    "n_rows": 555,
+    "langs": {
+      "bn": 185,
+      "en": 185,
+      "hi": 185
+    },
+    "fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749",
+    "truncated": 0,
+    "label_mass_mean": 0.9979482293128967,
+    "metrics": {
+      "macro_f1": 0.7244413094609458,
+      "weighted_f1": 0.741807149228887,
+      "balanced_accuracy": 0.7337037037037039,
+      "accuracy": 0.7351351351351352,
+      "support": 555,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.9082969432314411,
+          "recall": 0.6933333333333334,
+          "f1": 0.7863894139886578,
+          "support": 300
+        },
+        "AGAINST": {
+          "precision": 0.7285714285714285,
+          "recall": 0.68,
+          "f1": 0.7034482758620689,
+          "support": 75
+        },
+        "NONE": {
+          "precision": 0.58203125,
+          "recall": 0.8277777777777777,
+          "f1": 0.6834862385321101,
+          "support": 180
+        }
+      },
+      "confusion": [
+        [
+          208,
+          4,
+          88
+        ],
+        [
+          5,
+          51,
+          19
+        ],
+        [
+          16,
+          15,
+          149
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.6608015135878914,
+          "weighted_f1": 0.6928360248793686,
+          "balanced_accuracy": 0.6744444444444445,
+          "accuracy": 0.6864864864864865,
+          "support": 185
+        },
+        "en": {
+          "macro_f1": 0.8351141422752676,
+          "weighted_f1": 0.8252160088477224,
+          "balanced_accuracy": 0.8500000000000001,
+          "accuracy": 0.8216216216216217,
+          "support": 185
+        },
+        "hi": {
+          "macro_f1": 0.6729017466338738,
+          "weighted_f1": 0.7051164216031446,
+          "balanced_accuracy": 0.6766666666666667,
+          "accuracy": 0.6972972972972973,
+          "support": 185
+        }
+      }
+    }
+  },
+  "notes": "",
+  "kind": "llm-qlora",
+  "run_dir": "K:\\NLP\\runs\\qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+  "device": "cuda",
+  "resolved_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "best_step": 419,
+  "steps_run": 419,
+  "total_steps": 419,
+  "evals": 4,
+  "history": [
+    {
+      "step": 105,
+      "epoch": 1,
+      "train_loss": 0.44174093359918276,
+      "lr": 0.00015739348370927319,
+      "dev_macro_f1": 0.6411093781071732,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.5905876068376068,
+        "en": 0.7474600870827285,
+        "hi": 0.5962121744062936
+      }
+    },
+    {
+      "step": 210,
+      "epoch": 1,
+      "train_loss": 0.2359717066334616,
+      "lr": 0.00010476190476190477,
+      "dev_macro_f1": 0.7001188081238311,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.6600075066894289,
+        "en": 0.7757361121727092,
+        "hi": 0.656665265196397
+      }
+    },
+    {
+      "step": 315,
+      "epoch": 1,
+      "train_loss": 0.20267948625370905,
+      "lr": 5.213032581453634e-05,
+      "dev_macro_f1": 0.6938546665889459,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.6199837434014649,
+        "en": 0.7837391747325523,
+        "hi": 0.6697202319433667
+      }
+    },
+    {
+      "step": 419,
+      "epoch": 1,
+      "train_loss": 0.18489718379604306,
+      "lr": 0.0,
+      "dev_macro_f1": 0.7244413094609458,
+      "dev_macro_f1_per_lang": {
+        "bn": 0.6608015135878914,
+        "en": 0.8351141422752676,
+        "hi": 0.6729017466338738
+      }
+    }
+  ],
+  "dev_slices": {
+    "dhoroni_bn": {
+      "files": {
+        "dev_dhoroni_bn.csv": "2ad57fc991799c761dce60054fdfd48bc8672980e232684b7f9b8aee7dba2dbf"
+      },
+      "n_rows": 473,
+      "langs": {
+        "bn": 473
+      },
+      "fingerprint": "72f92c6753b37cfdcdc2de321524ebe67146982fa6b099ea6d4d63ce6086f523",
+      "truncated": 426,
+      "label_mass_mean": 0.9985250234603882,
+      "metrics": {
+        "macro_f1": 0.31653116531165315,
+        "weighted_f1": 0.48736485673524815,
+        "balanced_accuracy": 0.342053807179048,
+        "accuracy": 0.5454545454545454,
+        "support": 473,
+        "per_class": {
+          "FAVOUR": {
+            "precision": 0.5803108808290155,
+            "recall": 0.8296296296296296,
+            "f1": 0.6829268292682927,
+            "support": 270
+          },
+          "AGAINST": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 30
+          },
+          "NONE": {
+            "precision": 0.4146341463414634,
+            "recall": 0.19653179190751446,
+            "f1": 0.26666666666666666,
+            "support": 173
+          }
+        },
+        "confusion": [
+          [
+            224,
+            1,
+            45
+          ],
+          [
+            27,
+            0,
+            3
+          ],
+          [
+            135,
+            4,
+            34
+          ]
+        ],
+        "per_language": {
+          "bn": {
+            "macro_f1": 0.31653116531165315,
+            "weighted_f1": 0.48736485673524815,
+            "balanced_accuracy": 0.342053807179048,
+            "accuracy": 0.5454545454545454,
+            "support": 473
+          }
+        }
+      }
+    }
+  },
+  "class_weights": null,
+  "trainable_params": 33030144,
+  "truncated": {
+    "train": 0,
+    "dev": 0,
+    "dhoroni_bn": 426
+  },
+  "peak_gpu_mib": 5064.41015625,
+  "peak_gpu_reserved_mib": 5380.0,
+  "peak_gpu_mib_train": 3509.6396484375,
+  "peak_gpu_reserved_mib_train": 3746.0,
+  "peak_gpu_mib_extra_slices": 5064.41015625,
+  "peak_gpu_reserved_mib_extra_slices": 5380.0,
+  "wall_time_s": 3924.75,
+  "train_time_s": 3065.65,
+  "tokens_per_s": 389.7,
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.23.0",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.16.0"
+  }
+}

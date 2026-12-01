@@ -1,0 +1,6 @@
+Some parameters are on the meta device because they were offloaded to the cpu.
+predictions: K:\NLP\predictions\qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061_test.csv
+submission_bn: K:\NLP\predictions\qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061_submission_bn.csv
+submission_hi: K:\NLP\predictions\qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061_submission_hi.csv
+meta: K:\NLP\predictions\qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061_test_meta.json
+EXIT 0

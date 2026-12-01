@@ -1,0 +1,12 @@
+INFO stance.llm.data: synthetic TRAIN file data/synthetic/synth_hi.csv: 300 rows {('hi', 'AGAINST'): 100, ('hi', 'FAVOUR'): 100, ('hi', 'NONE'): 100}; clean_text changed 0
+INFO stance.llm.data: synthetic TRAIN file data/synthetic/synth_bn.csv: 300 rows {('bn', 'AGAINST'): 100, ('bn', 'FAVOUR'): 100, ('bn', 'NONE'): 100}; clean_text changed 1
+INFO train_qlora: train rows per lang {'hi': 2533, 'bn': 2533, 'en': 2233}; dev slices {'dev': 555, 'dhoroni_bn': 473}
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+INFO train_qlora: qwen3_4b_qlora_en_hi_bn_synth seed 42: best step 457/457, dev Macro-F1 0.7107 {'bn': 0.6343, 'en': 0.8297, 'hi': 0.6684}, other slices {'dhoroni_bn': 0.3834}, skipped updates 0, peak GPU MiB 5063.35107421875, 4004s -> K:\NLP\runs\qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2

@@ -24,3 +24,18 @@ runs/**/model.safetensors
 
 # Office lock files
 ~$*
+
+# LoRA adapters and cloud bundles (large; not for git)
+runs/**/adapter_model.safetensors
+dist/
+
+# Smoke runs are not results; tokenizer copies are re-downloadable at the pinned revision (Gemma has its own terms)
+runs/smoke/
+runs/**/tokenizer/
+runs/**/tokenizer.json
+runs/**/tokenizer_config.json
+# Local agent/editor settings
+.claude/settings.local.json
+
+# Chat handoff notes (contain personal details)
+handoff-*.md

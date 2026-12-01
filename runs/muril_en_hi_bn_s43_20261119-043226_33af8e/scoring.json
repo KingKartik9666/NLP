@@ -1,0 +1,168 @@
+{
+  "dev": {
+    "files": {
+      "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248",
+      "dev_hi.csv": "29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4",
+      "dev_bn.csv": "4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742"
+    },
+    "n_rows": 555,
+    "langs": {
+      "bn": 185,
+      "en": 185,
+      "hi": 185
+    },
+    "fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749",
+    "max_len_infer": 512,
+    "batch_size": 32,
+    "truncated": 0,
+    "device": "cuda",
+    "timestamp": "2026-11-29T22:21:32+00:00",
+    "versions": {
+      "torch": "2.6.0+cu124",
+      "transformers": "5.23.0"
+    },
+    "metrics_uncalibrated": {
+      "macro_f1": 0.663943816698054,
+      "weighted_f1": 0.7063578408917393,
+      "balanced_accuracy": 0.6725925925925926,
+      "accuracy": 0.7045045045045045,
+      "support": 555,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.8068965517241379,
+          "recall": 0.78,
+          "f1": 0.7932203389830509,
+          "support": 300
+        },
+        "AGAINST": {
+          "precision": 0.5529411764705883,
+          "recall": 0.6266666666666667,
+          "f1": 0.5875,
+          "support": 75
+        },
+        "NONE": {
+          "precision": 0.6111111111111112,
+          "recall": 0.6111111111111112,
+          "f1": 0.6111111111111112,
+          "support": 180
+        }
+      },
+      "confusion": [
+        [
+          234,
+          11,
+          55
+        ],
+        [
+          13,
+          47,
+          15
+        ],
+        [
+          43,
+          27,
+          110
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.6578082329396898,
+          "weighted_f1": 0.6943399656050446,
+          "balanced_accuracy": 0.6666666666666666,
+          "accuracy": 0.6918918918918919,
+          "support": 185
+        },
+        "en": {
+          "macro_f1": 0.6793715722813077,
+          "weighted_f1": 0.7229259256529504,
+          "balanced_accuracy": 0.6977777777777777,
+          "accuracy": 0.7189189189189189,
+          "support": 185
+        },
+        "hi": {
+          "macro_f1": 0.6540828998154052,
+          "weighted_f1": 0.7017194069384035,
+          "balanced_accuracy": 0.6533333333333333,
+          "accuracy": 0.7027027027027027,
+          "support": 185
+        }
+      }
+    },
+    "vs_stored": {
+      "max_abs_prob_diff": 0.006736740007019071,
+      "argmax_agreement": 1.0
+    }
+  },
+  "dhoroni_bn": {
+    "files": {
+      "dev_dhoroni_bn.csv": "2ad57fc991799c761dce60054fdfd48bc8672980e232684b7f9b8aee7dba2dbf"
+    },
+    "n_rows": 473,
+    "langs": {
+      "bn": 473
+    },
+    "fingerprint": "72f92c6753b37cfdcdc2de321524ebe67146982fa6b099ea6d4d63ce6086f523",
+    "max_len_infer": 512,
+    "batch_size": 32,
+    "truncated": 198,
+    "device": "cuda",
+    "timestamp": "2026-11-29T22:21:35+00:00",
+    "versions": {
+      "torch": "2.6.0+cu124",
+      "transformers": "5.23.0"
+    },
+    "metrics_uncalibrated": {
+      "macro_f1": 0.32008811514150204,
+      "weighted_f1": 0.4669785876223159,
+      "balanced_accuracy": 0.330928423606651,
+      "accuracy": 0.47780126849894294,
+      "support": 473,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.569811320754717,
+          "recall": 0.5592592592592592,
+          "f1": 0.5644859813084112,
+          "support": 270
+        },
+        "AGAINST": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 30
+        },
+        "NONE": {
+          "precision": 0.3640776699029126,
+          "recall": 0.43352601156069365,
+          "f1": 0.39577836411609496,
+          "support": 173
+        }
+      },
+      "confusion": [
+        [
+          151,
+          1,
+          118
+        ],
+        [
+          17,
+          0,
+          13
+        ],
+        [
+          97,
+          1,
+          75
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.32008811514150204,
+          "weighted_f1": 0.4669785876223159,
+          "balanced_accuracy": 0.330928423606651,
+          "accuracy": 0.47780126849894294,
+          "support": 473
+        }
+      }
+    }
+  }
+}

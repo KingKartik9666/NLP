@@ -1,0 +1,7 @@
+# Modal CPU image of the HTTP API only (deploy/modal_app.py: api). NOT for the project venv.
+# Plain Starlette (an ASGI app, served by @modal.asgi_app); same versions as the project venv,
+# where tests/test_serve_api.py exercises the app.
+starlette==1.10.0
+pandas==3.1.1
+numpy==2.4.6
+PyYAML==6.0.3

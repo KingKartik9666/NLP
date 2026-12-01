@@ -1,0 +1,17 @@
+# Modal GPU image only (deploy/modal_app.py: Scorer and download_base). NOT for the project venv.
+# torch is installed first, in its own step, from deploy/config.yaml [modal].torch_index_url (cu130 build);
+# the pin below is then already satisfied.
+# Versions: torch / transformers / peft / bitsandbytes / accelerate = run.json "versions" of the deployed
+# run (Colab T4, Python 3.13.16); the rest = the project venv versions the code and tests run with.
+torch==2.14.1
+transformers==5.23.0
+peft==0.22.0
+bitsandbytes==0.50.2
+accelerate==1.16.0
+safetensors==0.8.0
+tokenizers==0.23.3
+huggingface_hub==2.4.0
+pandas==3.1.1
+numpy==2.4.6
+scikit-learn==1.9.1
+PyYAML==6.0.3

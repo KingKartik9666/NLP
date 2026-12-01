@@ -1,0 +1,2 @@
+INFO stance.llm.model: text_only: loaded Gemma3ForCausalLM from google/gemma-3-4b-it; 439 non-text checkpoint tensors left unloaded
+INFO llm_eval: gemma3_4b_zeroshot seed 42: dev Macro-F1 0.6071 {'bn': 0.5658, 'en': 0.6649, 'hi': 0.5849}, other slices {'dhoroni_bn': 0.3889}, label mass 1.000, truncated {'dev': 0, 'dhoroni_bn': 60} -> K:\NLP\runs\gemma3_4b_zeroshot_s42_20261201-053305_9070e8

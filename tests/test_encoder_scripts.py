@@ -133,3 +133,74 @@ def test_predict_script_writes_files(tiny_dir, data_dir, tmp_path) -> None:
     names = sorted(p.name for p in out.iterdir())
     run_id = rec["run_id"]
     assert names == sorted([f"{run_id}_test.csv", f"{run_id}_submission_bn.csv", f"{run_id}_submission_hi.csv"])
+
+
+# ---- Round E1: extra_train (TRAIN only) + eval_dhoroni through the script ----------------------
+
+def _synth_setup(tmp: Path, model_dir: Path, monkeypatch, extra: pd.DataFrame, extra_paths: list[str]) -> tuple:
+    """SYNTHETIC extra file + Dhoroni-like slice under tmp; the script resolves them against tmp."""
+    mod = _script("train_encoder")
+    monkeypatch.setattr(mod, "ROOT", tmp)
+    (tmp / "synth").mkdir(exist_ok=True)
+    extra.assign(source="synthetic", style="short").to_csv(tmp / "synth" / "synth.csv", index=False)
+    (tmp / "slices").mkdir(exist_ok=True)
+    synthetic_frame(6, ["bn"], "dh:").to_csv(tmp / "slices" / "dev_dhoroni_bn.csv", index=False)
+    body = yaml.safe_load((ROOT / "configs" / "models" / "muril_en_hi_bn_synth.yaml").read_text(encoding="utf-8"))
+    body.update(model_name=str(model_dir), train_langs=["en"], max_len_train=16, max_len_infer=32, batch_size=4,
+                grad_accum=1, epochs=1, seeds=[3], device="cpu", extra_train=extra_paths,
+                dhoroni_dev="slices/dev_dhoroni_bn.csv")
+    cfg = tmp / "tiny_synth.yaml"
+    cfg.write_text(yaml.safe_dump(body), encoding="utf-8")
+    return mod, cfg
+
+
+def _distinct(df: pd.DataFrame) -> pd.DataFrame:
+    return df.assign(text=df["text"] + " very very")  # never equal to a toy dev text
+
+
+def test_train_script_adds_extra_train_and_scores_dhoroni(tiny_dir, data_dir, tmp_path, monkeypatch) -> None:
+    from stance.split_files import file_sha256
+
+    extra = _distinct(synthetic_frame(6, ["hi", "bn"], "synth_"))
+    mod, cfg = _synth_setup(tmp_path, tiny_dir, monkeypatch, extra, ["synth/synth.csv"])
+    base_cfg = str(ROOT / "configs" / "default.yaml")
+    assert mod.main(_args(cfg, data_dir, tmp_path, "--base-config", base_cfg)) == 0
+    (rec,) = read_runs(tmp_path / "runs.jsonl")
+    assert rec["train"]["n_rows"] == 24 + 6 and rec["train"]["langs"] == {"bn": 3, "en": 24, "hi": 3}
+    assert rec["train"]["files"]["synth/synth.csv"] == file_sha256(tmp_path / "synth" / "synth.csv")
+    assert rec["config"]["extra_train"] == ["synth/synth.csv"] and "eval_dhoroni" not in rec["config"]
+    assert set(rec["dev"]["files"]) == {"dev.csv", "dev_hi.csv"}  # the slice never joins the selection dev
+    assert rec["dev"]["n_rows"] == 18
+    sl = rec["dev_slices"]["dhoroni_bn"]
+    assert sl["n_rows"] == 6 and set(sl["files"]) == {"dev_dhoroni_bn.csv"} and "macro_f1" in sl["metrics"]
+    assert (Path(rec["run_dir"]) / "dev_dhoroni_bn_predictions.csv").exists()
+
+
+def test_train_script_refuses_extra_rows_that_repeat_dev_text(tiny_dir, data_dir, tmp_path, monkeypatch) -> None:
+    leaky = synthetic_frame(6, ["hi"], "synth_")  # same toy texts as dev rows dv0..dv5
+    mod, cfg = _synth_setup(tmp_path, tiny_dir, monkeypatch, leaky, ["synth/synth.csv"])
+    with pytest.raises(ValueError, match="repeat"):
+        mod.main(_args(cfg, data_dir, tmp_path, "--base-config", str(ROOT / "configs" / "default.yaml")))
+    assert not (tmp_path / "runs.jsonl").exists()
+
+
+def test_train_script_refuses_eval_files_as_extra_train(tiny_dir, data_dir, tmp_path, monkeypatch) -> None:
+    extra = _distinct(synthetic_frame(3, ["hi"], "synth_"))
+    mod, cfg = _synth_setup(tmp_path, tiny_dir, monkeypatch, extra, ["data/dev_hi.csv"])
+    with pytest.raises(PermissionError):
+        mod.main(_args(cfg, data_dir, tmp_path, "--base-config", str(ROOT / "configs" / "default.yaml")))
+    mod, cfg = _synth_setup(tmp_path, tiny_dir, monkeypatch, extra, ["synth/missing.csv"])
+    with pytest.raises(FileNotFoundError, match="missing"):
+        mod.main(_args(cfg, data_dir, tmp_path, "--base-config", str(ROOT / "configs" / "default.yaml")))
+    assert not (tmp_path / "runs.jsonl").exists()
+
+
+def test_train_script_refuses_extra_rows_that_repeat_a_slice_text(tiny_dir, data_dir, tmp_path, monkeypatch) -> None:
+    extra = _distinct(synthetic_frame(3, ["hi"], "synth_"))
+    mod, cfg = _synth_setup(tmp_path, tiny_dir, monkeypatch, extra, ["synth/synth.csv"])
+    slice_text = pd.read_csv(tmp_path / "slices" / "dev_dhoroni_bn.csv")["text"].iat[0]
+    extra.assign(text=[slice_text, *extra["text"].iloc[1:]], source="synthetic", style="short").to_csv(
+        tmp_path / "synth" / "synth.csv", index=False)
+    with pytest.raises(ValueError, match="repeat"):
+        mod.main(_args(cfg, data_dir, tmp_path, "--base-config", str(ROOT / "configs" / "default.yaml")))
+    assert not (tmp_path / "runs.jsonl").exists()

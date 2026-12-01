@@ -1,0 +1,447 @@
+{
+  "run_id": "qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2__cal-temperature_20261201-062232_68e21e",
+  "timestamp": "2026-12-01T00:52:32+00:00",
+  "model": "qwen3-4b-instruct-2507",
+  "name": "qwen3_4b_qlora_en_hi_bn_synth | train=en+hi+bn | dev=en+hi+bn | cal=temperature",
+  "seed": 42,
+  "config_id": "79ae8ff10384",
+  "config": {
+    "parent_config_id": "aa5420689191",
+    "parent_kind": "llm-qlora",
+    "method": "temperature",
+    "prob_floor": 1e-12,
+    "t_min": 0.05,
+    "t_max": 20.0,
+    "t_tol": 0.0001,
+    "bias_grid": [
+      -3.0,
+      3.0,
+      61
+    ],
+    "bias_rounds": 3,
+    "bias_reference": "FAVOUR",
+    "n_folds": 5,
+    "group_by_base_id": true,
+    "ece_bins": 15,
+    "crossfit_seed": 42,
+    "dev_fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749",
+    "seed": 42
+  },
+  "train": {
+    "files": {},
+    "n_rows": 0,
+    "langs": {}
+  },
+  "dev": {
+    "files": {
+      "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248",
+      "dev_hi.csv": "29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4",
+      "dev_bn.csv": "4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742"
+    },
+    "n_rows": 555,
+    "langs": {
+      "bn": 185,
+      "en": 185,
+      "hi": 185
+    },
+    "fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749",
+    "predictions_sha256": "f5724e9fc6be432d92124b389a3249c94130b8c196467cda60a07eb7bb4fba33",
+    "metrics": {
+      "macro_f1": 0.7107272840858219,
+      "weighted_f1": 0.7327239687047384,
+      "balanced_accuracy": 0.7192592592592592,
+      "accuracy": 0.7261261261261261,
+      "support": 555,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.896551724137931,
+          "recall": 0.6933333333333334,
+          "f1": 0.7819548872180451,
+          "support": 300
+        },
+        "AGAINST": {
+          "precision": 0.7,
+          "recall": 0.6533333333333333,
+          "f1": 0.6758620689655173,
+          "support": 75
+        },
+        "NONE": {
+          "precision": 0.5770750988142292,
+          "recall": 0.8111111111111111,
+          "f1": 0.674364896073903,
+          "support": 180
+        }
+      },
+      "confusion": [
+        [
+          208,
+          6,
+          86
+        ],
+        [
+          5,
+          49,
+          21
+        ],
+        [
+          19,
+          15,
+          146
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.6343459486256245,
+          "weighted_f1": 0.6793668624595006,
+          "balanced_accuracy": 0.6522222222222223,
+          "accuracy": 0.6702702702702703,
+          "support": 185
+        },
+        "en": {
+          "macro_f1": 0.8297158754953813,
+          "weighted_f1": 0.8200923113753917,
+          "balanced_accuracy": 0.8344444444444444,
+          "accuracy": 0.8162162162162162,
+          "support": 185
+        },
+        "hi": {
+          "macro_f1": 0.6684467524587713,
+          "weighted_f1": 0.6979914982002903,
+          "balanced_accuracy": 0.6711111111111111,
+          "accuracy": 0.6918918918918919,
+          "support": 185
+        }
+      }
+    }
+  },
+  "notes": "Cross-fitted dev metrics make only the calibration step honest: the parent run was itself selected on this dev (early stopping / best seed), so every dev number stays optimistic. Slices use the full-dev fit and were never fitted on.",
+  "kind": "calibrated",
+  "parent_run_id": "qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2",
+  "parent_run_dir": "K:\\NLP\\runs\\qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2",
+  "method": "temperature",
+  "fitted_params": {
+    "method": "temperature",
+    "labels": [
+      "FAVOUR",
+      "AGAINST",
+      "NONE"
+    ],
+    "temperature": 1.2979844796663953,
+    "bias": {
+      "FAVOUR": 0.0,
+      "AGAINST": 0.0,
+      "NONE": 0.0
+    },
+    "prob_floor": 1e-12
+  },
+  "crossfit": {
+    "n_folds": 5,
+    "seed": 42,
+    "strata": "label x lang",
+    "grouped_by_base_id": true,
+    "fold_sizes": [
+      111,
+      111,
+      111,
+      111,
+      111
+    ],
+    "fold_params": [
+      {
+        "method": "temperature",
+        "labels": [
+          "FAVOUR",
+          "AGAINST",
+          "NONE"
+        ],
+        "temperature": 1.3079201733805068,
+        "bias": {
+          "FAVOUR": 0.0,
+          "AGAINST": 0.0,
+          "NONE": 0.0
+        },
+        "prob_floor": 1e-12
+      },
+      {
+        "method": "temperature",
+        "labels": [
+          "FAVOUR",
+          "AGAINST",
+          "NONE"
+        ],
+        "temperature": 1.2076443297975659,
+        "bias": {
+          "FAVOUR": 0.0,
+          "AGAINST": 0.0,
+          "NONE": 0.0
+        },
+        "prob_floor": 1e-12
+      },
+      {
+        "method": "temperature",
+        "labels": [
+          "FAVOUR",
+          "AGAINST",
+          "NONE"
+        ],
+        "temperature": 1.3120383801492397,
+        "bias": {
+          "FAVOUR": 0.0,
+          "AGAINST": 0.0,
+          "NONE": 0.0
+        },
+        "prob_floor": 1e-12
+      },
+      {
+        "method": "temperature",
+        "labels": [
+          "FAVOUR",
+          "AGAINST",
+          "NONE"
+        ],
+        "temperature": 1.3228643364499404,
+        "bias": {
+          "FAVOUR": 0.0,
+          "AGAINST": 0.0,
+          "NONE": 0.0
+        },
+        "prob_floor": 1e-12
+      },
+      {
+        "method": "temperature",
+        "labels": [
+          "FAVOUR",
+          "AGAINST",
+          "NONE"
+        ],
+        "temperature": 1.3400731862877096,
+        "bias": {
+          "FAVOUR": 0.0,
+          "AGAINST": 0.0,
+          "NONE": 0.0
+        },
+        "prob_floor": 1e-12
+      }
+    ]
+  },
+  "uncalibrated": {
+    "dev": {
+      "macro_f1": 0.7107272840858219,
+      "weighted_f1": 0.7327239687047384,
+      "balanced_accuracy": 0.7192592592592592,
+      "accuracy": 0.7261261261261261,
+      "support": 555,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.896551724137931,
+          "recall": 0.6933333333333334,
+          "f1": 0.7819548872180451,
+          "support": 300
+        },
+        "AGAINST": {
+          "precision": 0.7,
+          "recall": 0.6533333333333333,
+          "f1": 0.6758620689655173,
+          "support": 75
+        },
+        "NONE": {
+          "precision": 0.5770750988142292,
+          "recall": 0.8111111111111111,
+          "f1": 0.674364896073903,
+          "support": 180
+        }
+      },
+      "confusion": [
+        [
+          208,
+          6,
+          86
+        ],
+        [
+          5,
+          49,
+          21
+        ],
+        [
+          19,
+          15,
+          146
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.6343459486256245,
+          "weighted_f1": 0.6793668624595006,
+          "balanced_accuracy": 0.6522222222222223,
+          "accuracy": 0.6702702702702703,
+          "support": 185
+        },
+        "en": {
+          "macro_f1": 0.8297158754953813,
+          "weighted_f1": 0.8200923113753917,
+          "balanced_accuracy": 0.8344444444444444,
+          "accuracy": 0.8162162162162162,
+          "support": 185
+        },
+        "hi": {
+          "macro_f1": 0.6684467524587713,
+          "weighted_f1": 0.6979914982002903,
+          "balanced_accuracy": 0.6711111111111111,
+          "accuracy": 0.6918918918918919,
+          "support": 185
+        }
+      }
+    }
+  },
+  "calibration_scores": {
+    "dev": {
+      "uncalibrated": {
+        "nll": 0.6219457169347478,
+        "ece": 0.07233199713513513,
+        "brier": 0.37129609416010806
+      },
+      "crossfit": {
+        "nll": 0.6080087688621324,
+        "ece": 0.0400655855889496,
+        "brier": 0.36335288398842186
+      }
+    }
+  },
+  "dev_slices": {
+    "dhoroni_bn": {
+      "files": {
+        "dev_dhoroni_bn.csv": "2ad57fc991799c761dce60054fdfd48bc8672980e232684b7f9b8aee7dba2dbf"
+      },
+      "n_rows": 473,
+      "langs": {
+        "bn": 473
+      },
+      "fingerprint": "72f92c6753b37cfdcdc2de321524ebe67146982fa6b099ea6d4d63ce6086f523",
+      "predictions_sha256": "49368373b7dac013d2c492e719327fefd863996dda47f042030498f73c65a6d3",
+      "fit": "full dev (applied only; never fitted on this slice)",
+      "metrics": {
+        "macro_f1": 0.3833724085245383,
+        "weighted_f1": 0.5626568003781337,
+        "balanced_accuracy": 0.39497609362734604,
+        "accuracy": 0.5898520084566596,
+        "support": 473,
+        "per_class": {
+          "FAVOUR": {
+            "precision": 0.6338461538461538,
+            "recall": 0.762962962962963,
+            "f1": 0.692436974789916,
+            "support": 270
+          },
+          "AGAINST": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 30
+          },
+          "NONE": {
+            "precision": 0.5,
+            "recall": 0.42196531791907516,
+            "f1": 0.45768025078369906,
+            "support": 173
+          }
+        },
+        "confusion": [
+          [
+            206,
+            1,
+            63
+          ],
+          [
+            20,
+            0,
+            10
+          ],
+          [
+            99,
+            1,
+            73
+          ]
+        ],
+        "per_language": {
+          "bn": {
+            "macro_f1": 0.3833724085245383,
+            "weighted_f1": 0.5626568003781337,
+            "balanced_accuracy": 0.39497609362734604,
+            "accuracy": 0.5898520084566596,
+            "support": 473
+          }
+        }
+      },
+      "uncalibrated_metrics": {
+        "macro_f1": 0.3833724085245383,
+        "weighted_f1": 0.5626568003781337,
+        "balanced_accuracy": 0.39497609362734604,
+        "accuracy": 0.5898520084566596,
+        "support": 473,
+        "per_class": {
+          "FAVOUR": {
+            "precision": 0.6338461538461538,
+            "recall": 0.762962962962963,
+            "f1": 0.692436974789916,
+            "support": 270
+          },
+          "AGAINST": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 30
+          },
+          "NONE": {
+            "precision": 0.5,
+            "recall": 0.42196531791907516,
+            "f1": 0.45768025078369906,
+            "support": 173
+          }
+        },
+        "confusion": [
+          [
+            206,
+            1,
+            63
+          ],
+          [
+            20,
+            0,
+            10
+          ],
+          [
+            99,
+            1,
+            73
+          ]
+        ],
+        "per_language": {
+          "bn": {
+            "macro_f1": 0.3833724085245383,
+            "weighted_f1": 0.5626568003781337,
+            "balanced_accuracy": 0.39497609362734604,
+            "accuracy": 0.5898520084566596,
+            "support": 473
+          }
+        }
+      },
+      "calibration_scores": {
+        "uncalibrated": {
+          "nll": 1.4425100465736733,
+          "ece": 0.28352869456659624,
+          "brier": 0.685474826312185
+        },
+        "calibrated": {
+          "nll": 1.2042606894821537,
+          "ece": 0.25163815408664303,
+          "brier": 0.6521603549369865
+        }
+      }
+    }
+  },
+  "versions": {
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1"
+  },
+  "calib_dir": "K:\\NLP\\runs\\calibrated\\qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2__cal-temperature_20261201-062232_68e21e"
+}

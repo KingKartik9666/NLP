@@ -81,6 +81,17 @@ def test_duplicate_ids_raise_naming_them(tmp_path, cfg):
     assert not out.exists()
 
 
+def test_repeated_ids_only_with_the_explicit_switch_and_in_row_order(tmp_path, cfg):
+    """The hosted app's warn mode (hi and bn both numbered from 1): one row per input row, input order."""
+    out = tmp_path / "sub.csv"
+    write_submission(["1", "2", "1", "2"], ["FAVOUR", "NONE", "AGAINST", "NONE"], out, cfg, allow_duplicate_ids=True)
+    assert _rows(out)[1:] == [["1", "FAVOUR"], ["2", "NONE"], ["1", "AGAINST"], ["2", "NONE"]]
+    with pytest.raises(ValueError, match="missing ids"):  # blank ids are still refused
+        write_submission(["1", " "], ["NONE", "NONE"], tmp_path / "b.csv", cfg, allow_duplicate_ids=True)
+    with pytest.raises(ValueError, match="duplicate ids"):  # the default stays strict
+        write_submission(["1", "1"], ["NONE", "NONE"], tmp_path / "c.csv", cfg)
+
+
 def test_int_and_str_ids_collide_after_str(tmp_path, cfg):
     with pytest.raises(ValueError, match="'7'"):
         write_submission([7, "7"], ["NONE", "NONE"], tmp_path / "sub.csv", cfg)

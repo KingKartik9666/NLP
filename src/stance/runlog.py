@@ -15,7 +15,17 @@ Record schema (shared by baselines and encoders; readers must tolerate extra fie
   notes      free text
 Encoder records (stance.train) add kind='encoder', run_dir, device, best_epoch, epochs_run,
 history, class_weights, frozen_params, peak_gpu_mib, wall_time_s, versions, and
-train/dev fingerprints + train label_counts.
+train/dev fingerprints + train label_counts; newer ones add dev_slices ({slice: provenance +
+metrics}, reporting-only slices scored once with the best checkpoint).
+Calibrated records (scripts/calibrate_runs.py) have kind='calibrated', parent_run_id,
+parent_run_dir, method, fitted_params (full-dev fit), crossfit (folds + per-fold params),
+uncalibrated, calibration_scores, dev_slices and calib_dir; dev.metrics are K-fold CROSS-FITTED.
+They carry no run_dir (no checkpoint of their own), and config_id groups the seeds of one
+parent config + method.
+Rescore records (scripts/rescore_llm_dev.py, stance.llm.rescore) have kind='rescore', parent_run_id,
+parent_config_id, overrides, inference, slices ({slice: timing + comparison with the parent's saved
+predictions}) and reproduction. They are checks, not results: no 'dev' block, no run_dir, no
+config_id and no top-level seed, so readers that need dev.metrics or run_dir skip them.
 """
 
 from __future__ import annotations

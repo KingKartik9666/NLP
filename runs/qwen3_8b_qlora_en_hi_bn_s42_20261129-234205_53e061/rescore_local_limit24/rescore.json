@@ -1,0 +1,194 @@
+{
+  "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061__rescore-local_20261130-202647_ba2d25",
+  "timestamp": "2026-11-30T20:26:47+00:00",
+  "kind": "rescore",
+  "model": "qwen3-8b",
+  "name": "rescore of qwen3_8b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn [local]",
+  "parent_run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+  "parent_config_id": "eb4c8f178dff",
+  "parent_kind": "llm-qlora",
+  "parent_seed": 42,
+  "parent_device": "cuda",
+  "parent_platform": "colab",
+  "parent_versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.23.0",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.16.0"
+  },
+  "tag": "local",
+  "limit": 24,
+  "overrides": {
+    "embed_on_cpu": {
+      "run": false,
+      "local": true
+    },
+    "label_head": {
+      "run": "full",
+      "local": "label_rows"
+    },
+    "eval_batch_size": {
+      "run": 4,
+      "local": 1
+    }
+  },
+  "inference": {
+    "model_name": "Qwen/Qwen3-8B",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "load_in_4bit": true,
+    "compute_dtype": "float16",
+    "label_head": "label_rows",
+    "embed_on_cpu": true,
+    "eval_batch_size": 1,
+    "max_len_infer": 1280,
+    "device": "auto"
+  },
+  "device": "cuda:0",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.23.0",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.16.0"
+  },
+  "prompt_sha": "4aceea7dc449",
+  "resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "model_load_s": 28.6,
+  "slices": {
+    "dev": {
+      "files": {
+        "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248",
+        "dev_hi.csv": "29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4",
+        "dev_bn.csv": "4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742"
+      },
+      "n_rows": 24,
+      "truncated": 0,
+      "prompt_tokens": 4427,
+      "seconds": 7.4,
+      "tokens_per_s": 595.6,
+      "seconds_per_row": 0.3097,
+      "oom_retries": 0,
+      "peak_gpu_mib": 3735.38037109375,
+      "peak_gpu_reserved_mib": 3946.0,
+      "predictions": "dev_predictions.csv",
+      "comparison": {
+        "n_rows": 24,
+        "n_saved_rows": 555,
+        "subset": true,
+        "label_agreement": 1.0,
+        "n_disagree": 0,
+        "macro_f1": {
+          "saved": 0.6633986928104575,
+          "new": 0.6633986928104575,
+          "delta": 0.0
+        },
+        "accuracy": {
+          "saved": 0.6666666666666666,
+          "new": 0.6666666666666666,
+          "delta": 0.0
+        },
+        "per_language": {
+          "bn": {
+            "n_rows": 8,
+            "label_agreement": 1.0,
+            "macro_f1": {
+              "saved": 0.8857142857142858,
+              "new": 0.8857142857142858,
+              "delta": 0.0
+            }
+          },
+          "en": {
+            "n_rows": 9,
+            "label_agreement": 1.0,
+            "macro_f1": {
+              "saved": 0.5555555555555555,
+              "new": 0.5555555555555555,
+              "delta": 0.0
+            }
+          },
+          "hi": {
+            "n_rows": 7,
+            "label_agreement": 1.0,
+            "macro_f1": {
+              "saved": 0.5238095238095238,
+              "new": 0.5238095238095238,
+              "delta": 0.0
+            }
+          }
+        },
+        "per_class": {
+          "FAVOUR": {
+            "recall": {
+              "saved": 0.875,
+              "new": 0.875,
+              "delta": 0.0
+            },
+            "f1": {
+              "saved": 0.8235294117647058,
+              "new": 0.8235294117647058,
+              "delta": 0.0
+            }
+          },
+          "AGAINST": {
+            "recall": {
+              "saved": 0.625,
+              "new": 0.625,
+              "delta": 0.0
+            },
+            "f1": {
+              "saved": 0.6666666666666666,
+              "new": 0.6666666666666666,
+              "delta": 0.0
+            }
+          },
+          "NONE": {
+            "recall": {
+              "saved": 0.5,
+              "new": 0.5,
+              "delta": 0.0
+            },
+            "f1": {
+              "saved": 0.5,
+              "new": 0.5,
+              "delta": 0.0
+            }
+          }
+        },
+        "prob_abs_delta": {
+          "FAVOUR": {
+            "mean_abs_delta": 0.0007626570339017454,
+            "max_abs_delta": 0.003906060753631646
+          },
+          "AGAINST": {
+            "mean_abs_delta": 0.000562195131529252,
+            "max_abs_delta": 0.0036319484558104964
+          },
+          "NONE": {
+            "mean_abs_delta": 0.0011967842563840945,
+            "max_abs_delta": 0.0038903381881713606
+          }
+        },
+        "disagreements": [],
+        "truncated_mismatch": 0,
+        "label_mass_mean": {
+          "saved": 0.9973227591666666,
+          "new": 0.9999999875823656,
+          "delta": 0.0026772284156990622
+        }
+      }
+    }
+  },
+  "reproduction": {
+    "criteria": {
+      "min_label_agreement": 0.99,
+      "max_abs_macro_f1_delta": 0.01
+    },
+    "label_agreement_ok": true,
+    "macro_f1_delta_ok": true,
+    "reproduced": true
+  },
+  "rescore_dir": "K:\\NLP\\runs\\qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061\\rescore_local_limit24",
+  "notes": "smoke re-score (--limit); not a full check"
+}

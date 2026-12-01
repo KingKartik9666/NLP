@@ -1,0 +1,151 @@
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --text: #1b1b1b;
+  --muted: #4a4a4a;
+  --border: #c9c9c4;
+  --accent: #0b5cad;
+  --accent-text: #ffffff;
+  --accent-hover: #084a8c;
+  --error: #a3161a;
+  --error-bg: #fdeceb;
+  --warn: #6b4100;
+  --warn-bg: #fff3d6;
+  --focus: #c25e00;
+  --radius: 8px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121314;
+    --surface: #1c1d1f;
+    --text: #ececea;
+    --muted: #b9b9b4;
+    --border: #44464a;
+    --accent: #6fb2ff;
+    --accent-text: #0b1420;
+    --accent-hover: #9ccaff;
+    --error: #ff9a94;
+    --error-bg: #3a1716;
+    --warn: #ffd38a;
+    --warn-bg: #362a10;
+    --focus: #ffb35c;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #121314;
+  --surface: #1c1d1f;
+  --text: #ececea;
+  --muted: #b9b9b4;
+  --border: #44464a;
+  --accent: #6fb2ff;
+  --accent-text: #0b1420;
+  --accent-hover: #9ccaff;
+  --error: #ff9a94;
+  --error-bg: #3a1716;
+  --warn: #ffd38a;
+  --warn-bg: #362a10;
+  --focus: #ffb35c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari",
+        "Noto Sans Bengali", sans-serif;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 16px 3rem;
+}
+
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.5rem; }
+h2 { font-size: 1.2rem; margin: 0 0 0.75rem; }
+.lede { color: var(--muted); margin: 0 0 1.5rem; }
+q { font-style: italic; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.95em; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 0 0 1.25rem;
+}
+
+.field { margin: 0 0 1rem; }
+label { display: block; font-weight: 600; margin: 0 0 0.35rem; }
+.help { color: var(--muted); font-size: 0.92rem; margin: 0.35rem 0 0; }
+
+input[type="file"], input[type="password"] {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.55rem;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  min-height: 44px;
+}
+button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+button.secondary { color: var(--accent); background: transparent; }
+/* (0,2,1) beats both rules above: on hover the text is light on the dark accent, never light on nothing */
+button.secondary:hover { color: var(--accent-text); background: var(--accent-hover); border-color: var(--accent-hover); }
+button:disabled, button:disabled:hover { opacity: 0.55; cursor: not-allowed; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+
+progress { width: 100%; height: 1rem; margin: 0.5rem 0; accent-color: var(--accent); }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 1rem 0 0; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+
+.warning {
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  margin: 1rem 0 0;
+}
+.warning p { margin: 0; }
+.warning p + p { margin-top: 0.5rem; }
+
+.error {
+  color: var(--error);
+  background: var(--error-bg);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+details summary { cursor: pointer; font-weight: 600; }
+details ul { margin: 0.75rem 0 0; padding-left: 1.2rem; }
+footer { margin-top: 2rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

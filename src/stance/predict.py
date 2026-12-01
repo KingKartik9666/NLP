@@ -34,6 +34,23 @@ def prob_columns(labels: Sequence[str]) -> list[str]:
     return [f"p_{lab}" for lab in labels]
 
 
+def prediction_table(df: pd.DataFrame, probs: np.ndarray, labels: Sequence[str]) -> pd.DataFrame:
+    """id, lang, label, pred, p_<label>... for a labelled frame (the dev_*_predictions.csv layout)."""
+    labels = list(labels)
+    table = df[["id", "lang", "label"]].reset_index(drop=True).copy()
+    table["pred"] = [labels[i] for i in np.asarray(probs).argmax(axis=1)]
+    table[prob_columns(labels)] = probs
+    return table
+
+
+def count_truncated(tokenizer, texts: Sequence[str], max_len: int) -> int:
+    """How many texts exceed `max_len` tokens (special tokens included), i.e. lose their tail."""
+    texts = [str(t) for t in texts]
+    if not texts:
+        return 0
+    return int(sum(len(x) > max_len for x in tokenizer(texts, truncation=False)["input_ids"]))
+
+
 @torch.no_grad()
 def predict_proba(model, tokenizer, texts: Sequence[str], *, max_len: int, batch_size: int,
                   device: torch.device) -> np.ndarray:

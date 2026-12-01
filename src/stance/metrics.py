@@ -10,8 +10,11 @@ def _summary(y_true: Sequence[str], y_pred: Sequence[str], labels: list[str]) ->
     p, r, f, s = precision_recall_fscore_support(
         y_true, y_pred, labels=labels, average=None, zero_division=0
     )
+    total = int(s.sum())
     return {
         "macro_f1": float(f.mean()),
+        # support-weighted F1, reported in case a grader's "F1" means weighted rather than macro
+        "weighted_f1": float((f * s).sum() / total) if total else 0.0,
         "balanced_accuracy": float(r.mean()),  # = macro recall over all labels
         "accuracy": sum(t == q for t, q in zip(y_true, y_pred)) / len(y_true),
         "support": len(y_true),

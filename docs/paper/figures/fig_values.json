@@ -1,0 +1,1041 @@
+{
+ "fig_confusion_8b": {
+  "size_in": [
+   7.16,
+   2.32
+  ],
+  "values": {
+   "all": {
+    "counts": [
+     [
+      223,
+      3,
+      74
+     ],
+     [
+      4,
+      52,
+      19
+     ],
+     [
+      16,
+      11,
+      153
+     ]
+    ],
+    "labels": [
+     "FAVOUR",
+     "AGAINST",
+     "NONE"
+    ],
+    "macro_f1": 0.759087103633517,
+    "n": 555,
+    "row_shares": [
+     [
+      0.7433,
+      0.01,
+      0.2467
+     ],
+     [
+      0.0533,
+      0.6933,
+      0.2533
+     ],
+     [
+      0.0889,
+      0.0611,
+      0.85
+     ]
+    ]
+   },
+   "bn": {
+    "counts": [
+     [
+      70,
+      2,
+      28
+     ],
+     [
+      1,
+      13,
+      11
+     ],
+     [
+      7,
+      4,
+      49
+     ]
+    ],
+    "labels": [
+     "FAVOUR",
+     "AGAINST",
+     "NONE"
+    ],
+    "macro_f1": 0.6798627023346125,
+    "n": 185,
+    "row_shares": [
+     [
+      0.7,
+      0.02,
+      0.28
+     ],
+     [
+      0.04,
+      0.52,
+      0.44
+     ],
+     [
+      0.1167,
+      0.0667,
+      0.8167
+     ]
+    ]
+   },
+   "en": {
+    "counts": [
+     [
+      78,
+      1,
+      21
+     ],
+     [
+      0,
+      21,
+      4
+     ],
+     [
+      5,
+      2,
+      53
+     ]
+    ],
+    "labels": [
+     "FAVOUR",
+     "AGAINST",
+     "NONE"
+    ],
+    "macro_f1": 0.8259059385217618,
+    "n": 185,
+    "row_shares": [
+     [
+      0.78,
+      0.01,
+      0.21
+     ],
+     [
+      0.0,
+      0.84,
+      0.16
+     ],
+     [
+      0.0833,
+      0.0333,
+      0.8833
+     ]
+    ]
+   },
+   "hi": {
+    "counts": [
+     [
+      75,
+      0,
+      25
+     ],
+     [
+      3,
+      18,
+      4
+     ],
+     [
+      4,
+      5,
+      51
+     ]
+    ],
+    "labels": [
+     "FAVOUR",
+     "AGAINST",
+     "NONE"
+    ],
+    "macro_f1": 0.7675824175824175,
+    "n": 185,
+    "row_shares": [
+     [
+      0.75,
+      0.0,
+      0.25
+     ],
+     [
+      0.12,
+      0.72,
+      0.16
+     ],
+     [
+      0.0667,
+      0.0833,
+      0.85
+     ]
+    ]
+   }
+  }
+ },
+ "fig_data_balance": {
+  "size_in": [
+   7.16,
+   2.65
+  ],
+  "values": {
+   "Dev, en + hi + bn": {
+    "counts": {
+     "AGAINST": 75,
+     "FAVOUR": 300,
+     "NONE": 180
+    },
+    "hidden_rows_by_lang": {},
+    "n": 555,
+    "per_file": {
+     "data/processed/dev.csv": 185,
+     "data/processed/dev_bn.csv": 185,
+     "data/processed/dev_hi.csv": 185
+    },
+    "share": {
+     "AGAINST": 0.1351,
+     "FAVOUR": 0.5405,
+     "NONE": 0.3243
+    }
+   },
+   "Dhoroni (bn news)": {
+    "counts": {
+     "AGAINST": 30,
+     "FAVOUR": 270,
+     "NONE": 173
+    },
+    "hidden_rows_by_lang": {},
+    "n": 473,
+    "per_file": {
+     "data/processed/dev_dhoroni_bn.csv": 473
+    },
+    "share": {
+     "AGAINST": 0.0634,
+     "FAVOUR": 0.5708,
+     "NONE": 0.3658
+    }
+   },
+   "Synthetic hi + bn": {
+    "counts": {
+     "AGAINST": 200,
+     "FAVOUR": 200,
+     "NONE": 200
+    },
+    "hidden_rows_by_lang": {},
+    "n": 600,
+    "per_file": {
+     "data/synthetic/synth_bn.csv": 300,
+     "data/synthetic/synth_hi.csv": 300
+    },
+    "share": {
+     "AGAINST": 0.3333,
+     "FAVOUR": 0.3333,
+     "NONE": 0.3333
+    }
+   },
+   "Test, AISoMe 2026": {
+    "counts": {},
+    "hidden_rows_by_lang": {
+     "bn": 500,
+     "hi": 500
+    },
+    "n": 1000,
+    "per_file": {
+     "data/processed/build_tables.stats.json": 500
+    },
+    "share": {}
+   },
+   "Train, English": {
+    "counts": {
+     "AGAINST": 371,
+     "FAVOUR": 908,
+     "NONE": 954
+    },
+    "hidden_rows_by_lang": {},
+    "n": 2233,
+    "per_file": {
+     "data/processed/train.csv": 2233
+    },
+    "share": {
+     "AGAINST": 0.1661,
+     "FAVOUR": 0.4066,
+     "NONE": 0.4272
+    }
+   },
+   "Train, hi + bn": {
+    "counts": {
+     "AGAINST": 742,
+     "FAVOUR": 1816,
+     "NONE": 1908
+    },
+    "hidden_rows_by_lang": {},
+    "n": 4466,
+    "per_file": {
+     "data/processed/train_bn.csv": 2233,
+     "data/processed/train_hi.csv": 2233
+    },
+    "share": {
+     "AGAINST": 0.1661,
+     "FAVOUR": 0.4066,
+     "NONE": 0.4272
+    }
+   }
+  }
+ },
+ "fig_imbalance": {
+  "size_in": [
+   3.5,
+   1.89
+  ],
+  "values": {
+   "rows": [
+    {
+     "config": "qwen3_4b_qlora_en_hi_bn",
+     "label": "L1, seed 42",
+     "recall": {
+      "AGAINST": {
+       "mean": 0.68,
+       "n": 1,
+       "sd": null
+      },
+      "FAVOUR": {
+       "mean": 0.6933333333333334,
+       "n": 1,
+       "sd": null
+      },
+      "NONE": {
+       "mean": 0.8277777777777777,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16"
+     ],
+     "seeds": [
+      42
+     ]
+    },
+    {
+     "config": "qwen3_4b_qlora_en_hi_bn",
+     "label": "L1, seed mean",
+     "recall": {
+      "AGAINST": {
+       "mean": 0.7022222222222223,
+       "n": 3,
+       "sd": 0.03849001794597504
+      },
+      "FAVOUR": {
+       "mean": 0.73,
+       "n": 3,
+       "sd": 0.032145502536643146
+      },
+      "NONE": {
+       "mean": 0.75,
+       "n": 3,
+       "sd": 0.0838870492807861
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+      "qwen3_4b_qlora_en_hi_bn_s43_20261130-120912_b58d93",
+      "qwen3_4b_qlora_en_hi_bn_s44_20261130-131436_3a3d38"
+     ],
+     "seeds": [
+      42,
+      43,
+      44
+     ]
+    },
+    {
+     "config": "qwen3_4b_qlora_en_hi_bn_cw",
+     "label": "B1: class-weighted",
+     "recall": {
+      "AGAINST": {
+       "mean": 0.8,
+       "n": 1,
+       "sd": null
+      },
+      "FAVOUR": {
+       "mean": 0.68,
+       "n": 1,
+       "sd": null
+      },
+      "NONE": {
+       "mean": 0.7666666666666667,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_qlora_en_hi_bn_cw_s42_20261201-020004_d1bbd7"
+     ],
+     "seeds": [
+      42
+     ]
+    },
+    {
+     "config": "qwen3_4b_qlora_en_hi_bn_oversample",
+     "label": "B2: oversampled",
+     "recall": {
+      "AGAINST": {
+       "mean": 0.6533333333333333,
+       "n": 1,
+       "sd": null
+      },
+      "FAVOUR": {
+       "mean": 0.68,
+       "n": 1,
+       "sd": null
+      },
+      "NONE": {
+       "mean": 0.8055555555555556,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_qlora_en_hi_bn_oversample_s42_20261201-030642_7c4d23"
+     ],
+     "seeds": [
+      42
+     ]
+    },
+    {
+     "config": "qwen3_4b_qlora_en_hi_bn_synth",
+     "label": "L3: + synthetic",
+     "recall": {
+      "AGAINST": {
+       "mean": 0.6533333333333333,
+       "n": 1,
+       "sd": null
+      },
+      "FAVOUR": {
+       "mean": 0.6933333333333334,
+       "n": 1,
+       "sd": null
+      },
+      "NONE": {
+       "mean": 0.8111111111111111,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2"
+     ],
+     "seeds": [
+      42
+     ]
+    },
+    {
+     "config": "qwen3_8b_qlora_en_hi_bn",
+     "label": "Qwen3-8B (deployed)",
+     "recall": {
+      "AGAINST": {
+       "mean": 0.6933333333333334,
+       "n": 1,
+       "sd": null
+      },
+      "FAVOUR": {
+       "mean": 0.7433333333333333,
+       "n": 1,
+       "sd": null
+      },
+      "NONE": {
+       "mean": 0.85,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061"
+     ],
+     "seeds": [
+      42
+     ]
+    }
+   ],
+   "train_label_counts": {
+    "AGAINST": 1113,
+    "FAVOUR": 2724,
+    "NONE": 2862
+   }
+  }
+ },
+ "fig_main_results": {
+  "size_in": [
+   7.16,
+   3.366
+  ],
+  "values": {
+   "reference": {
+    "config": "qwen3_4b_qlora_en_hi_bn",
+    "macro_f1": {
+     "mean": 0.721664722696321,
+     "n": 3,
+     "sd": 0.01013075890341852
+    },
+    "margin": 0.014,
+    "run_ids": [
+     "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+     "qwen3_4b_qlora_en_hi_bn_s43_20261130-120912_b58d93",
+     "qwen3_4b_qlora_en_hi_bn_s44_20261130-131436_3a3d38"
+    ],
+    "threshold": 0.735664722696321
+   },
+   "rows": [
+    {
+     "below_axis": true,
+     "candidates": [
+      "majority (most_frequent)"
+     ],
+     "config": "majority (most_frequent)",
+     "label": "Majority class",
+     "macro_f1": {
+      "mean": 0.16326530612244897,
+      "n": 1,
+      "sd": null
+     },
+     "model": "majority",
+     "per_language": {
+      "bn": {
+       "mean": 0.16326530612244897,
+       "n": 1,
+       "sd": null
+      },
+      "en": {
+       "mean": 0.16326530612244897,
+       "n": 1,
+       "sd": null
+      },
+      "hi": {
+       "mean": 0.16326530612244897,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "3de76f8d2df54b569402a8958113ae1e"
+     ],
+     "section": "Baselines",
+     "seeds": [
+      42
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "tfidf translate-train train=en+hi+bn"
+     ],
+     "config": "tfidf translate-train train=en+hi+bn",
+     "label": "TF-IDF + SVM (translate-train)",
+     "macro_f1": {
+      "mean": 0.5205186797119858,
+      "n": 3,
+      "sd": 0.0
+     },
+     "model": "tfidf",
+     "per_language": {
+      "bn": {
+       "mean": 0.5294651303991754,
+       "n": 3,
+       "sd": 0.0
+      },
+      "en": {
+       "mean": 0.5325639372447883,
+       "n": 3,
+       "sd": 0.0
+      },
+      "hi": {
+       "mean": 0.49490445626126184,
+       "n": 3,
+       "sd": 0.0
+      }
+     },
+     "run_ids": [
+      "c5f81f14854e41928af699c1d2db354e",
+      "1b5f716a745c491487f2b1c662b043a6",
+      "8372c18f488c48eb862cb1534a691281"
+     ],
+     "section": "Baselines",
+     "seeds": [
+      42,
+      43,
+      44
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "muril_en_hi_bn",
+      "xlmr_en_hi_bn",
+      "mbert_en_hi_bn"
+     ],
+     "config": "muril_en_hi_bn",
+     "label": "MuRIL-base",
+     "macro_f1": {
+      "mean": 0.6504489952735725,
+      "n": 3,
+      "sd": 0.013430571268087303
+     },
+     "model": "muril-base-cased",
+     "per_language": {
+      "bn": {
+       "mean": 0.637927078488285,
+       "n": 3,
+       "sd": 0.03210162755098647
+      },
+      "en": {
+       "mean": 0.663304287528904,
+       "n": 3,
+       "sd": 0.015476958834575085
+      },
+      "hi": {
+       "mean": 0.6504851250540443,
+       "n": 3,
+       "sd": 0.003491276430222683
+      }
+     },
+     "run_ids": [
+      "muril_en_hi_bn_s42_20261119-042613_5c99fe",
+      "muril_en_hi_bn_s43_20261119-043226_33af8e",
+      "muril_en_hi_bn_s44_20261119-043711_e8a4e1"
+     ],
+     "section": "Fine-tuned encoder (best of 3)",
+     "seeds": [
+      42,
+      43,
+      44
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "qwen3_4b_zeroshot"
+     ],
+     "config": "qwen3_4b_zeroshot",
+     "label": "Qwen3-4B zero-shot",
+     "macro_f1": {
+      "mean": 0.6050948764127059,
+      "n": 1,
+      "sd": null
+     },
+     "model": "qwen3-4b-instruct-2507",
+     "per_language": {
+      "bn": {
+       "mean": 0.5588088297836014,
+       "n": 1,
+       "sd": null
+      },
+      "en": {
+       "mean": 0.7230517381315945,
+       "n": 1,
+       "sd": null
+      },
+      "hi": {
+       "mean": 0.5179461618494244,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc"
+     ],
+     "section": "Prompted LLM (no fine-tuning)",
+     "seeds": [
+      42
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "gemma3_4b_zeroshot"
+     ],
+     "config": "gemma3_4b_zeroshot",
+     "label": "Gemma-3-4B zero-shot",
+     "macro_f1": {
+      "mean": 0.607088012097113,
+      "n": 1,
+      "sd": null
+     },
+     "model": "gemma-3-4b-it",
+     "per_language": {
+      "bn": {
+       "mean": 0.5658026490145641,
+       "n": 1,
+       "sd": null
+      },
+      "en": {
+       "mean": 0.6649022855075105,
+       "n": 1,
+       "sd": null
+      },
+      "hi": {
+       "mean": 0.5849493643611291,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "gemma3_4b_zeroshot_s42_20261201-053305_9070e8"
+     ],
+     "section": "Prompted LLM (no fine-tuning)",
+     "seeds": [
+      42
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "qwen3_4b_fewshot"
+     ],
+     "config": "qwen3_4b_fewshot",
+     "label": "Qwen3-4B 3-shot",
+     "macro_f1": {
+      "mean": 0.5847810079143023,
+      "n": 3,
+      "sd": 0.015079683161549675
+     },
+     "model": "qwen3-4b-instruct-2507",
+     "per_language": {
+      "bn": {
+       "mean": 0.5255567912606044,
+       "n": 3,
+       "sd": 0.03663165802423247
+      },
+      "en": {
+       "mean": 0.6746494258307014,
+       "n": 3,
+       "sd": 0.04360988976546332
+      },
+      "hi": {
+       "mean": 0.5436920596591431,
+       "n": 3,
+       "sd": 0.018306296132371634
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_fewshot_s42_20261129-193324_02bc94",
+      "qwen3_4b_fewshot_s43_20261129-194528_75b58f",
+      "qwen3_4b_fewshot_s44_20261129-195705_f3257c"
+     ],
+     "section": "Prompted LLM (no fine-tuning)",
+     "seeds": [
+      42,
+      43,
+      44
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "qwen3_4b_qlora_en_hi_bn"
+     ],
+     "config": "qwen3_4b_qlora_en_hi_bn",
+     "label": "Qwen3-4B (L1)",
+     "macro_f1": {
+      "mean": 0.721664722696321,
+      "n": 3,
+      "sd": 0.01013075890341852
+     },
+     "model": "qwen3-4b-instruct-2507",
+     "per_language": {
+      "bn": {
+       "mean": 0.672191826266257,
+       "n": 3,
+       "sd": 0.024528573072851268
+      },
+      "en": {
+       "mean": 0.8086507522907391,
+       "n": 3,
+       "sd": 0.03921766379908957
+      },
+      "hi": {
+       "mean": 0.6821505024160991,
+       "n": 3,
+       "sd": 0.024810087330879572
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+      "qwen3_4b_qlora_en_hi_bn_s43_20261130-120912_b58d93",
+      "qwen3_4b_qlora_en_hi_bn_s44_20261130-131436_3a3d38"
+     ],
+     "section": "QLoRA (en + hi + bn translate-train)",
+     "seeds": [
+      42,
+      43,
+      44
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "gemma3_4b_qlora_en_hi_bn"
+     ],
+     "config": "gemma3_4b_qlora_en_hi_bn",
+     "label": "Gemma-3-4B",
+     "macro_f1": {
+      "mean": 0.743243558030317,
+      "n": 1,
+      "sd": null
+     },
+     "model": "gemma-3-4b-it",
+     "per_language": {
+      "bn": {
+       "mean": 0.6913046379713047,
+       "n": 1,
+       "sd": null
+      },
+      "en": {
+       "mean": 0.8080087953937526,
+       "n": 1,
+       "sd": null
+      },
+      "hi": {
+       "mean": 0.7312697156723109,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a"
+     ],
+     "section": "QLoRA (en + hi + bn translate-train)",
+     "seeds": [
+      42
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "qwen3_8b_qlora_en_hi_bn"
+     ],
+     "config": "qwen3_8b_qlora_en_hi_bn",
+     "label": "Qwen3-8B (deployed)",
+     "macro_f1": {
+      "mean": 0.759087103633517,
+      "n": 1,
+      "sd": null
+     },
+     "model": "qwen3-8b",
+     "per_language": {
+      "bn": {
+       "mean": 0.6798627023346125,
+       "n": 1,
+       "sd": null
+      },
+      "en": {
+       "mean": 0.8259059385217618,
+       "n": 1,
+       "sd": null
+      },
+      "hi": {
+       "mean": 0.7675824175824175,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061"
+     ],
+     "section": "QLoRA (en + hi + bn translate-train)",
+     "seeds": [
+      42
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "qwen3_4b_qlora_en_hi_bn_cw"
+     ],
+     "config": "qwen3_4b_qlora_en_hi_bn_cw",
+     "label": "B1: class-weighted CE",
+     "macro_f1": {
+      "mean": 0.7176431783066853,
+      "n": 1,
+      "sd": null
+     },
+     "model": "qwen3-4b-instruct-2507",
+     "per_language": {
+      "bn": {
+       "mean": 0.648635745277632,
+       "n": 1,
+       "sd": null
+      },
+      "en": {
+       "mean": 0.8185873758200802,
+       "n": 1,
+       "sd": null
+      },
+      "hi": {
+       "mean": 0.6922505125754568,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_qlora_en_hi_bn_cw_s42_20261201-020004_d1bbd7"
+     ],
+     "section": "Qwen3-4B QLoRA, one change vs L1",
+     "seeds": [
+      42
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "qwen3_4b_qlora_en_hi_bn_oversample"
+     ],
+     "config": "qwen3_4b_qlora_en_hi_bn_oversample",
+     "label": "B2: oversampling",
+     "macro_f1": {
+      "mean": 0.7084458688883575,
+      "n": 1,
+      "sd": null
+     },
+     "model": "qwen3-4b-instruct-2507",
+     "per_language": {
+      "bn": {
+       "mean": 0.6614472115471569,
+       "n": 1,
+       "sd": null
+      },
+      "en": {
+       "mean": 0.7856908503482173,
+       "n": 1,
+       "sd": null
+      },
+      "hi": {
+       "mean": 0.6760543017105137,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_qlora_en_hi_bn_oversample_s42_20261201-030642_7c4d23"
+     ],
+     "section": "Qwen3-4B QLoRA, one change vs L1",
+     "seeds": [
+      42
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "qwen3_4b_qlora_en_hi_bn_synth"
+     ],
+     "config": "qwen3_4b_qlora_en_hi_bn_synth",
+     "label": "L3: + synthetic hi/bn",
+     "macro_f1": {
+      "mean": 0.7107272840858219,
+      "n": 1,
+      "sd": null
+     },
+     "model": "qwen3-4b-instruct-2507",
+     "per_language": {
+      "bn": {
+       "mean": 0.6343459486256245,
+       "n": 1,
+       "sd": null
+      },
+      "en": {
+       "mean": 0.8297158754953813,
+       "n": 1,
+       "sd": null
+      },
+      "hi": {
+       "mean": 0.6684467524587713,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2"
+     ],
+     "section": "Qwen3-4B QLoRA, one change vs L1",
+     "seeds": [
+      42
+     ],
+     "status": "plotted"
+    },
+    {
+     "below_axis": false,
+     "candidates": [
+      "qwen3_4b_qlora_en_hi_bn_loraplus"
+     ],
+     "config": "qwen3_4b_qlora_en_hi_bn_loraplus",
+     "label": "LoRA+ optimiser",
+     "macro_f1": {
+      "mean": 0.6680035418511382,
+      "n": 1,
+      "sd": null
+     },
+     "model": "qwen3-4b-instruct-2507",
+     "per_language": {
+      "bn": {
+       "mean": 0.5645258103241296,
+       "n": 1,
+       "sd": null
+      },
+      "en": {
+       "mean": 0.812932932932933,
+       "n": 1,
+       "sd": null
+      },
+      "hi": {
+       "mean": 0.626792932398639,
+       "n": 1,
+       "sd": null
+      }
+     },
+     "run_ids": [
+      "qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-061910_69cf0d"
+     ],
+     "section": "Qwen3-4B QLoRA, one change vs L1",
+     "seeds": [
+      42
+     ],
+     "status": "plotted"
+    }
+   ]
+  }
+ },
+ "fig_method": {
+  "size_in": [
+   7.16,
+   2.42
+  ],
+  "values": {
+   "claim": "Climate change and global warming is a serious concern.",
+   "epochs": 1,
+   "lora_alpha": 32,
+   "lora_r": 16,
+   "model": "Qwen3-8B",
+   "n_dev_all": "555",
+   "n_dev_en": "185",
+   "n_train_all": "6,699",
+   "n_train_en": "2,233",
+   "quant": "NF4",
+   "translator": "IndicTrans2"
+  }
+ }
+}

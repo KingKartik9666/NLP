@@ -1,0 +1,36 @@
+# Post-hoc calibration of saved runs (src/stance/calibrate.py, scripts/calibrate_runs.py).
+# Fitted ONLY on the 555-row selection dev (dev.csv + dev_hi.csv + dev_bn.csv); honest estimates are
+# K-fold cross-fitted on that dev. Slices below are scored with the full-dev fit and never fitted on.
+# Holdout and test files are never read.
+
+# temperature: T by NLL (decisions unchanged); bias: per-class log-prior shift by Macro-F1;
+# temperature+bias: T first, then the bias on z / T (one grid then suits encoders and peaky LLM scores).
+methods: [temperature, temperature+bias]
+
+prob_floor: 1.0e-12      # probabilities are clipped to this before taking logs (p = 0 -> log 1e-12)
+
+temperature:
+  min: 0.05              # search T in [min, max]; NLL is convex in 1/T (golden-section search)
+  max: 20.0
+  tol: 1.0e-4            # stop when the 1/T bracket is narrower than this
+
+bias:
+  grid_min: -3.0         # additive bias on z / T in nats; e^3 ~ 20x prior shift either way
+  grid_max: 3.0
+  grid_step: 0.1         # 61 grid points per class
+  rounds: 3              # coordinate-search sweeps over the free classes
+  reference: FAVOUR      # its bias stays 0 (only differences between class biases matter)
+
+crossfit:
+  n_folds: 5
+  seed: 42
+  group_by_base_id: true # en/hi/bn copies of one dev item share a fold (strata = label x lang)
+
+ece_bins: 15             # equal-width bins for top-label ECE
+
+out_dir: runs/calibrated # one sub-directory per calibrated run (never inside the parent run dir)
+
+# Reporting-only slices: <name> -> gold labelled file. The run dir must hold dev_<name>_predictions.csv
+# (LLM runs write it; encoder runs get it from scripts/score_encoder_dev.py or eval_dhoroni: true).
+slices:
+  dhoroni_bn: data/processed/dev_dhoroni_bn.csv

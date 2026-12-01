@@ -1,0 +1,9 @@
+INFO train_qlora: train rows per lang {'en': 2233, 'hi': 2233, 'bn': 2233}; dev slices {'dev': 555, 'dhoroni_bn': 473}
+INFO stance.llm.model: text_only: loaded Gemma3ForCausalLM from google/gemma-3-4b-it; 439 non-text checkpoint tensors left unloaded
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in google/gemma-3-4b-it - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in google/gemma-3-4b-it - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in google/gemma-3-4b-it - will assume that the vocabulary was not modified.
+  warnings.warn(
+INFO train_qlora: gemma3_4b_qlora_en_hi_bn seed 42: best step 419/419, dev Macro-F1 0.7432 {'bn': 0.6913, 'en': 0.808, 'hi': 0.7313}, other slices {'dhoroni_bn': 0.3451}, skipped updates 0, peak GPU MiB 3557.6923828125, 2472s -> K:\NLP\runs\gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a

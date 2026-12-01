@@ -1,0 +1,3204 @@
+[
+ {
+  "title": "Qwen3-8B QLoRA s42 vs Qwen3-4B QLoRA (L1) s42",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061 --b runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+  "note": "Model-size comparison: same recipe, train data, prompt and seed, but different platform and compute dtype (8B: Colab, float16; 4B: local GPU, bfloat16). 8B has one seed; L1 has three (pairs 1-3), so seed noise is visible only on the 4B side.",
+  "error": null,
+  "a": {
+   "path": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "kind": "llm-qlora",
+   "model": "qwen3-8b",
+   "name": "qwen3_8b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061/dev_predictions.csv",
+   "logged_macro_f1": 0.759087103633517,
+   "per_class_recall": {
+    "FAVOUR": 0.7433333333333333,
+    "AGAINST": 0.6933333333333334,
+    "NONE": 0.85
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16/dev_predictions.csv",
+   "logged_macro_f1": 0.7244413094609458,
+   "per_class_recall": {
+    "FAVOUR": 0.6933333333333334,
+    "AGAINST": 0.68,
+    "NONE": 0.8277777777777777
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.759087103633517,
+     "b": 0.7244413094609458,
+     "diff": {
+      "observed": 0.03464579417257119,
+      "boot_mean": 0.034999403486342215,
+      "boot_sd": 0.021331623766836328,
+      "ci_low": -0.006130257336344067,
+      "ci_high": 0.07738706913349129
+     },
+     "p_le_0": 0.0473
+    },
+    "bn": {
+     "a": 0.6798627023346125,
+     "b": 0.6608015135878914,
+     "diff": {
+      "observed": 0.019061188746721136,
+      "boot_mean": 0.018922820526906005,
+      "boot_sd": 0.034270201809467785,
+      "ci_low": -0.0483516174659999,
+      "ci_high": 0.0863296595325126
+     },
+     "p_le_0": 0.2883
+    },
+    "en": {
+     "a": 0.8259059385217618,
+     "b": 0.8351141422752676,
+     "diff": {
+      "observed": -0.00920820375350584,
+      "boot_mean": -0.009248672461664196,
+      "boot_sd": 0.027595326466881325,
+      "ci_low": -0.06516204924124135,
+      "ci_high": 0.04469439337062894
+     },
+     "p_le_0": 0.626
+    },
+    "hi": {
+     "a": 0.7675824175824175,
+     "b": 0.6729017466338738,
+     "diff": {
+      "observed": 0.09468067094854371,
+      "boot_mean": 0.0952223223249644,
+      "boot_sd": 0.03502186897101002,
+      "ci_low": 0.02844844363395925,
+      "ci_high": 0.16618207909943217
+     },
+     "p_le_0": 0.0036
+    },
+    "hi+bn": {
+     "a": 0.7246376811594203,
+     "b": 0.6668435533181785,
+     "diff": {
+      "observed": 0.05779412784124183,
+      "boot_mean": 0.05814209704132343,
+      "boot_sd": 0.028094538198213868,
+      "ci_low": 0.003420148474842862,
+      "ci_high": 0.11374296427415698
+     },
+     "p_le_0": 0.0184
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.759087103633517,
+      "boot_mean": 0.7574773574940651,
+      "boot_sd": 0.026696761767156678,
+      "ci_low": 0.7051435814952929,
+      "ci_high": 0.8079560924339944
+     },
+     "bn": {
+      "observed": 0.6798627023346125,
+      "boot_mean": 0.6775535701140277,
+      "boot_sd": 0.04058310054637241,
+      "ci_low": 0.5961664885771416,
+      "ci_high": 0.755311590867796
+     },
+     "en": {
+      "observed": 0.8259059385217618,
+      "boot_mean": 0.8245811047164076,
+      "boot_sd": 0.030308320141064993,
+      "ci_low": 0.7616304037391914,
+      "ci_high": 0.8807235493948271
+     },
+     "hi": {
+      "observed": 0.7675824175824175,
+      "boot_mean": 0.7656644944503435,
+      "boot_sd": 0.0351099100105527,
+      "ci_low": 0.695132335709388,
+      "ci_high": 0.831571347946142
+     },
+     "hi+bn": {
+      "observed": 0.7246376811594203,
+      "boot_mean": 0.7226247912702211,
+      "boot_sd": 0.033976458156783296,
+      "ci_low": 0.6554699698753766,
+      "ci_high": 0.7875008389933598
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7244413094609458,
+      "boot_mean": 0.7224779540077229,
+      "boot_sd": 0.02924548258156214,
+      "ci_low": 0.6639843294547342,
+      "ci_high": 0.778546800919745
+     },
+     "bn": {
+      "observed": 0.6608015135878914,
+      "boot_mean": 0.6586307495871219,
+      "boot_sd": 0.04016041642337277,
+      "ci_low": 0.5775552658732619,
+      "ci_high": 0.7347635002534506
+     },
+     "en": {
+      "observed": 0.8351141422752676,
+      "boot_mean": 0.8338297771780717,
+      "boot_sd": 0.02797441597494064,
+      "ci_low": 0.7766080366903065,
+      "ci_high": 0.8862180521318391
+     },
+     "hi": {
+      "observed": 0.6729017466338738,
+      "boot_mean": 0.6704421721253789,
+      "boot_sd": 0.040056614958793306,
+      "ci_low": 0.5896448429922961,
+      "ci_high": 0.7473496783396506
+     },
+     "hi+bn": {
+      "observed": 0.6668435533181785,
+      "boot_mean": 0.6644826942288977,
+      "boot_sd": 0.03720885680565047,
+      "ci_low": 0.5889339147275137,
+      "ci_high": 0.7344200482730239
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": 0.03464579417257119,
+   "passes": true,
+   "warnings": []
+  },
+  "rows": {
+   "a_only_right": 53,
+   "b_only_right": 33,
+   "same_prediction": 463,
+   "n": 555
+  }
+ },
+ {
+  "title": "Qwen3-8B QLoRA s42 vs Qwen3-4B QLoRA (L1) s43",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061 --b runs/qwen3_4b_qlora_en_hi_bn_s43_20261130-120912_b58d93",
+  "note": "Same caveats as pair 1 (different seed of the 4B reference).",
+  "error": null,
+  "a": {
+   "path": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "kind": "llm-qlora",
+   "model": "qwen3-8b",
+   "name": "qwen3_8b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061/dev_predictions.csv",
+   "logged_macro_f1": 0.759087103633517,
+   "per_class_recall": {
+    "FAVOUR": 0.7433333333333333,
+    "AGAINST": 0.6933333333333334,
+    "NONE": 0.85
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_s43_20261130-120912_b58d93",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_s43_20261130-120912_b58d93",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 43,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_s43_20261130-120912_b58d93/dev_predictions.csv",
+   "logged_macro_f1": 0.7301176792556102,
+   "per_class_recall": {
+    "FAVOUR": 0.7533333333333333,
+    "AGAINST": 0.68,
+    "NONE": 0.7611111111111111
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.759087103633517,
+     "b": 0.7301176792556102,
+     "diff": {
+      "observed": 0.028969424377906727,
+      "boot_mean": 0.029245310924620082,
+      "boot_sd": 0.023051117335332588,
+      "ci_low": -0.015372070586231535,
+      "ci_high": 0.07522450277511608
+     },
+     "p_le_0": 0.101
+    },
+    "bn": {
+     "a": 0.6798627023346125,
+     "b": 0.7003446423189317,
+     "diff": {
+      "observed": -0.02048193998431913,
+      "boot_mean": -0.02083655379547074,
+      "boot_sd": 0.03543375426149747,
+      "ci_low": -0.09109435459230569,
+      "ci_high": 0.04728816337187497
+     },
+     "p_le_0": 0.7185
+    },
+    "en": {
+     "a": 0.8259059385217618,
+     "b": 0.8272434488363108,
+     "diff": {
+      "observed": -0.0013375103145490952,
+      "boot_mean": -0.0013907290107124115,
+      "boot_sd": 0.03479279860323285,
+      "ci_low": -0.07045787889562359,
+      "ci_high": 0.06649833621692812
+     },
+     "p_le_0": 0.515
+    },
+    "hi": {
+     "a": 0.7675824175824175,
+     "b": 0.6632932742989669,
+     "diff": {
+      "observed": 0.10428914328345062,
+      "boot_mean": 0.10507279363423463,
+      "boot_sd": 0.035419268498765706,
+      "ci_low": 0.036955729911513045,
+      "ci_high": 0.17544454372195592
+     },
+     "p_le_0": 0.0013
+    },
+    "hi+bn": {
+     "a": 0.7246376811594203,
+     "b": 0.6818292682926829,
+     "diff": {
+      "observed": 0.04280841286673742,
+      "boot_mean": 0.043003382694462154,
+      "boot_sd": 0.02728199854048898,
+      "ci_low": -0.009709361105033457,
+      "ci_high": 0.09543203287744366
+     },
+     "p_le_0": 0.0565
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.759087103633517,
+      "boot_mean": 0.7574773574940651,
+      "boot_sd": 0.026696761767156678,
+      "ci_low": 0.7051435814952929,
+      "ci_high": 0.8079560924339944
+     },
+     "bn": {
+      "observed": 0.6798627023346125,
+      "boot_mean": 0.6775535701140277,
+      "boot_sd": 0.04058310054637241,
+      "ci_low": 0.5961664885771416,
+      "ci_high": 0.755311590867796
+     },
+     "en": {
+      "observed": 0.8259059385217618,
+      "boot_mean": 0.8245811047164076,
+      "boot_sd": 0.030308320141064993,
+      "ci_low": 0.7616304037391914,
+      "ci_high": 0.8807235493948271
+     },
+     "hi": {
+      "observed": 0.7675824175824175,
+      "boot_mean": 0.7656644944503435,
+      "boot_sd": 0.0351099100105527,
+      "ci_low": 0.695132335709388,
+      "ci_high": 0.831571347946142
+     },
+     "hi+bn": {
+      "observed": 0.7246376811594203,
+      "boot_mean": 0.7226247912702211,
+      "boot_sd": 0.033976458156783296,
+      "ci_low": 0.6554699698753766,
+      "ci_high": 0.7875008389933598
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7301176792556102,
+      "boot_mean": 0.728232046569445,
+      "boot_sd": 0.03003193983557888,
+      "ci_low": 0.667906938463849,
+      "ci_high": 0.7852585255290976
+     },
+     "bn": {
+      "observed": 0.7003446423189317,
+      "boot_mean": 0.6983901239094985,
+      "boot_sd": 0.03850077172057526,
+      "ci_low": 0.6201633172598773,
+      "ci_high": 0.7710941280474807
+     },
+     "en": {
+      "observed": 0.8272434488363108,
+      "boot_mean": 0.8259718337271199,
+      "boot_sd": 0.0297492261872844,
+      "ci_low": 0.7656123265152066,
+      "ci_high": 0.8816702073022303
+     },
+     "hi": {
+      "observed": 0.6632932742989669,
+      "boot_mean": 0.6605917008161089,
+      "boot_sd": 0.04016975615757201,
+      "ci_low": 0.5801290933054082,
+      "ci_high": 0.737050021938983
+     },
+     "hi+bn": {
+      "observed": 0.6818292682926829,
+      "boot_mean": 0.679621408575759,
+      "boot_sd": 0.036200853181675596,
+      "ci_low": 0.6063930565592205,
+      "ci_high": 0.7490830691678341
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": 0.028969424377906727,
+   "passes": true,
+   "warnings": []
+  },
+  "rows": {
+   "a_only_right": 57,
+   "b_only_right": 43,
+   "same_prediction": 447,
+   "n": 555
+  }
+ },
+ {
+  "title": "Qwen3-8B QLoRA s42 vs Qwen3-4B QLoRA (L1) s44",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061 --b runs/qwen3_4b_qlora_en_hi_bn_s44_20261130-131436_3a3d38",
+  "note": "Same caveats as pair 1 (different seed of the 4B reference).",
+  "error": null,
+  "a": {
+   "path": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "kind": "llm-qlora",
+   "model": "qwen3-8b",
+   "name": "qwen3_8b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061/dev_predictions.csv",
+   "logged_macro_f1": 0.759087103633517,
+   "per_class_recall": {
+    "FAVOUR": 0.7433333333333333,
+    "AGAINST": 0.6933333333333334,
+    "NONE": 0.85
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_s44_20261130-131436_3a3d38",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_s44_20261130-131436_3a3d38",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 44,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_s44_20261130-131436_3a3d38/dev_predictions.csv",
+   "logged_macro_f1": 0.7104351793724067,
+   "per_class_recall": {
+    "FAVOUR": 0.7433333333333333,
+    "AGAINST": 0.7466666666666667,
+    "NONE": 0.6611111111111111
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.759087103633517,
+     "b": 0.7104351793724067,
+     "diff": {
+      "observed": 0.0486519242611102,
+      "boot_mean": 0.04922532367004978,
+      "boot_sd": 0.026778579608562458,
+      "ci_low": -0.003260654422534993,
+      "ci_high": 0.10194901089255717
+     },
+     "p_le_0": 0.0328
+    },
+    "bn": {
+     "a": 0.6798627023346125,
+     "b": 0.6554293228919476,
+     "diff": {
+      "observed": 0.024433379442664993,
+      "boot_mean": 0.02455881108872768,
+      "boot_sd": 0.04333564023642996,
+      "ci_low": -0.062206306263686534,
+      "ci_high": 0.10843427750867203
+     },
+     "p_le_0": 0.2801
+    },
+    "en": {
+     "a": 0.8259059385217618,
+     "b": 0.7635946657606388,
+     "diff": {
+      "observed": 0.062311272761122916,
+      "boot_mean": 0.06277921539120687,
+      "boot_sd": 0.0349559839940386,
+      "ci_low": -0.004956957921425809,
+      "ci_high": 0.13212666363682593
+     },
+     "p_le_0": 0.0348
+    },
+    "hi": {
+     "a": 0.7675824175824175,
+     "b": 0.7102564863154565,
+     "diff": {
+      "observed": 0.05732593126696106,
+      "boot_mean": 0.0577962856723958,
+      "boot_sd": 0.03327368705120975,
+      "ci_low": -0.0075023558693652235,
+      "ci_high": 0.12360073173128183
+     },
+     "p_le_0": 0.0376
+    },
+    "hi+bn": {
+     "a": 0.7246376811594203,
+     "b": 0.6828429046037018,
+     "diff": {
+      "observed": 0.041794776555718505,
+      "boot_mean": 0.042212103531187255,
+      "boot_sd": 0.033409502773783954,
+      "ci_low": -0.02275190756455447,
+      "ci_high": 0.107636298114337
+     },
+     "p_le_0": 0.1051
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.759087103633517,
+      "boot_mean": 0.7574773574940651,
+      "boot_sd": 0.026696761767156678,
+      "ci_low": 0.7051435814952929,
+      "ci_high": 0.8079560924339944
+     },
+     "bn": {
+      "observed": 0.6798627023346125,
+      "boot_mean": 0.6775535701140277,
+      "boot_sd": 0.04058310054637241,
+      "ci_low": 0.5961664885771416,
+      "ci_high": 0.755311590867796
+     },
+     "en": {
+      "observed": 0.8259059385217618,
+      "boot_mean": 0.8245811047164076,
+      "boot_sd": 0.030308320141064993,
+      "ci_low": 0.7616304037391914,
+      "ci_high": 0.8807235493948271
+     },
+     "hi": {
+      "observed": 0.7675824175824175,
+      "boot_mean": 0.7656644944503435,
+      "boot_sd": 0.0351099100105527,
+      "ci_low": 0.695132335709388,
+      "ci_high": 0.831571347946142
+     },
+     "hi+bn": {
+      "observed": 0.7246376811594203,
+      "boot_mean": 0.7226247912702211,
+      "boot_sd": 0.033976458156783296,
+      "ci_low": 0.6554699698753766,
+      "ci_high": 0.7875008389933598
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7104351793724067,
+      "boot_mean": 0.7082520338240152,
+      "boot_sd": 0.030432120879533373,
+      "ci_low": 0.6478876990625585,
+      "ci_high": 0.7660419116025668
+     },
+     "bn": {
+      "observed": 0.6554293228919476,
+      "boot_mean": 0.6529947590253001,
+      "boot_sd": 0.039679331045489555,
+      "ci_low": 0.5736313217824264,
+      "ci_high": 0.728760189469046
+     },
+     "en": {
+      "observed": 0.7635946657606388,
+      "boot_mean": 0.7618018893252005,
+      "boot_sd": 0.03398016424560835,
+      "ci_low": 0.6931731914142144,
+      "ci_high": 0.8252058423328889
+     },
+     "hi": {
+      "observed": 0.7102564863154565,
+      "boot_mean": 0.7078682087779476,
+      "boot_sd": 0.03677662643737904,
+      "ci_low": 0.6339251066697157,
+      "ci_high": 0.7766768566815635
+     },
+     "hi+bn": {
+      "observed": 0.6828429046037018,
+      "boot_mean": 0.680412687739034,
+      "boot_sd": 0.035001136102960594,
+      "ci_low": 0.610676419198791,
+      "ci_high": 0.7475505845121345
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": 0.0486519242611102,
+   "passes": true,
+   "warnings": [
+    [
+     "class recall",
+     "AGAINST",
+     -0.053333333333333344
+    ]
+   ]
+  },
+  "rows": {
+   "a_only_right": 71,
+   "b_only_right": 41,
+   "same_prediction": 431,
+   "n": 555
+  }
+ },
+ {
+  "title": "Qwen3-8B QLoRA s42 vs MuRIL en+hi+bn s43 (best kept encoder checkpoint)",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061 --b runs/muril_en_hi_bn_s43_20261119-043226_33af8e",
+  "note": "Method-family comparison, not a single change. B is the best of three MuRIL seeds chosen on this dev, so B is optimistic and the gap is if anything understated.",
+  "error": null,
+  "a": {
+   "path": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "kind": "llm-qlora",
+   "model": "qwen3-8b",
+   "name": "qwen3_8b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061/dev_predictions.csv",
+   "logged_macro_f1": 0.759087103633517,
+   "per_class_recall": {
+    "FAVOUR": 0.7433333333333333,
+    "AGAINST": 0.6933333333333334,
+    "NONE": 0.85
+   }
+  },
+  "b": {
+   "path": "runs/muril_en_hi_bn_s43_20261119-043226_33af8e",
+   "run_id": "muril_en_hi_bn_s43_20261119-043226_33af8e",
+   "kind": "encoder",
+   "model": "muril-base-cased",
+   "name": "muril_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 43,
+   "predictions_file": "runs/muril_en_hi_bn_s43_20261119-043226_33af8e/dev_predictions.csv",
+   "logged_macro_f1": 0.663943816698054,
+   "per_class_recall": {
+    "FAVOUR": 0.78,
+    "AGAINST": 0.6266666666666667,
+    "NONE": 0.6111111111111112
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.759087103633517,
+     "b": 0.663943816698054,
+     "diff": {
+      "observed": 0.09514328693546292,
+      "boot_mean": 0.09583372820328577,
+      "boot_sd": 0.031211335920695648,
+      "ci_low": 0.036553410490327745,
+      "ci_high": 0.15849859557991172
+     },
+     "p_le_0": 0.0009
+    },
+    "bn": {
+     "a": 0.6798627023346125,
+     "b": 0.6578082329396898,
+     "diff": {
+      "observed": 0.022054469394922727,
+      "boot_mean": 0.022265628950241874,
+      "boot_sd": 0.04403260640557978,
+      "ci_low": -0.0645591605131818,
+      "ci_high": 0.10883357503342206
+     },
+     "p_le_0": 0.3059
+    },
+    "en": {
+     "a": 0.8259059385217618,
+     "b": 0.6793715722813077,
+     "diff": {
+      "observed": 0.14653436624045402,
+      "boot_mean": 0.14727886215818184,
+      "boot_sd": 0.04495868423158514,
+      "ci_low": 0.05987423330451014,
+      "ci_high": 0.2346732884584292
+     },
+     "p_le_0": 0.0003
+    },
+    "hi": {
+     "a": 0.7675824175824175,
+     "b": 0.6540828998154052,
+     "diff": {
+      "observed": 0.11349951776701228,
+      "boot_mean": 0.11397951451981243,
+      "boot_sd": 0.03762735707110632,
+      "ci_low": 0.04363646470909111,
+      "ci_high": 0.1892966154107802
+     },
+     "p_le_0": 0.0009
+    },
+    "hi+bn": {
+     "a": 0.7246376811594203,
+     "b": 0.6561394927979262,
+     "diff": {
+      "observed": 0.06849818836149413,
+      "boot_mean": 0.06890761720098919,
+      "boot_sd": 0.03466543826876204,
+      "ci_low": 0.0030830096514844925,
+      "ci_high": 0.138280985147907
+     },
+     "p_le_0": 0.0201
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.759087103633517,
+      "boot_mean": 0.7574773574940651,
+      "boot_sd": 0.026696761767156678,
+      "ci_low": 0.7051435814952929,
+      "ci_high": 0.8079560924339944
+     },
+     "bn": {
+      "observed": 0.6798627023346125,
+      "boot_mean": 0.6775535701140277,
+      "boot_sd": 0.04058310054637241,
+      "ci_low": 0.5961664885771416,
+      "ci_high": 0.755311590867796
+     },
+     "en": {
+      "observed": 0.8259059385217618,
+      "boot_mean": 0.8245811047164076,
+      "boot_sd": 0.030308320141064993,
+      "ci_low": 0.7616304037391914,
+      "ci_high": 0.8807235493948271
+     },
+     "hi": {
+      "observed": 0.7675824175824175,
+      "boot_mean": 0.7656644944503435,
+      "boot_sd": 0.0351099100105527,
+      "ci_low": 0.695132335709388,
+      "ci_high": 0.831571347946142
+     },
+     "hi+bn": {
+      "observed": 0.7246376811594203,
+      "boot_mean": 0.7226247912702211,
+      "boot_sd": 0.033976458156783296,
+      "ci_low": 0.6554699698753766,
+      "ci_high": 0.7875008389933598
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.663943816698054,
+      "boot_mean": 0.6616436292907792,
+      "boot_sd": 0.0365249188521865,
+      "ci_low": 0.5882231939532849,
+      "ci_high": 0.7310850892166837
+     },
+     "bn": {
+      "observed": 0.6578082329396898,
+      "boot_mean": 0.655287941163786,
+      "boot_sd": 0.03979757224485852,
+      "ci_low": 0.5765653678819224,
+      "ci_high": 0.7317788230800283
+     },
+     "en": {
+      "observed": 0.6793715722813077,
+      "boot_mean": 0.6773022425582256,
+      "boot_sd": 0.03864588337617494,
+      "ci_low": 0.6000712362266469,
+      "ci_high": 0.7514750738500993
+     },
+     "hi": {
+      "observed": 0.6540828998154052,
+      "boot_mean": 0.651684979930531,
+      "boot_sd": 0.04115016862600573,
+      "ci_low": 0.5688131931532395,
+      "ci_high": 0.7306851705543405
+     },
+     "hi+bn": {
+      "observed": 0.6561394927979262,
+      "boot_mean": 0.653717174069232,
+      "boot_sd": 0.03867472070608996,
+      "ci_low": 0.5761632137909867,
+      "ci_high": 0.7274507780128212
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": 0.09514328693546292,
+   "passes": true,
+   "warnings": []
+  },
+  "rows": {
+   "a_only_right": 90,
+   "b_only_right": 53,
+   "same_prediction": 400,
+   "n": 555
+  }
+ },
+ {
+  "title": "Qwen3-4B QLoRA (L1) s42 vs Qwen3-4B zero-shot s42",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16 --b runs/qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc",
+  "note": "Same base model and prompt template (same prompt hash); the difference is QLoRA fine-tuning on en + IndicTrans2 hi/bn train rows. The zero-shot run predates revision pinning (no revision logged).",
+  "error": null,
+  "a": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16/dev_predictions.csv",
+   "logged_macro_f1": 0.7244413094609458,
+   "per_class_recall": {
+    "FAVOUR": 0.6933333333333334,
+    "AGAINST": 0.68,
+    "NONE": 0.8277777777777777
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc",
+   "run_id": "qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc",
+   "kind": "llm-zeroshot",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_zeroshot | train=- | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc/dev_predictions.csv",
+   "logged_macro_f1": 0.6050948764127059,
+   "per_class_recall": {
+    "FAVOUR": 0.6766666666666666,
+    "AGAINST": 0.52,
+    "NONE": 0.5666666666666667
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.7244413094609458,
+     "b": 0.6050948764127059,
+     "diff": {
+      "observed": 0.11934643304823989,
+      "boot_mean": 0.11921944581665912,
+      "boot_sd": 0.03132800678683918,
+      "ci_low": 0.05724235873171332,
+      "ci_high": 0.18035482940777317
+     },
+     "p_le_0": 0.0
+    },
+    "bn": {
+     "a": 0.6608015135878914,
+     "b": 0.5588088297836014,
+     "diff": {
+      "observed": 0.10199268380429005,
+      "boot_mean": 0.10242220501094666,
+      "boot_sd": 0.05089207881209874,
+      "ci_low": 0.00379778278630092,
+      "ci_high": 0.2019093099370762
+     },
+     "p_le_0": 0.021
+    },
+    "en": {
+     "a": 0.8351141422752676,
+     "b": 0.7230517381315945,
+     "diff": {
+      "observed": 0.11206240414367308,
+      "boot_mean": 0.11242852219930173,
+      "boot_sd": 0.03699327524044663,
+      "ci_low": 0.04182923971830744,
+      "ci_high": 0.1845199345079377
+     },
+     "p_le_0": 0.0014
+    },
+    "hi": {
+     "a": 0.6729017466338738,
+     "b": 0.5179461618494244,
+     "diff": {
+      "observed": 0.15495558478444937,
+      "boot_mean": 0.1549797260002239,
+      "boot_sd": 0.04152562832033319,
+      "ci_low": 0.07509731975887635,
+      "ci_high": 0.23832926401108856
+     },
+     "p_le_0": 0.0
+    },
+    "hi+bn": {
+     "a": 0.6668435533181785,
+     "b": 0.5385783994973167,
+     "diff": {
+      "observed": 0.1282651538208618,
+      "boot_mean": 0.12816879534997544,
+      "boot_sd": 0.0398588117950418,
+      "ci_low": 0.04996133843412993,
+      "ci_high": 0.20818179872391135
+     },
+     "p_le_0": 0.0005
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7244413094609458,
+      "boot_mean": 0.7224779540077229,
+      "boot_sd": 0.02924548258156214,
+      "ci_low": 0.6639843294547342,
+      "ci_high": 0.778546800919745
+     },
+     "bn": {
+      "observed": 0.6608015135878914,
+      "boot_mean": 0.6586307495871219,
+      "boot_sd": 0.04016041642337277,
+      "ci_low": 0.5775552658732619,
+      "ci_high": 0.7347635002534506
+     },
+     "en": {
+      "observed": 0.8351141422752676,
+      "boot_mean": 0.8338297771780717,
+      "boot_sd": 0.02797441597494064,
+      "ci_low": 0.7766080366903065,
+      "ci_high": 0.8862180521318391
+     },
+     "hi": {
+      "observed": 0.6729017466338738,
+      "boot_mean": 0.6704421721253789,
+      "boot_sd": 0.040056614958793306,
+      "ci_low": 0.5896448429922961,
+      "ci_high": 0.7473496783396506
+     },
+     "hi+bn": {
+      "observed": 0.6668435533181785,
+      "boot_mean": 0.6644826942288977,
+      "boot_sd": 0.03720885680565047,
+      "ci_low": 0.5889339147275137,
+      "ci_high": 0.7344200482730239
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.6050948764127059,
+      "boot_mean": 0.6032585081910639,
+      "boot_sd": 0.03169497303599242,
+      "ci_low": 0.540807697733088,
+      "ci_high": 0.666104570434519
+     },
+     "bn": {
+      "observed": 0.5588088297836014,
+      "boot_mean": 0.5562085445761752,
+      "boot_sd": 0.043785908787036476,
+      "ci_low": 0.46923290593288275,
+      "ci_high": 0.6409244529794061
+     },
+     "en": {
+      "observed": 0.7230517381315945,
+      "boot_mean": 0.7214012549787698,
+      "boot_sd": 0.035282454070727186,
+      "ci_low": 0.6492188050818195,
+      "ci_high": 0.7882833417270635
+     },
+     "hi": {
+      "observed": 0.5179461618494244,
+      "boot_mean": 0.5154624461251551,
+      "boot_sd": 0.04417995432788905,
+      "ci_low": 0.4285831823050017,
+      "ci_high": 0.600846248018135
+     },
+     "hi+bn": {
+      "observed": 0.5385783994973167,
+      "boot_mean": 0.5363138988789223,
+      "boot_sd": 0.038999120761383226,
+      "ci_low": 0.459405910076546,
+      "ci_high": 0.6130639314919147
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": 0.11934643304823989,
+   "passes": true,
+   "warnings": []
+  },
+  "rows": {
+   "a_only_right": 112,
+   "b_only_right": 48,
+   "same_prediction": 378,
+   "n": 555
+  }
+ },
+ {
+  "title": "MuRIL+synth (E1) s42 vs MuRIL en+hi+bn s43",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/muril_en_hi_bn_synth_s42_20261130-142749_4103b7 --b runs/muril_en_hi_bn_s43_20261119-043226_33af8e",
+  "note": "Different seeds (42 vs 43), and B is the best of three seeds chosen on this dev. Round E1 ran three seeds, so its verdict follows the three-seed form of loop rule 5 on the config means in ml_pipeline/results.md (muril_en_hi_bn_synth vs muril_en_hi_bn), not this pair's single-seed column.",
+  "error": null,
+  "a": {
+   "path": "runs/muril_en_hi_bn_synth_s42_20261130-142749_4103b7",
+   "run_id": "muril_en_hi_bn_synth_s42_20261130-142749_4103b7",
+   "kind": "encoder",
+   "model": "muril-base-cased",
+   "name": "muril_en_hi_bn_synth | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/muril_en_hi_bn_synth_s42_20261130-142749_4103b7/dev_predictions.csv",
+   "logged_macro_f1": 0.6813075494699937,
+   "per_class_recall": {
+    "FAVOUR": 0.77,
+    "AGAINST": 0.6133333333333333,
+    "NONE": 0.6666666666666666
+   }
+  },
+  "b": {
+   "path": "runs/muril_en_hi_bn_s43_20261119-043226_33af8e",
+   "run_id": "muril_en_hi_bn_s43_20261119-043226_33af8e",
+   "kind": "encoder",
+   "model": "muril-base-cased",
+   "name": "muril_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 43,
+   "predictions_file": "runs/muril_en_hi_bn_s43_20261119-043226_33af8e/dev_predictions.csv",
+   "logged_macro_f1": 0.663943816698054,
+   "per_class_recall": {
+    "FAVOUR": 0.78,
+    "AGAINST": 0.6266666666666667,
+    "NONE": 0.6111111111111112
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.6813075494699937,
+     "b": 0.663943816698054,
+     "diff": {
+      "observed": 0.0173637327719397,
+      "boot_mean": 0.01751070843360353,
+      "boot_sd": 0.022038502781627587,
+      "ci_low": -0.026242761592720567,
+      "ci_high": 0.06035856046269969
+     },
+     "p_le_0": 0.2083
+    },
+    "bn": {
+     "a": 0.6870533511331994,
+     "b": 0.6578082329396898,
+     "diff": {
+      "observed": 0.02924511819350961,
+      "boot_mean": 0.029632676870693597,
+      "boot_sd": 0.03164422176857467,
+      "ci_low": -0.03316821172336996,
+      "ci_high": 0.09018262339111181
+     },
+     "p_le_0": 0.1735
+    },
+    "en": {
+     "a": 0.6875010864841373,
+     "b": 0.6793715722813077,
+     "diff": {
+      "observed": 0.00812951420282959,
+      "boot_mean": 0.007886007803184833,
+      "boot_sd": 0.02979135584319867,
+      "ci_low": -0.05068952667862971,
+      "ci_high": 0.06611231035003189
+     },
+     "p_le_0": 0.3946
+    },
+    "hi": {
+     "a": 0.6688601703307585,
+     "b": 0.6540828998154052,
+     "diff": {
+      "observed": 0.014777270515353269,
+      "boot_mean": 0.014807165414842737,
+      "boot_sd": 0.03326210539020075,
+      "ci_low": -0.049027960027646644,
+      "ci_high": 0.08148752900641223
+     },
+     "p_le_0": 0.3262
+    },
+    "hi+bn": {
+     "a": 0.6779819781903506,
+     "b": 0.6561394927979262,
+     "diff": {
+      "observed": 0.021842485392424393,
+      "boot_mean": 0.02215758455778577,
+      "boot_sd": 0.025261353028426935,
+      "ci_low": -0.02635741523375551,
+      "ci_high": 0.07135476307945895
+     },
+     "p_le_0": 0.1892
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.6813075494699937,
+      "boot_mean": 0.6791543377243828,
+      "boot_sd": 0.03466678804230837,
+      "ci_low": 0.6093484583356191,
+      "ci_high": 0.7453556387542659
+     },
+     "bn": {
+      "observed": 0.6870533511331994,
+      "boot_mean": 0.6849206180344796,
+      "boot_sd": 0.039437306042858715,
+      "ci_low": 0.6061812276540763,
+      "ci_high": 0.7602701874371316
+     },
+     "en": {
+      "observed": 0.6875010864841373,
+      "boot_mean": 0.6851882503614104,
+      "boot_sd": 0.03947382484207213,
+      "ci_low": 0.6063355058858994,
+      "ci_high": 0.7600523461701771
+     },
+     "hi": {
+      "observed": 0.6688601703307585,
+      "boot_mean": 0.6664921453453737,
+      "boot_sd": 0.04003582809337756,
+      "ci_low": 0.5856327652669487,
+      "ci_high": 0.7429919704060366
+     },
+     "hi+bn": {
+      "observed": 0.6779819781903506,
+      "boot_mean": 0.6758747586270177,
+      "boot_sd": 0.03680883453591843,
+      "ci_low": 0.602225766060262,
+      "ci_high": 0.746444320577815
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.663943816698054,
+      "boot_mean": 0.6616436292907792,
+      "boot_sd": 0.0365249188521865,
+      "ci_low": 0.5882231939532849,
+      "ci_high": 0.7310850892166837
+     },
+     "bn": {
+      "observed": 0.6578082329396898,
+      "boot_mean": 0.655287941163786,
+      "boot_sd": 0.03979757224485852,
+      "ci_low": 0.5765653678819224,
+      "ci_high": 0.7317788230800283
+     },
+     "en": {
+      "observed": 0.6793715722813077,
+      "boot_mean": 0.6773022425582256,
+      "boot_sd": 0.03864588337617494,
+      "ci_low": 0.6000712362266469,
+      "ci_high": 0.7514750738500993
+     },
+     "hi": {
+      "observed": 0.6540828998154052,
+      "boot_mean": 0.651684979930531,
+      "boot_sd": 0.04115016862600573,
+      "ci_low": 0.5688131931532395,
+      "ci_high": 0.7306851705543405
+     },
+     "hi+bn": {
+      "observed": 0.6561394927979262,
+      "boot_mean": 0.653717174069232,
+      "boot_sd": 0.03867472070608996,
+      "ci_low": 0.5761632137909867,
+      "ci_high": 0.7274507780128212
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": 0.0173637327719397,
+   "passes": true,
+   "warnings": []
+  },
+  "rows": {
+   "a_only_right": 41,
+   "b_only_right": 35,
+   "same_prediction": 469,
+   "n": 555
+  }
+ },
+ {
+  "title": "mBERT+synth (E1) s42 vs mBERT en+hi+bn s43 (kept checkpoint)",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/mbert_en_hi_bn_synth_s42_20261130-150431_f54ae9 --b runs/mbert_en_hi_bn_s43_20261119-050112_2fbd03",
+  "note": "A is the canonical seed-42 record of mbert_en_hi_bn_synth; the duplicate seed-42 run from the orphaned queue (d0eac9) is excluded in configs/results.yaml and refused here. Different seeds (42 vs 43), and B is the kept checkpoint, i.e. the best of three mbert_en_hi_bn seeds chosen on this dev, so B is optimistic. E1 mBERT ran one seed (user decision 2026-11-30), so the single-seed rule applies; the config mean of mbert_en_hi_bn (three seeds) is in ml_pipeline/results.md.",
+  "error": null,
+  "a": {
+   "path": "runs/mbert_en_hi_bn_synth_s42_20261130-150431_f54ae9",
+   "run_id": "mbert_en_hi_bn_synth_s42_20261130-150431_f54ae9",
+   "kind": "encoder",
+   "model": "bert-base-multilingual-cased",
+   "name": "mbert_en_hi_bn_synth | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/mbert_en_hi_bn_synth_s42_20261130-150431_f54ae9/dev_predictions.csv",
+   "logged_macro_f1": 0.6081249095264188,
+   "per_class_recall": {
+    "FAVOUR": 0.6866666666666666,
+    "AGAINST": 0.56,
+    "NONE": 0.5888888888888889
+   }
+  },
+  "b": {
+   "path": "runs/mbert_en_hi_bn_s43_20261119-050112_2fbd03",
+   "run_id": "mbert_en_hi_bn_s43_20261119-050112_2fbd03",
+   "kind": "encoder",
+   "model": "bert-base-multilingual-cased",
+   "name": "mbert_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 43,
+   "predictions_file": "runs/mbert_en_hi_bn_s43_20261119-050112_2fbd03/dev_predictions.csv",
+   "logged_macro_f1": 0.6165796656286587,
+   "per_class_recall": {
+    "FAVOUR": 0.7533333333333333,
+    "AGAINST": 0.6133333333333333,
+    "NONE": 0.5166666666666667
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.6081249095264188,
+     "b": 0.6165796656286587,
+     "diff": {
+      "observed": -0.008454756102239891,
+      "boot_mean": -0.008325515838351652,
+      "boot_sd": 0.024332304102831808,
+      "ci_low": -0.05814380810798655,
+      "ci_high": 0.03815523848391364
+     },
+     "p_le_0": 0.6294
+    },
+    "bn": {
+     "a": 0.5805009850830284,
+     "b": 0.5999341238471673,
+     "diff": {
+      "observed": -0.01943313876413888,
+      "boot_mean": -0.019205819662794006,
+      "boot_sd": 0.03916215979174895,
+      "ci_low": -0.09571552288612674,
+      "ci_high": 0.055646810351857985
+     },
+     "p_le_0": 0.6817
+    },
+    "en": {
+     "a": 0.659194439943103,
+     "b": 0.6427794789863756,
+     "diff": {
+      "observed": 0.016414960956727453,
+      "boot_mean": 0.016568167924877624,
+      "boot_sd": 0.03306861854401126,
+      "ci_low": -0.04651403856681037,
+      "ci_high": 0.08235890335506652
+     },
+     "p_le_0": 0.3086
+    },
+    "hi": {
+     "a": 0.5852567246994492,
+     "b": 0.6078483245149912,
+     "diff": {
+      "observed": -0.02259159981554193,
+      "boot_mean": -0.02309809296859995,
+      "boot_sd": 0.036082454295932535,
+      "ci_low": -0.09441698313708881,
+      "ci_high": 0.047100756425625896
+     },
+     "p_le_0": 0.7367
+    },
+    "hi+bn": {
+     "a": 0.5828788548912388,
+     "b": 0.6039229565483714,
+     "diff": {
+      "observed": -0.021044101657132552,
+      "boot_mean": -0.02110062980838011,
+      "boot_sd": 0.02930744851448152,
+      "ci_low": -0.08072639232387432,
+      "ci_high": 0.03473109724292077
+     },
+     "p_le_0": 0.7636
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.6081249095264188,
+      "boot_mean": 0.6059624190642832,
+      "boot_sd": 0.03226108305709051,
+      "ci_low": 0.5417017484924235,
+      "ci_high": 0.6682202791824939
+     },
+     "bn": {
+      "observed": 0.5805009850830284,
+      "boot_mean": 0.5780231165823927,
+      "boot_sd": 0.0410273292833184,
+      "ci_low": 0.4958408324043105,
+      "ci_high": 0.6560898215407565
+     },
+     "en": {
+      "observed": 0.659194439943103,
+      "boot_mean": 0.6569535161616724,
+      "boot_sd": 0.04002978705961428,
+      "ci_low": 0.5772874461434125,
+      "ci_high": 0.7345939613054873
+     },
+     "hi": {
+      "observed": 0.5852567246994492,
+      "boot_mean": 0.5827176474660059,
+      "boot_sd": 0.04040932148416964,
+      "ci_low": 0.5025895939486629,
+      "ci_high": 0.6610476572479604
+     },
+     "hi+bn": {
+      "observed": 0.5828788548912388,
+      "boot_mean": 0.5805680628707318,
+      "boot_sd": 0.034209274957146915,
+      "ci_low": 0.5133301808395039,
+      "ci_high": 0.6465551020678945
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.6165796656286587,
+      "boot_mean": 0.6142879349026348,
+      "boot_sd": 0.034668726435978126,
+      "ci_low": 0.5456100974841869,
+      "ci_high": 0.6811430373922436
+     },
+     "bn": {
+      "observed": 0.5999341238471673,
+      "boot_mean": 0.5972289362451866,
+      "boot_sd": 0.040210085241416255,
+      "ci_low": 0.5167255590555979,
+      "ci_high": 0.6750610681604359
+     },
+     "en": {
+      "observed": 0.6427794789863756,
+      "boot_mean": 0.6403853482367949,
+      "boot_sd": 0.040349999268417466,
+      "ci_low": 0.560126415546054,
+      "ci_high": 0.7177081218039241
+     },
+     "hi": {
+      "observed": 0.6078483245149912,
+      "boot_mean": 0.6058157404346057,
+      "boot_sd": 0.04039666800430716,
+      "ci_low": 0.5249939401828011,
+      "ci_high": 0.6834837791235703
+     },
+     "hi+bn": {
+      "observed": 0.6039229565483714,
+      "boot_mean": 0.6016686926791119,
+      "boot_sd": 0.03537366829207997,
+      "ci_low": 0.5325300859164477,
+      "ci_high": 0.6702773781290365
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": -0.008454756102239891,
+   "passes": false,
+   "warnings": [
+    [
+     "class recall",
+     "FAVOUR",
+     -0.06666666666666665
+    ],
+    [
+     "class recall",
+     "AGAINST",
+     -0.05333333333333323
+    ]
+   ]
+  },
+  "rows": {
+   "a_only_right": 47,
+   "b_only_right": 58,
+   "same_prediction": 437,
+   "n": 555
+  }
+ },
+ {
+  "title": "Qwen3-8B s42 temperature+bias (cross-fitted) vs Qwen3-8B s42 raw",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/calibrated/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061__cal-temperature-bias_20261130-145849_bee436 --b runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+  "note": "A = out-of-fold decisions of five fold fits (each fitted on the other folds), which estimates the calibration step honestly; the map that would be served is the full-dev fit. The bias is a label-prior shift tuned to this dev's label mix; the Dhoroni slice and the 4B seeds are in the calibrated block of ml_pipeline/results.md.",
+  "error": null,
+  "a": {
+   "path": "runs/calibrated/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061__cal-temperature-bias_20261130-145849_bee436",
+   "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061__cal-temperature-bias_20261130-145849_bee436",
+   "kind": "calibrated",
+   "model": "qwen3-8b",
+   "name": "qwen3_8b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn | cal=temperature+bias",
+   "seed": 42,
+   "predictions_file": "runs/calibrated/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061__cal-temperature-bias_20261130-145849_bee436/dev_crossfit_predictions.csv",
+   "logged_macro_f1": 0.7798281376125228,
+   "per_class_recall": {
+    "FAVOUR": 0.8,
+    "AGAINST": 0.6933333333333334,
+    "NONE": 0.8222222222222222
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "kind": "llm-qlora",
+   "model": "qwen3-8b",
+   "name": "qwen3_8b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061/dev_predictions.csv",
+   "logged_macro_f1": 0.759087103633517,
+   "per_class_recall": {
+    "FAVOUR": 0.7433333333333333,
+    "AGAINST": 0.6933333333333334,
+    "NONE": 0.85
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.7798281376125228,
+     "b": 0.759087103633517,
+     "diff": {
+      "observed": 0.02074103397900584,
+      "boot_mean": 0.020912739663290873,
+      "boot_sd": 0.009876500617276705,
+      "ci_low": 0.0021702082579377123,
+      "ci_high": 0.04093697534958879
+     },
+     "p_le_0": 0.0144
+    },
+    "bn": {
+     "a": 0.7044241810199257,
+     "b": 0.6798627023346125,
+     "diff": {
+      "observed": 0.02456147868531311,
+      "boot_mean": 0.02447750661917531,
+      "boot_sd": 0.013949959748120425,
+      "ci_low": -0.0013311610312846556,
+      "ci_high": 0.05337510017326799
+     },
+     "p_le_0": 0.0314
+    },
+    "en": {
+     "a": 0.8497520396736521,
+     "b": 0.8259059385217618,
+     "diff": {
+      "observed": 0.023846101151890342,
+      "boot_mean": 0.024139196008642283,
+      "boot_sd": 0.01492740437214178,
+      "ci_low": -0.0034751695980239183,
+      "ci_high": 0.055172443982890236
+     },
+     "p_le_0": 0.0451
+    },
+    "hi": {
+     "a": 0.7808439580964756,
+     "b": 0.7675824175824175,
+     "diff": {
+      "observed": 0.013261540514058034,
+      "boot_mean": 0.013229166140333834,
+      "boot_sd": 0.015602293341004662,
+      "ci_low": -0.016389202769592548,
+      "ci_high": 0.044694231194950126
+     },
+     "p_le_0": 0.1932
+    },
+    "hi+bn": {
+     "a": 0.7438106959425598,
+     "b": 0.7246376811594203,
+     "diff": {
+      "observed": 0.019173014783139486,
+      "boot_mean": 0.019178569925727765,
+      "boot_sd": 0.011285444234037722,
+      "ci_low": -0.002244679492325262,
+      "ci_high": 0.04229689382401347
+     },
+     "p_le_0": 0.0397
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7798281376125228,
+      "boot_mean": 0.778390097157356,
+      "boot_sd": 0.02627642956731462,
+      "ci_low": 0.725718618092498,
+      "ci_high": 0.8284024261218231
+     },
+     "bn": {
+      "observed": 0.7044241810199257,
+      "boot_mean": 0.7020310767332031,
+      "boot_sd": 0.040497100335224315,
+      "ci_low": 0.6200408240621222,
+      "ci_high": 0.7789857952449232
+     },
+     "en": {
+      "observed": 0.8497520396736521,
+      "boot_mean": 0.8487203007250497,
+      "boot_sd": 0.02812411893797425,
+      "ci_low": 0.7909391660069501,
+      "ci_high": 0.9005224635961508
+     },
+     "hi": {
+      "observed": 0.7808439580964756,
+      "boot_mean": 0.7788936605906772,
+      "boot_sd": 0.0347036533492494,
+      "ci_low": 0.7087488990312283,
+      "ci_high": 0.8432009398757894
+     },
+     "hi+bn": {
+      "observed": 0.7438106959425598,
+      "boot_mean": 0.7418033611959489,
+      "boot_sd": 0.03334210277601517,
+      "ci_low": 0.6760856440705816,
+      "ci_high": 0.8045945030213516
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.759087103633517,
+      "boot_mean": 0.7574773574940651,
+      "boot_sd": 0.026696761767156678,
+      "ci_low": 0.7051435814952929,
+      "ci_high": 0.8079560924339944
+     },
+     "bn": {
+      "observed": 0.6798627023346125,
+      "boot_mean": 0.6775535701140277,
+      "boot_sd": 0.04058310054637241,
+      "ci_low": 0.5961664885771416,
+      "ci_high": 0.755311590867796
+     },
+     "en": {
+      "observed": 0.8259059385217618,
+      "boot_mean": 0.8245811047164076,
+      "boot_sd": 0.030308320141064993,
+      "ci_low": 0.7616304037391914,
+      "ci_high": 0.8807235493948271
+     },
+     "hi": {
+      "observed": 0.7675824175824175,
+      "boot_mean": 0.7656644944503435,
+      "boot_sd": 0.0351099100105527,
+      "ci_low": 0.695132335709388,
+      "ci_high": 0.831571347946142
+     },
+     "hi+bn": {
+      "observed": 0.7246376811594203,
+      "boot_mean": 0.7226247912702211,
+      "boot_sd": 0.033976458156783296,
+      "ci_low": 0.6554699698753766,
+      "ci_high": 0.7875008389933598
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": 0.02074103397900584,
+   "passes": true,
+   "warnings": []
+  },
+  "rows": {
+   "a_only_right": 20,
+   "b_only_right": 8,
+   "same_prediction": 523,
+   "n": 555
+  }
+ },
+ {
+  "title": "Round B1: Qwen3-4B QLoRA class-weighted CE s42 vs Qwen3-4B QLoRA (L1) s42",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/qwen3_4b_qlora_en_hi_bn_cw_s42_20261201-020004_d1bbd7 --b runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+  "note": "One-change test (configs/llm/qwen3_4b_qlora_en_hi_bn_cw.yaml): inverse-frequency class weights from TRAIN labels on the answer-token loss; same seed, data, steps and eval schedule as L1. Hypothesis (written before the run): higher AGAINST recall. The round is decided on the pre-registered threshold vs the L1 seed mean, not on this pair alone.",
+  "error": null,
+  "a": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_cw_s42_20261201-020004_d1bbd7",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_cw_s42_20261201-020004_d1bbd7",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn_cw | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_cw_s42_20261201-020004_d1bbd7/dev_predictions.csv",
+   "logged_macro_f1": 0.7176431783066853,
+   "per_class_recall": {
+    "FAVOUR": 0.68,
+    "AGAINST": 0.8,
+    "NONE": 0.7666666666666667
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16/dev_predictions.csv",
+   "logged_macro_f1": 0.7244413094609458,
+   "per_class_recall": {
+    "FAVOUR": 0.6933333333333334,
+    "AGAINST": 0.68,
+    "NONE": 0.8277777777777777
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.7176431783066853,
+     "b": 0.7244413094609458,
+     "diff": {
+      "observed": -0.006798131154260423,
+      "boot_mean": -0.00682962701653654,
+      "boot_sd": 0.018268813920286727,
+      "ci_low": -0.042342448394511956,
+      "ci_high": 0.029419227219464193
+     },
+     "p_le_0": 0.6505
+    },
+    "bn": {
+     "a": 0.648635745277632,
+     "b": 0.6608015135878914,
+     "diff": {
+      "observed": -0.012165768310259395,
+      "boot_mean": -0.011954948296209175,
+      "boot_sd": 0.03308956715156653,
+      "ci_low": -0.07603129021018377,
+      "ci_high": 0.0538588637054158
+     },
+     "p_le_0": 0.6439
+    },
+    "en": {
+     "a": 0.8185873758200802,
+     "b": 0.8351141422752676,
+     "diff": {
+      "observed": -0.01652676645518736,
+      "boot_mean": -0.01646347633321114,
+      "boot_sd": 0.02142209587137735,
+      "ci_low": -0.05896979024318384,
+      "ci_high": 0.025817544004518366
+     },
+     "p_le_0": 0.7838
+    },
+    "hi": {
+     "a": 0.6922505125754568,
+     "b": 0.6729017466338738,
+     "diff": {
+      "observed": 0.019348765941582968,
+      "boot_mean": 0.019481011250569138,
+      "boot_sd": 0.025048953466051627,
+      "ci_low": -0.02666640683797434,
+      "ci_high": 0.06940464430496891
+     },
+     "p_le_0": 0.2196
+    },
+    "hi+bn": {
+     "a": 0.6698698750742148,
+     "b": 0.6668435533181785,
+     "diff": {
+      "observed": 0.003026321756036343,
+      "boot_mean": 0.00320260865300728,
+      "boot_sd": 0.02333683295302919,
+      "ci_low": -0.041643721466894,
+      "ci_high": 0.049919861491806196
+     },
+     "p_le_0": 0.4547
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7176431783066853,
+      "boot_mean": 0.7156483269911863,
+      "boot_sd": 0.02851552880149887,
+      "ci_low": 0.6575861858676234,
+      "ci_high": 0.7703935542730398
+     },
+     "bn": {
+      "observed": 0.648635745277632,
+      "boot_mean": 0.6466758012909127,
+      "boot_sd": 0.03772900178877044,
+      "ci_low": 0.5711569117929355,
+      "ci_high": 0.7189032140570515
+     },
+     "en": {
+      "observed": 0.8185873758200802,
+      "boot_mean": 0.8173663008448604,
+      "boot_sd": 0.028318828251972447,
+      "ci_low": 0.7604100692040391,
+      "ci_high": 0.8705128549236412
+     },
+     "hi": {
+      "observed": 0.6922505125754568,
+      "boot_mean": 0.6899231833759482,
+      "boot_sd": 0.037920950792290395,
+      "ci_low": 0.6145685721175155,
+      "ci_high": 0.7636435813625472
+     },
+     "hi+bn": {
+      "observed": 0.6698698750742148,
+      "boot_mean": 0.6676853028819051,
+      "boot_sd": 0.034092404308718925,
+      "ci_low": 0.5992216314328905,
+      "ci_high": 0.7333362219562898
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7244413094609458,
+      "boot_mean": 0.7224779540077229,
+      "boot_sd": 0.02924548258156214,
+      "ci_low": 0.6639843294547342,
+      "ci_high": 0.778546800919745
+     },
+     "bn": {
+      "observed": 0.6608015135878914,
+      "boot_mean": 0.6586307495871219,
+      "boot_sd": 0.04016041642337277,
+      "ci_low": 0.5775552658732619,
+      "ci_high": 0.7347635002534506
+     },
+     "en": {
+      "observed": 0.8351141422752676,
+      "boot_mean": 0.8338297771780717,
+      "boot_sd": 0.02797441597494064,
+      "ci_low": 0.7766080366903065,
+      "ci_high": 0.8862180521318391
+     },
+     "hi": {
+      "observed": 0.6729017466338738,
+      "boot_mean": 0.6704421721253789,
+      "boot_sd": 0.040056614958793306,
+      "ci_low": 0.5896448429922961,
+      "ci_high": 0.7473496783396506
+     },
+     "hi+bn": {
+      "observed": 0.6668435533181785,
+      "boot_mean": 0.6644826942288977,
+      "boot_sd": 0.03720885680565047,
+      "ci_low": 0.5889339147275137,
+      "ci_high": 0.7344200482730239
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": -0.006798131154260423,
+   "passes": false,
+   "warnings": [
+    [
+     "class recall",
+     "NONE",
+     -0.061111111111111005
+    ]
+   ]
+  },
+  "rows": {
+   "a_only_right": 21,
+   "b_only_right": 27,
+   "same_prediction": 503,
+   "n": 555
+  }
+ },
+ {
+  "title": "Round B2: Qwen3-4B QLoRA oversampled train s42 vs Qwen3-4B QLoRA (L1) s42",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/qwen3_4b_qlora_en_hi_bn_oversample_s42_20261201-030642_7c4d23 --b runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+  "note": "Random oversampling of TRAIN to label parity within each language (configs/llm/ qwen3_4b_qlora_en_hi_bn_oversample.yaml). Not a pure one-change test: more rows means more optimizer steps and, with the same eval_every, more selection-dev checkpoints to choose from (run.json history), which if anything favours A.",
+  "error": null,
+  "a": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_oversample_s42_20261201-030642_7c4d23",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_oversample_s42_20261201-030642_7c4d23",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn_oversample | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_oversample_s42_20261201-030642_7c4d23/dev_predictions.csv",
+   "logged_macro_f1": 0.7084458688883575,
+   "per_class_recall": {
+    "FAVOUR": 0.68,
+    "AGAINST": 0.6533333333333333,
+    "NONE": 0.8055555555555556
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16/dev_predictions.csv",
+   "logged_macro_f1": 0.7244413094609458,
+   "per_class_recall": {
+    "FAVOUR": 0.6933333333333334,
+    "AGAINST": 0.68,
+    "NONE": 0.8277777777777777
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.7084458688883575,
+     "b": 0.7244413094609458,
+     "diff": {
+      "observed": -0.015995440572588282,
+      "boot_mean": -0.01586929254531468,
+      "boot_sd": 0.013992716966661673,
+      "ci_low": -0.04339944252493279,
+      "ci_high": 0.01161379725842833
+     },
+     "p_le_0": 0.8737
+    },
+    "bn": {
+     "a": 0.6614472115471569,
+     "b": 0.6608015135878914,
+     "diff": {
+      "observed": 0.000645697959265501,
+      "boot_mean": 0.0010060036677813473,
+      "boot_sd": 0.02056415182073759,
+      "ci_low": -0.039511670290522966,
+      "ci_high": 0.04176924668053858
+     },
+     "p_le_0": 0.4764
+    },
+    "en": {
+     "a": 0.7856908503482173,
+     "b": 0.8351141422752676,
+     "diff": {
+      "observed": -0.049423291927050306,
+      "boot_mean": -0.04977796560190458,
+      "boot_sd": 0.024993512008421193,
+      "ci_low": -0.10192409562172754,
+      "ci_high": -0.0028620833820160764
+     },
+     "p_le_0": 0.9819
+    },
+    "hi": {
+     "a": 0.6760543017105137,
+     "b": 0.6729017466338738,
+     "diff": {
+      "observed": 0.003152555076639918,
+      "boot_mean": 0.003390663592392225,
+      "boot_sd": 0.020369789244158772,
+      "ci_low": -0.03428975483288909,
+      "ci_high": 0.045247596845552164
+     },
+     "p_le_0": 0.4481
+    },
+    "hi+bn": {
+     "a": 0.6687332588295817,
+     "b": 0.6668435533181785,
+     "diff": {
+      "observed": 0.0018897055114032169,
+      "boot_mean": 0.002278465029756959,
+      "boot_sd": 0.015498222245741669,
+      "ci_low": -0.027116486602807435,
+      "ci_high": 0.03330252113243784
+     },
+     "p_le_0": 0.4471
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7084458688883575,
+      "boot_mean": 0.7066086614624082,
+      "boot_sd": 0.03055931494134215,
+      "ci_low": 0.6450494932823023,
+      "ci_high": 0.7643779498903858
+     },
+     "bn": {
+      "observed": 0.6614472115471569,
+      "boot_mean": 0.6596367532549031,
+      "boot_sd": 0.040308220454814386,
+      "ci_low": 0.579146461668277,
+      "ci_high": 0.7367366634326638
+     },
+     "en": {
+      "observed": 0.7856908503482173,
+      "boot_mean": 0.7840518115761671,
+      "boot_sd": 0.03272880975461687,
+      "ci_low": 0.7181151696608081,
+      "ci_high": 0.8450988331432705
+     },
+     "hi": {
+      "observed": 0.6760543017105137,
+      "boot_mean": 0.6738328357177712,
+      "boot_sd": 0.0389085285023395,
+      "ci_low": 0.5950607112538991,
+      "ci_high": 0.7474688890575356
+     },
+     "hi+bn": {
+      "observed": 0.6687332588295817,
+      "boot_mean": 0.6667611592586546,
+      "boot_sd": 0.035944613108761445,
+      "ci_low": 0.5940807310805903,
+      "ci_high": 0.7348301188918269
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7244413094609458,
+      "boot_mean": 0.7224779540077229,
+      "boot_sd": 0.02924548258156214,
+      "ci_low": 0.6639843294547342,
+      "ci_high": 0.778546800919745
+     },
+     "bn": {
+      "observed": 0.6608015135878914,
+      "boot_mean": 0.6586307495871219,
+      "boot_sd": 0.04016041642337277,
+      "ci_low": 0.5775552658732619,
+      "ci_high": 0.7347635002534506
+     },
+     "en": {
+      "observed": 0.8351141422752676,
+      "boot_mean": 0.8338297771780717,
+      "boot_sd": 0.02797441597494064,
+      "ci_low": 0.7766080366903065,
+      "ci_high": 0.8862180521318391
+     },
+     "hi": {
+      "observed": 0.6729017466338738,
+      "boot_mean": 0.6704421721253789,
+      "boot_sd": 0.040056614958793306,
+      "ci_low": 0.5896448429922961,
+      "ci_high": 0.7473496783396506
+     },
+     "hi+bn": {
+      "observed": 0.6668435533181785,
+      "boot_mean": 0.6644826942288977,
+      "boot_sd": 0.03720885680565047,
+      "ci_low": 0.5889339147275137,
+      "ci_high": 0.7344200482730239
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": -0.015995440572588282,
+   "passes": false,
+   "warnings": [
+    [
+     "language Macro-F1",
+     "en",
+     -0.049423291927050306
+    ]
+   ]
+  },
+  "rows": {
+   "a_only_right": 17,
+   "b_only_right": 27,
+   "same_prediction": 501,
+   "n": 555
+  }
+ },
+ {
+  "title": "Round L3: Qwen3-4B QLoRA + synthetic hi/bn s42 vs Qwen3-4B QLoRA (L1) s42",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2 --b runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+  "note": "One-change test: the 600 LLM-generated native-style hi/bn comments added to TRAIN (synthetic_files); the extra rows add optimizer steps and one more selection-dev eval. The dev is translated news/tweets, so it can show a regression but not the intended gain on native comments.",
+  "error": null,
+  "a": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn_synth | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2/dev_predictions.csv",
+   "logged_macro_f1": 0.7107272840858219,
+   "per_class_recall": {
+    "FAVOUR": 0.6933333333333334,
+    "AGAINST": 0.6533333333333333,
+    "NONE": 0.8111111111111111
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16/dev_predictions.csv",
+   "logged_macro_f1": 0.7244413094609458,
+   "per_class_recall": {
+    "FAVOUR": 0.6933333333333334,
+    "AGAINST": 0.68,
+    "NONE": 0.8277777777777777
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.7107272840858219,
+     "b": 0.7244413094609458,
+     "diff": {
+      "observed": -0.013714025375123895,
+      "boot_mean": -0.013751713860716427,
+      "boot_sd": 0.015398480475782602,
+      "ci_low": -0.043364443097892925,
+      "ci_high": 0.017191849312550102
+     },
+     "p_le_0": 0.8153
+    },
+    "bn": {
+     "a": 0.6343459486256245,
+     "b": 0.6608015135878914,
+     "diff": {
+      "observed": -0.026455564962266864,
+      "boot_mean": -0.02646553912956819,
+      "boot_sd": 0.028978754162219452,
+      "ci_low": -0.08436378535109623,
+      "ci_high": 0.02987739623111857
+     },
+     "p_le_0": 0.8183
+    },
+    "en": {
+     "a": 0.8297158754953813,
+     "b": 0.8351141422752676,
+     "diff": {
+      "observed": -0.005398266779886307,
+      "boot_mean": -0.005432454938938963,
+      "boot_sd": 0.023000511923080315,
+      "ci_low": -0.050872139742465204,
+      "ci_high": 0.03918373552439665
+     },
+     "p_le_0": 0.5986
+    },
+    "hi": {
+     "a": 0.6684467524587713,
+     "b": 0.6729017466338738,
+     "diff": {
+      "observed": -0.0044549941751025335,
+      "boot_mean": -0.00445556288992459,
+      "boot_sd": 0.019101652192172948,
+      "ci_low": -0.041762329135583955,
+      "ci_high": 0.03353817755582894
+     },
+     "p_le_0": 0.5918
+    },
+    "hi+bn": {
+     "a": 0.6508221850613155,
+     "b": 0.6668435533181785,
+     "diff": {
+      "observed": -0.016021368256862956,
+      "boot_mean": -0.0159488603457568,
+      "boot_sd": 0.018782161654207343,
+      "ci_low": -0.05289810501264727,
+      "ci_high": 0.02017746536579921
+     },
+     "p_le_0": 0.7996
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7107272840858219,
+      "boot_mean": 0.7087262401470064,
+      "boot_sd": 0.029263124308878587,
+      "ci_low": 0.6492466504651103,
+      "ci_high": 0.765178253735982
+     },
+     "bn": {
+      "observed": 0.6343459486256245,
+      "boot_mean": 0.6321652104575536,
+      "boot_sd": 0.040344347794751705,
+      "ci_low": 0.5509123760782282,
+      "ci_high": 0.7101466999047049
+     },
+     "en": {
+      "observed": 0.8297158754953813,
+      "boot_mean": 0.8283973222391326,
+      "boot_sd": 0.02867123446098635,
+      "ci_low": 0.769829356545866,
+      "ci_high": 0.8818233738122625
+     },
+     "hi": {
+      "observed": 0.6684467524587713,
+      "boot_mean": 0.6659866092354543,
+      "boot_sd": 0.04002317722402372,
+      "ci_low": 0.585136229400531,
+      "ci_high": 0.7432331310135825
+     },
+     "hi+bn": {
+      "observed": 0.6508221850613155,
+      "boot_mean": 0.6485338338831409,
+      "boot_sd": 0.03551043380527505,
+      "ci_low": 0.5767142584688844,
+      "ci_high": 0.7176453637709106
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7244413094609458,
+      "boot_mean": 0.7224779540077229,
+      "boot_sd": 0.02924548258156214,
+      "ci_low": 0.6639843294547342,
+      "ci_high": 0.778546800919745
+     },
+     "bn": {
+      "observed": 0.6608015135878914,
+      "boot_mean": 0.6586307495871219,
+      "boot_sd": 0.04016041642337277,
+      "ci_low": 0.5775552658732619,
+      "ci_high": 0.7347635002534506
+     },
+     "en": {
+      "observed": 0.8351141422752676,
+      "boot_mean": 0.8338297771780717,
+      "boot_sd": 0.02797441597494064,
+      "ci_low": 0.7766080366903065,
+      "ci_high": 0.8862180521318391
+     },
+     "hi": {
+      "observed": 0.6729017466338738,
+      "boot_mean": 0.6704421721253789,
+      "boot_sd": 0.040056614958793306,
+      "ci_low": 0.5896448429922961,
+      "ci_high": 0.7473496783396506
+     },
+     "hi+bn": {
+      "observed": 0.6668435533181785,
+      "boot_mean": 0.6644826942288977,
+      "boot_sd": 0.03720885680565047,
+      "ci_low": 0.5889339147275137,
+      "ci_high": 0.7344200482730239
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": -0.013714025375123895,
+   "passes": false,
+   "warnings": []
+  },
+  "rows": {
+   "a_only_right": 20,
+   "b_only_right": 25,
+   "same_prediction": 502,
+   "n": 555
+  }
+ },
+ {
+  "title": "Gemma-3-4B-it QLoRA s42 vs Qwen3-4B QLoRA (L1) s42",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a --b runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+  "note": "Base-model swap at the same size class: same recipe, train rows, prompt template (same prompt hash), seed and local GPU; differs in model, revision, chat template / end-of-turn token and scoring batch size. Gemma is a paper comparison row only (user decision 2026-12-01).",
+  "error": null,
+  "a": {
+   "path": "runs/gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a",
+   "run_id": "gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a",
+   "kind": "llm-qlora",
+   "model": "gemma-3-4b-it",
+   "name": "gemma3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a/dev_predictions.csv",
+   "logged_macro_f1": 0.743243558030317,
+   "per_class_recall": {
+    "FAVOUR": 0.75,
+    "AGAINST": 0.7066666666666667,
+    "NONE": 0.8
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16/dev_predictions.csv",
+   "logged_macro_f1": 0.7244413094609458,
+   "per_class_recall": {
+    "FAVOUR": 0.6933333333333334,
+    "AGAINST": 0.68,
+    "NONE": 0.8277777777777777
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.743243558030317,
+     "b": 0.7244413094609458,
+     "diff": {
+      "observed": 0.018802248569371294,
+      "boot_mean": 0.01841399297058569,
+      "boot_sd": 0.02210342461623898,
+      "ci_low": -0.025384996427437023,
+      "ci_high": 0.06162626480322102
+     },
+     "p_le_0": 0.2008
+    },
+    "bn": {
+     "a": 0.6913046379713047,
+     "b": 0.6608015135878914,
+     "diff": {
+      "observed": 0.030503124383413294,
+      "boot_mean": 0.03027638495728679,
+      "boot_sd": 0.038864327511197214,
+      "ci_low": -0.04589873317172364,
+      "ci_high": 0.10667124663348782
+     },
+     "p_le_0": 0.2197
+    },
+    "en": {
+     "a": 0.8080087953937526,
+     "b": 0.8351141422752676,
+     "diff": {
+      "observed": -0.027105346881515002,
+      "boot_mean": -0.027795622126192677,
+      "boot_sd": 0.0212151881697221,
+      "ci_low": -0.07065767048625803,
+      "ci_high": 0.011996094013009433
+     },
+     "p_le_0": 0.911
+    },
+    "hi": {
+     "a": 0.7312697156723109,
+     "b": 0.6729017466338738,
+     "diff": {
+      "observed": 0.058367969038437106,
+      "boot_mean": 0.058438219896604894,
+      "boot_sd": 0.03598288939894756,
+      "ci_low": -0.012399574781900726,
+      "ci_high": 0.12994220145464205
+     },
+     "p_le_0": 0.0509
+    },
+    "hi+bn": {
+     "a": 0.7113757860853364,
+     "b": 0.6668435533181785,
+     "diff": {
+      "observed": 0.0445322327671579,
+      "boot_mean": 0.044463991961673534,
+      "boot_sd": 0.03020357440144031,
+      "ci_low": -0.01416919381338897,
+      "ci_high": 0.10426593215809996
+     },
+     "p_le_0": 0.07
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.743243558030317,
+      "boot_mean": 0.7408919469783086,
+      "boot_sd": 0.02985330653244942,
+      "ci_low": 0.679775175994399,
+      "ci_high": 0.7976445694893031
+     },
+     "bn": {
+      "observed": 0.6913046379713047,
+      "boot_mean": 0.6889071345444087,
+      "boot_sd": 0.03960145981946895,
+      "ci_low": 0.6097374392146325,
+      "ci_high": 0.7647964638263687
+     },
+     "en": {
+      "observed": 0.8080087953937526,
+      "boot_mean": 0.8060341550518789,
+      "boot_sd": 0.030834015630246285,
+      "ci_low": 0.7430552837396592,
+      "ci_high": 0.8639291696075079
+     },
+     "hi": {
+      "observed": 0.7312697156723109,
+      "boot_mean": 0.7288803920219838,
+      "boot_sd": 0.03652105974981322,
+      "ci_low": 0.6546407226314709,
+      "ci_high": 0.7979854283875597
+     },
+     "hi+bn": {
+      "observed": 0.7113757860853364,
+      "boot_mean": 0.7089466861905712,
+      "boot_sd": 0.03408544101653677,
+      "ci_low": 0.6404961589402126,
+      "ci_high": 0.7736800855959735
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7244413094609458,
+      "boot_mean": 0.7224779540077229,
+      "boot_sd": 0.02924548258156214,
+      "ci_low": 0.6639843294547342,
+      "ci_high": 0.778546800919745
+     },
+     "bn": {
+      "observed": 0.6608015135878914,
+      "boot_mean": 0.6586307495871219,
+      "boot_sd": 0.04016041642337277,
+      "ci_low": 0.5775552658732619,
+      "ci_high": 0.7347635002534506
+     },
+     "en": {
+      "observed": 0.8351141422752676,
+      "boot_mean": 0.8338297771780717,
+      "boot_sd": 0.02797441597494064,
+      "ci_low": 0.7766080366903065,
+      "ci_high": 0.8862180521318391
+     },
+     "hi": {
+      "observed": 0.6729017466338738,
+      "boot_mean": 0.6704421721253789,
+      "boot_sd": 0.040056614958793306,
+      "ci_low": 0.5896448429922961,
+      "ci_high": 0.7473496783396506
+     },
+     "hi+bn": {
+      "observed": 0.6668435533181785,
+      "boot_mean": 0.6644826942288977,
+      "boot_sd": 0.03720885680565047,
+      "ci_low": 0.5889339147275137,
+      "ci_high": 0.7344200482730239
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": 0.018802248569371294,
+   "passes": true,
+   "warnings": []
+  },
+  "rows": {
+   "a_only_right": 52,
+   "b_only_right": 38,
+   "same_prediction": 457,
+   "n": 555
+  }
+ },
+ {
+  "title": "Gemma-3-4B-it QLoRA s42 vs Qwen3-8B QLoRA s42 (deployed)",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a --b runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+  "note": "Candidate vs the deployed model. Different model, size, platform and compute dtype (Gemma: local GPU, bfloat16; 8B: Colab, float16). The approved switch rule compares observed dev Macro-F1 (all rows and hi+bn) with fixed thresholds; this interval only shows how far the dev can resolve the gap.",
+  "error": null,
+  "a": {
+   "path": "runs/gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a",
+   "run_id": "gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a",
+   "kind": "llm-qlora",
+   "model": "gemma-3-4b-it",
+   "name": "gemma3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a/dev_predictions.csv",
+   "logged_macro_f1": 0.743243558030317,
+   "per_class_recall": {
+    "FAVOUR": 0.75,
+    "AGAINST": 0.7066666666666667,
+    "NONE": 0.8
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+   "kind": "llm-qlora",
+   "model": "qwen3-8b",
+   "name": "qwen3_8b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061/dev_predictions.csv",
+   "logged_macro_f1": 0.759087103633517,
+   "per_class_recall": {
+    "FAVOUR": 0.7433333333333333,
+    "AGAINST": 0.6933333333333334,
+    "NONE": 0.85
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.743243558030317,
+     "b": 0.759087103633517,
+     "diff": {
+      "observed": -0.015843545603199893,
+      "boot_mean": -0.016585410515756523,
+      "boot_sd": 0.022564502538639057,
+      "ci_low": -0.062269535118380084,
+      "ci_high": 0.026762216133048553
+     },
+     "p_le_0": 0.769
+    },
+    "bn": {
+     "a": 0.6913046379713047,
+     "b": 0.6798627023346125,
+     "diff": {
+      "observed": 0.011441935636692158,
+      "boot_mean": 0.011353564430380788,
+      "boot_sd": 0.037109845958641155,
+      "ci_low": -0.0605984135364684,
+      "ci_high": 0.08462537298231336
+     },
+     "p_le_0": 0.3791
+    },
+    "en": {
+     "a": 0.8080087953937526,
+     "b": 0.8259059385217618,
+     "diff": {
+      "observed": -0.017897143128009163,
+      "boot_mean": -0.018546949664528484,
+      "boot_sd": 0.026271074877418154,
+      "ci_low": -0.07034269305968985,
+      "ci_high": 0.03297404700108638
+     },
+     "p_le_0": 0.7639
+    },
+    "hi": {
+     "a": 0.7312697156723109,
+     "b": 0.7675824175824175,
+     "diff": {
+      "observed": -0.036312701910106604,
+      "boot_mean": -0.03678410242835951,
+      "boot_sd": 0.03721091515477783,
+      "ci_low": -0.1097829258745732,
+      "ci_high": 0.03506994578410082
+     },
+     "p_le_0": 0.8346
+    },
+    "hi+bn": {
+     "a": 0.7113757860853364,
+     "b": 0.7246376811594203,
+     "diff": {
+      "observed": -0.01326189507408393,
+      "boot_mean": -0.01367810507964989,
+      "boot_sd": 0.02920238370622897,
+      "ci_low": -0.07234102683196178,
+      "ci_high": 0.04235074259081071
+     },
+     "p_le_0": 0.6825
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.743243558030317,
+      "boot_mean": 0.7408919469783086,
+      "boot_sd": 0.02985330653244942,
+      "ci_low": 0.679775175994399,
+      "ci_high": 0.7976445694893031
+     },
+     "bn": {
+      "observed": 0.6913046379713047,
+      "boot_mean": 0.6889071345444087,
+      "boot_sd": 0.03960145981946895,
+      "ci_low": 0.6097374392146325,
+      "ci_high": 0.7647964638263687
+     },
+     "en": {
+      "observed": 0.8080087953937526,
+      "boot_mean": 0.8060341550518789,
+      "boot_sd": 0.030834015630246285,
+      "ci_low": 0.7430552837396592,
+      "ci_high": 0.8639291696075079
+     },
+     "hi": {
+      "observed": 0.7312697156723109,
+      "boot_mean": 0.7288803920219838,
+      "boot_sd": 0.03652105974981322,
+      "ci_low": 0.6546407226314709,
+      "ci_high": 0.7979854283875597
+     },
+     "hi+bn": {
+      "observed": 0.7113757860853364,
+      "boot_mean": 0.7089466861905712,
+      "boot_sd": 0.03408544101653677,
+      "ci_low": 0.6404961589402126,
+      "ci_high": 0.7736800855959735
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.759087103633517,
+      "boot_mean": 0.7574773574940651,
+      "boot_sd": 0.026696761767156678,
+      "ci_low": 0.7051435814952929,
+      "ci_high": 0.8079560924339944
+     },
+     "bn": {
+      "observed": 0.6798627023346125,
+      "boot_mean": 0.6775535701140277,
+      "boot_sd": 0.04058310054637241,
+      "ci_low": 0.5961664885771416,
+      "ci_high": 0.755311590867796
+     },
+     "en": {
+      "observed": 0.8259059385217618,
+      "boot_mean": 0.8245811047164076,
+      "boot_sd": 0.030308320141064993,
+      "ci_low": 0.7616304037391914,
+      "ci_high": 0.8807235493948271
+     },
+     "hi": {
+      "observed": 0.7675824175824175,
+      "boot_mean": 0.7656644944503435,
+      "boot_sd": 0.0351099100105527,
+      "ci_low": 0.695132335709388,
+      "ci_high": 0.831571347946142
+     },
+     "hi+bn": {
+      "observed": 0.7246376811594203,
+      "boot_mean": 0.7226247912702211,
+      "boot_sd": 0.033976458156783296,
+      "ci_low": 0.6554699698753766,
+      "ci_high": 0.7875008389933598
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": -0.015843545603199893,
+   "passes": false,
+   "warnings": [
+    [
+     "language Macro-F1",
+     "hi",
+     -0.036312701910106604
+    ]
+   ]
+  },
+  "rows": {
+   "a_only_right": 40,
+   "b_only_right": 46,
+   "same_prediction": 460,
+   "n": 555
+  }
+ },
+ {
+  "title": "Gemma-3-4B-it zero-shot vs Qwen3-4B zero-shot",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/gemma3_4b_zeroshot_s42_20261201-053305_9070e8 --b runs/qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc",
+  "note": "Same prompt template (same prompt hash), no training, label scored from the answer-token probabilities; differs in model and chat template. The Qwen zero-shot run predates revision pinning (no revision logged). Neither model was tuned on this dev.",
+  "error": null,
+  "a": {
+   "path": "runs/gemma3_4b_zeroshot_s42_20261201-053305_9070e8",
+   "run_id": "gemma3_4b_zeroshot_s42_20261201-053305_9070e8",
+   "kind": "llm-zeroshot",
+   "model": "gemma-3-4b-it",
+   "name": "gemma3_4b_zeroshot | train=- | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/gemma3_4b_zeroshot_s42_20261201-053305_9070e8/dev_predictions.csv",
+   "logged_macro_f1": 0.607088012097113,
+   "per_class_recall": {
+    "FAVOUR": 0.6033333333333334,
+    "AGAINST": 0.6533333333333333,
+    "NONE": 0.65
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc",
+   "run_id": "qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc",
+   "kind": "llm-zeroshot",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_zeroshot | train=- | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc/dev_predictions.csv",
+   "logged_macro_f1": 0.6050948764127059,
+   "per_class_recall": {
+    "FAVOUR": 0.6766666666666666,
+    "AGAINST": 0.52,
+    "NONE": 0.5666666666666667
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.607088012097113,
+     "b": 0.6050948764127059,
+     "diff": {
+      "observed": 0.001993135684407177,
+      "boot_mean": 0.0017894008253058345,
+      "boot_sd": 0.03016990815088483,
+      "ci_low": -0.057784799164460825,
+      "ci_high": 0.0602992611280034
+     },
+     "p_le_0": 0.4808
+    },
+    "bn": {
+     "a": 0.5658026490145641,
+     "b": 0.5588088297836014,
+     "diff": {
+      "observed": 0.006993819230962761,
+      "boot_mean": 0.006875699678841125,
+      "boot_sd": 0.05177401466269113,
+      "ci_low": -0.09459595928567373,
+      "ci_high": 0.10775983647596533
+     },
+     "p_le_0": 0.4501
+    },
+    "en": {
+     "a": 0.6649022855075105,
+     "b": 0.7230517381315945,
+     "diff": {
+      "observed": -0.058149452624084,
+      "boot_mean": -0.058438829615369614,
+      "boot_sd": 0.03506648234037943,
+      "ci_low": -0.1284720793850475,
+      "ci_high": 0.010603221407578644
+     },
+     "p_le_0": 0.9525
+    },
+    "hi": {
+     "a": 0.5849493643611291,
+     "b": 0.5179461618494244,
+     "diff": {
+      "observed": 0.06700320251170466,
+      "boot_mean": 0.06717043278606466,
+      "boot_sd": 0.04488988162816724,
+      "ci_low": -0.019781362644676777,
+      "ci_high": 0.15587083655346315
+     },
+     "p_le_0": 0.0658
+    },
+    "hi+bn": {
+     "a": 0.5754373817037105,
+     "b": 0.5385783994973167,
+     "diff": {
+      "observed": 0.03685898220639383,
+      "boot_mean": 0.03686463339098923,
+      "boot_sd": 0.039936447031858315,
+      "ci_low": -0.04242314131377295,
+      "ci_high": 0.11411465916665559
+     },
+     "p_le_0": 0.1769
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.607088012097113,
+      "boot_mean": 0.6050479090163696,
+      "boot_sd": 0.03169207112123477,
+      "ci_low": 0.5421525061141038,
+      "ci_high": 0.6657554429231306
+     },
+     "bn": {
+      "observed": 0.5658026490145641,
+      "boot_mean": 0.5630842442550162,
+      "boot_sd": 0.040727999983127094,
+      "ci_low": 0.4831142606965159,
+      "ci_high": 0.6413980335773748
+     },
+     "en": {
+      "observed": 0.6649022855075105,
+      "boot_mean": 0.6629624253634003,
+      "boot_sd": 0.03722950439805933,
+      "ci_low": 0.5886215078552205,
+      "ci_high": 0.7352266903074753
+     },
+     "hi": {
+      "observed": 0.5849493643611291,
+      "boot_mean": 0.5826328789112198,
+      "boot_sd": 0.04088285599041863,
+      "ci_low": 0.5015225969788549,
+      "ci_high": 0.6625102549381892
+     },
+     "hi+bn": {
+      "observed": 0.5754373817037105,
+      "boot_mean": 0.5731785322699116,
+      "boot_sd": 0.036274484877436675,
+      "ci_low": 0.501626704113841,
+      "ci_high": 0.6427736129179252
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.6050948764127059,
+      "boot_mean": 0.6032585081910639,
+      "boot_sd": 0.03169497303599242,
+      "ci_low": 0.540807697733088,
+      "ci_high": 0.666104570434519
+     },
+     "bn": {
+      "observed": 0.5588088297836014,
+      "boot_mean": 0.5562085445761752,
+      "boot_sd": 0.043785908787036476,
+      "ci_low": 0.46923290593288275,
+      "ci_high": 0.6409244529794061
+     },
+     "en": {
+      "observed": 0.7230517381315945,
+      "boot_mean": 0.7214012549787698,
+      "boot_sd": 0.035282454070727186,
+      "ci_low": 0.6492188050818195,
+      "ci_high": 0.7882833417270635
+     },
+     "hi": {
+      "observed": 0.5179461618494244,
+      "boot_mean": 0.5154624461251551,
+      "boot_sd": 0.04417995432788905,
+      "ci_low": 0.4285831823050017,
+      "ci_high": 0.600846248018135
+     },
+     "hi+bn": {
+      "observed": 0.5385783994973167,
+      "boot_mean": 0.5363138988789223,
+      "boot_sd": 0.038999120761383226,
+      "ci_low": 0.459405910076546,
+      "ci_high": 0.6130639314919147
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": 0.001993135684407177,
+   "passes": false,
+   "warnings": [
+    [
+     "class recall",
+     "FAVOUR",
+     -0.07333333333333325
+    ],
+    [
+     "language Macro-F1",
+     "en",
+     -0.058149452624084
+    ]
+   ]
+  },
+  "rows": {
+   "a_only_right": 64,
+   "b_only_right": 61,
+   "same_prediction": 403,
+   "n": 555
+  }
+ },
+ {
+  "title": "LoRA+ (Qwen3-4B QLoRA) s42 vs Qwen3-4B QLoRA (L1) s42",
+  "command": "python -X utf8 scripts/compare_runs.py --a runs/qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-061910_69cf0d --b runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+  "note": "One-change test (configs/llm/qwen3_4b_qlora_en_hi_bn_loraplus.yaml): optimizer loraplus (lora_B at loraplus_lr_ratio x lr, lora_A at lr) instead of AdamW; same seed, revision, train and dev fingerprints, local GPU, steps and eval schedule. Pre-registered acceptance is vs the L1 seed mean (threshold in PIPELINE.md). Only the retry run is used; the earlier killed attempt (904eb0) has no record and is ignored.",
+  "error": null,
+  "a": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-061910_69cf0d",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-061910_69cf0d",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn_loraplus | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-061910_69cf0d/dev_predictions.csv",
+   "logged_macro_f1": 0.6680035418511382,
+   "per_class_recall": {
+    "FAVOUR": 0.64,
+    "AGAINST": 0.64,
+    "NONE": 0.75
+   }
+  },
+  "b": {
+   "path": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "run_id": "qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16",
+   "kind": "llm-qlora",
+   "model": "qwen3-4b-instruct-2507",
+   "name": "qwen3_4b_qlora_en_hi_bn | train=en+hi+bn | dev=en+hi+bn",
+   "seed": 42,
+   "predictions_file": "runs/qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16/dev_predictions.csv",
+   "logged_macro_f1": 0.7244413094609458,
+   "per_class_recall": {
+    "FAVOUR": 0.6933333333333334,
+    "AGAINST": 0.68,
+    "NONE": 0.8277777777777777
+   }
+  },
+  "paired": {
+   "n_rows": 555,
+   "n_groups": 185,
+   "n_boot": 10000,
+   "seed": 42,
+   "ci_level": 0.95,
+   "unit": "base id",
+   "slices": {
+    "all": {
+     "a": 0.6680035418511382,
+     "b": 0.7244413094609458,
+     "diff": {
+      "observed": -0.056437767609807565,
+      "boot_mean": -0.0563542070050922,
+      "boot_sd": 0.02630572141603082,
+      "ci_low": -0.10698699114288104,
+      "ci_high": -0.0046116094703149485
+     },
+     "p_le_0": 0.9825
+    },
+    "bn": {
+     "a": 0.5645258103241296,
+     "b": 0.6608015135878914,
+     "diff": {
+      "observed": -0.09627570326376178,
+      "boot_mean": -0.09624313844763335,
+      "boot_sd": 0.044325643437461225,
+      "ci_low": -0.18170443191175722,
+      "ci_high": -0.008407583111851035
+     },
+     "p_le_0": 0.9851
+    },
+    "en": {
+     "a": 0.812932932932933,
+     "b": 0.8351141422752676,
+     "diff": {
+      "observed": -0.022181209342334585,
+      "boot_mean": -0.022084501033240035,
+      "boot_sd": 0.03325899899285404,
+      "ci_low": -0.08734160921346715,
+      "ci_high": 0.04277224725498264
+     },
+     "p_le_0": 0.7453
+    },
+    "hi": {
+     "a": 0.626792932398639,
+     "b": 0.6729017466338738,
+     "diff": {
+      "observed": -0.04610881423523483,
+      "boot_mean": -0.0460704951731224,
+      "boot_sd": 0.04102499561550217,
+      "ci_low": -0.1257070984560803,
+      "ci_high": 0.03587853540496382
+     },
+     "p_le_0": 0.8715
+    },
+    "hi+bn": {
+     "a": 0.5951923821414399,
+     "b": 0.6668435533181785,
+     "diff": {
+      "observed": -0.07165117117673858,
+      "boot_mean": -0.07146485325658004,
+      "boot_sd": 0.03474458603519352,
+      "ci_low": -0.13884454146546527,
+      "ci_high": -0.002539885970134675
+     },
+     "p_le_0": 0.9796
+    }
+   }
+  },
+  "single": {
+   "a": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.6680035418511382,
+      "boot_mean": 0.6661237470026307,
+      "boot_sd": 0.030660340875258717,
+      "ci_low": 0.6049852029812046,
+      "ci_high": 0.7255860467280204
+     },
+     "bn": {
+      "observed": 0.5645258103241296,
+      "boot_mean": 0.5623876111394884,
+      "boot_sd": 0.04139787208117694,
+      "ci_low": 0.4776104662015381,
+      "ci_high": 0.6415794882662353
+     },
+     "en": {
+      "observed": 0.812932932932933,
+      "boot_mean": 0.8117452761448316,
+      "boot_sd": 0.03120715414373634,
+      "ci_low": 0.747300553009735,
+      "ci_high": 0.8703093802469101
+     },
+     "hi": {
+      "observed": 0.626792932398639,
+      "boot_mean": 0.6243716769522566,
+      "boot_sd": 0.04013443742312228,
+      "ci_low": 0.5434347965928212,
+      "ci_high": 0.7009945852601395
+     },
+     "hi+bn": {
+      "observed": 0.5951923821414399,
+      "boot_mean": 0.5930178409723178,
+      "boot_sd": 0.03646168704293018,
+      "ci_low": 0.5198695175132082,
+      "ci_high": 0.664003419811904
+     }
+    }
+   },
+   "b": {
+    "n_rows": 555,
+    "n_groups": 185,
+    "n_boot": 10000,
+    "seed": 42,
+    "ci_level": 0.95,
+    "unit": "base id",
+    "slices": {
+     "all": {
+      "observed": 0.7244413094609458,
+      "boot_mean": 0.7224779540077229,
+      "boot_sd": 0.02924548258156214,
+      "ci_low": 0.6639843294547342,
+      "ci_high": 0.778546800919745
+     },
+     "bn": {
+      "observed": 0.6608015135878914,
+      "boot_mean": 0.6586307495871219,
+      "boot_sd": 0.04016041642337277,
+      "ci_low": 0.5775552658732619,
+      "ci_high": 0.7347635002534506
+     },
+     "en": {
+      "observed": 0.8351141422752676,
+      "boot_mean": 0.8338297771780717,
+      "boot_sd": 0.02797441597494064,
+      "ci_low": 0.7766080366903065,
+      "ci_high": 0.8862180521318391
+     },
+     "hi": {
+      "observed": 0.6729017466338738,
+      "boot_mean": 0.6704421721253789,
+      "boot_sd": 0.040056614958793306,
+      "ci_low": 0.5896448429922961,
+      "ci_high": 0.7473496783396506
+     },
+     "hi+bn": {
+      "observed": 0.6668435533181785,
+      "boot_mean": 0.6644826942288977,
+      "boot_sd": 0.03720885680565047,
+      "ci_low": 0.5889339147275137,
+      "ci_high": 0.7344200482730239
+     }
+    }
+   }
+  },
+  "single_seed_check": {
+   "gain": -0.056437767609807565,
+   "passes": false,
+   "warnings": [
+    [
+     "class recall",
+     "FAVOUR",
+     -0.053333333333333344
+    ],
+    [
+     "class recall",
+     "NONE",
+     -0.07777777777777772
+    ],
+    [
+     "language Macro-F1",
+     "bn",
+     -0.09627570326376178
+    ],
+    [
+     "language Macro-F1",
+     "hi",
+     -0.04610881423523483
+    ]
+   ]
+  },
+  "rows": {
+   "a_only_right": 42,
+   "b_only_right": 75,
+   "same_prediction": 427,
+   "n": 555
+  }
+ }
+]

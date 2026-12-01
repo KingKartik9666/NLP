@@ -1,0 +1,76 @@
+name: qwen3_4b_qlora_en_hi_bn_synth
+kind: llm-qlora
+model_name: Qwen/Qwen3-4B-Instruct-2507
+revision: cdbee75f17c01a7cc42f958dc650907174af0554
+claim: Climate change and global warming is a serious concern.
+labels:
+- FAVOUR
+- AGAINST
+- NONE
+answers:
+  FAVOUR: FAVOUR
+  AGAINST: AGAINST
+  NONE: NONE
+eot_token: <|im_end|>
+max_len_infer: 1280
+eval_batch_size: 4
+load_in_4bit: true
+bnb_quant_type: nf4
+bnb_double_quant: true
+compute_dtype: bfloat16
+attn_implementation: sdpa
+train_langs:
+- en
+- hi
+- bn
+dev_langs:
+- en
+- hi
+- bn
+few_shot_per_class: 0
+seeds:
+- 42
+max_len_train: 512
+batch_size: 2
+grad_accum: 8
+lr: 0.0002
+epochs: 1
+warmup_ratio: 0.05
+weight_decay: 0.0
+max_grad_norm: 1.0
+eval_every: 105
+patience: 2
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+gradient_checkpointing: true
+kbit_prepare: false
+length_bucket: 64
+peft_method: lora
+label_head_trainable: false
+max_skipped_update_frac: 0.1
+optimizer: adamw
+loraplus_lr_ratio: 16.0
+label_head: full
+embed_on_cpu: false
+generation_check_rows: 0
+text_only: false
+class_weighted: false
+oversample: false
+device: auto
+runs_dir: K:\NLP\runs
+runs_log: K:\NLP\ml_pipeline\runs.jsonl
+dhoroni_dev: data/processed/dev_dhoroni_bn.csv
+eval_dhoroni: true
+synthetic_files:
+- data/synthetic/synth_hi.csv
+- data/synthetic/synth_bn.csv
+seed: 42

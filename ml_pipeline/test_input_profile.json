@@ -1,0 +1,107 @@
+{
+  "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+  "inputs": "data/processed/test_inputs.csv",
+  "inputs_file_sha256": "c91073bcf7ec6a20159bced3d716c778833e6a933f25c115078f55a49ee0b0c4",
+  "max_len": 1280,
+  "tokenizer": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061/tokenizer",
+  "input_info": {
+    "n_rows": 1000,
+    "lang_given": true,
+    "raw_id_given": true,
+    "text_cleaned": false,
+    "n_empty_text": 0,
+    "lang_counts": {
+      "bn": 500,
+      "hi": 500
+    },
+    "lang_source_counts": {
+      "given": 1000
+    }
+  },
+  "all": {
+    "scripts": {
+      "bengali": {
+        "n": 475,
+        "share": 0.475
+      },
+      "devanagari": {
+        "n": 462,
+        "share": 0.462
+      },
+      "mixed": {
+        "n": 63,
+        "share": 0.063
+      }
+    },
+    "prompt_tokens": {
+      "n_rows": 1000,
+      "total": 329687,
+      "mean": 329.7,
+      "p50": 244.0,
+      "p95": 820.1499999999999,
+      "max": 1280,
+      "max_uncut": 1592,
+      "n_cut": 1,
+      "tokens_dropped": 312
+    }
+  },
+  "per_language": {
+    "bn": {
+      "scripts": {
+        "bengali": {
+          "n": 475,
+          "share": 0.95
+        },
+        "mixed": {
+          "n": 25,
+          "share": 0.05
+        }
+      },
+      "prompt_tokens": {
+        "n_rows": 500,
+        "total": 172337,
+        "mean": 344.7,
+        "p50": 252.0,
+        "p95": 831.1499999999999,
+        "max": 1280,
+        "max_uncut": 1592,
+        "n_cut": 1,
+        "tokens_dropped": 312
+      }
+    },
+    "hi": {
+      "scripts": {
+        "devanagari": {
+          "n": 462,
+          "share": 0.924
+        },
+        "mixed": {
+          "n": 38,
+          "share": 0.076
+        }
+      },
+      "prompt_tokens": {
+        "n_rows": 500,
+        "total": 157350,
+        "mean": 314.7,
+        "p50": 235.0,
+        "p95": 797.1499999999999,
+        "max": 1137,
+        "max_uncut": 1137,
+        "n_cut": 0,
+        "tokens_dropped": 0
+      }
+    }
+  },
+  "runtime_estimate": {
+    "speed_file": "runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061/rescore_local/rescore.json",
+    "source_run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061__rescore-local_20261130-202956_66a20e",
+    "measured_tokens_per_s": 657.3,
+    "measured_seconds_per_row": 0.2725,
+    "model_load_s": 27.5,
+    "measured_prompt_tokens": 99408,
+    "measured_rows": 555,
+    "tokens_based_s": 529.1,
+    "rows_based_s": 300.0
+  }
+}

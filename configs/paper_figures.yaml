@@ -1,0 +1,215 @@
+# Paper figures for the IEEE two-column paper (scripts/paper_figures.py; CPU only, fits and scores nothing).
+# Every plotted number is counted from the data files named here, read from ml_pipeline/runs.jsonl, or
+# recomputed from a run's saved dev predictions (and checked against the logged record). Paths are relative
+# to the repo root. Labelled files go through stance.split_files.assert_eval_slice, so holdout*/test* files
+# and the AISoMe test directory are refused; the test set appears only as row counts by language from
+# data/processed/build_tables.stats.json (labels hidden).
+#
+# Run records: the runs log, the selection dev (rows, langs, file hashes, fingerprint) and the record
+# exclusions (smoke runs, kind 'rescore', listed duplicate run ids) come from configs/results.yaml, the same
+# rules as the results tables. On top of that, calibrated and other derived records (kind 'calibrated' or a
+# parent_run_id) are dropped, and the LAST remaining record per run id is used (an LLM trainer's 'final'
+# line replaces its 'selection' line). Two run ids for one (config, seed) raise instead of being averaged.
+
+base_config: configs/default.yaml       # label set and order
+dev_dir: data/processed                 # selection dev files (sha256 must match configs/results.yaml main_dev.files)
+results_config: configs/results.yaml    # runs log, selection dev, exclusions, model display names
+stats_config: configs/stats.yaml        # single-seed acceptance margins (threshold line in fig_main_results)
+out_dir: docs/paper/figures
+prefix: fig_                            # only files with this prefix (plus captions_file, values_file) are written
+formats: [png, pdf]
+dpi: 300
+captions_file: docs/paper/figures/captions.md
+values_file: fig_values.json            # every plotted number, written next to the figures
+
+style:
+  font_family: DejaVu Sans              # ships with matplotlib, so output does not depend on installed fonts
+  font_size: 8                          # pt; every text in every figure is checked to be >= min_font_size
+  title_size: 8.5
+  min_font_size: 8
+  single_width_in: 3.5                  # IEEE column width (figure)
+  double_width_in: 7.16                 # IEEE text width (figure*)
+  text_color: "#1a1a1a"
+  muted_color: "#595959"                # secondary text (row details, axis labels); 7:1 on white
+  axis_color: "#8c8c8c"
+  grid_color: "#e3e3e3"
+  # Okabe-Ito hues, the same class colours in every figure. dataviz validator (light surface, all pairs):
+  # CVD dE >= 11.0, normal-vision dE >= 18.7, contrast >= 3:1 -> all checks pass.
+  class_colors: {FAVOUR: "#0072B2", AGAINST: "#D55E00", NONE: "#009E73"}
+  # Languages (fig_main_results only; never in a figure with class colours). Validator: CVD dE >= 9.6, normal
+  # dE >= 20.0; sky blue and orange are below 3:1 on white, so every language also has its own marker shape
+  # with a dark outline, and the values are in the paper's Table 1 and fig_values.json.
+  lang_colors: {en: "#56B4E9", hi: "#E69F00", bn: "#CC79A7"}
+  lang_markers: {en: "^", hi: "s", bn: "D"}
+  marker_size: 4.6                      # pt
+  marker_edge: "#1a1a1a"
+  overall_color: "#1a1a1a"              # all-rows Macro-F1: a dark vertical tick, never hidden by a language marker
+  overall_marker: "|"
+  overall_marker_size: 9.0
+  band_color: "#e4e4e4"                 # reference band (L1 mean +- sd)
+  connector_color: "#c4c4c4"            # thin line joining one row's markers
+  hidden_color: "#ececec"               # 'labels hidden' bar (hatched)
+  hidden_hatch_color: "#a6a6a6"
+  confusion_cmap: Greys                 # one hue, light -> dark; cell text switches to white on dark cells
+  confusion_text_switch: 0.55           # row share above which cell text is white
+
+data_balance:
+  file: data_balance
+  width: double
+  # FAVOUR anchored at the left edge and AGAINST at the right edge, so both shares line up across rows.
+  stack_order: [FAVOUR, NONE, AGAINST]
+  layout: {row_in: 0.33, bar_frac: 0.60, top_in: 0.27, bottom_in: 0.40, pad_in: 0.04, gap_in: 0.08}
+  rows:                                 # top to bottom; n and the per-file split are counted from the files
+    - name: Train, English
+      detail: GWSD + SemEval-2016
+      files: [data/processed/train.csv]
+    - name: Train, hi + bn
+      detail: IndicTrans2 copies
+      files: [data/processed/train_hi.csv, data/processed/train_bn.csv]
+    - name: Synthetic hi + bn
+      detail: ablation L3 only
+      files: [data/synthetic/synth_hi.csv, data/synthetic/synth_bn.csv]
+    - name: Dev, en + hi + bn
+      detail: held-out + IndicTrans2
+      files: [data/processed/dev.csv, data/processed/dev_hi.csv, data/processed/dev_bn.csv]
+    - name: Dhoroni (bn news)
+      detail: reporting only
+      files: [data/processed/dev_dhoroni_bn.csv]
+  hidden_rows:                          # row counts only; the labels are never read
+    - name: Test, AISoMe 2026
+      detail: hi + bn comments
+      stats_file: data/processed/build_tables.stats.json
+      stats_key: test_rows
+
+main_results:
+  file: main_results
+  width: double
+  langs: [en, hi, bn]
+  lang_display: {all: All rows (± sd), en: English, hi: Hindi, bn: Bengali}
+  x_range: [0.40, 0.90]                 # a row entirely below the axis is printed as a note (majority class)
+  x_ticks: [0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+  x_label: Dev Macro-F1 (555 rows)
+  decimals: 3
+  value_header: All rows (n = seeds)
+  legend_ncol: 6
+  layout: {row_in: 0.142, section_in: 0.160, section_gap_in: 0.03, top_in: 0.22, bottom_in: 0.38,
+           pad_in: 0.03, gap_in: 0.08, indent_in: 0.10}
+  # Grey band = this config's mean +- sd over seeds; dashed line = its mean + the single-seed acceptance margin
+  # (max of stats_config acceptance.min_gain_seed_noise and min_gain_abs; PIPELINE.md pre-registration).
+  reference:
+    config: qwen3_4b_qlora_en_hi_bn
+    band_label: "L1 mean ± sd"
+    threshold_label: "L1 + 0.014 (accept)"
+  # One row per entry. `configs` are logged config names (record config.name, else record name).
+  # `pick: best_mean` keeps the candidate config with the highest mean dev Macro-F1 ({model} = its display name).
+  # `when_missing: pending` draws a 'pending' row while the config has no record; otherwise a missing config raises.
+  sections:
+    - title: Baselines
+      rows:
+        - {label: Majority class, configs: ["majority (most_frequent)"]}
+        - {label: TF-IDF + SVM (translate-train), configs: ["tfidf translate-train train=en+hi+bn"]}
+    - title: Fine-tuned encoder (best of 3)
+      rows:
+        - {label: "{model}", configs: [muril_en_hi_bn, xlmr_en_hi_bn, mbert_en_hi_bn], pick: best_mean}
+    - title: Prompted LLM (no fine-tuning)
+      rows:
+        - {label: Qwen3-4B zero-shot, configs: [qwen3_4b_zeroshot]}
+        - {label: Gemma-3-4B zero-shot, configs: [gemma3_4b_zeroshot]}
+        - {label: Qwen3-4B 3-shot, configs: [qwen3_4b_fewshot]}
+    - title: QLoRA (en + hi + bn translate-train)
+      rows:
+        - {label: Qwen3-4B (L1), configs: [qwen3_4b_qlora_en_hi_bn]}
+        - {label: Gemma-3-4B, configs: [gemma3_4b_qlora_en_hi_bn]}
+        - {label: Qwen3-8B (deployed), configs: [qwen3_8b_qlora_en_hi_bn], emphasis: true}
+    - title: Qwen3-4B QLoRA, one change vs L1
+      rows:
+        - {label: "B1: class-weighted CE", configs: [qwen3_4b_qlora_en_hi_bn_cw]}
+        - {label: "B2: oversampling", configs: [qwen3_4b_qlora_en_hi_bn_oversample]}
+        - {label: "L3: + synthetic hi/bn", configs: [qwen3_4b_qlora_en_hi_bn_synth]}
+        - {label: "LoRA+ optimiser", configs: [qwen3_4b_qlora_en_hi_bn_loraplus], when_missing: pending}
+
+imbalance:
+  file: imbalance
+  width: single
+  x_range: [0.60, 0.90]                 # every plotted recall (and band edge) must fall inside, else ValueError
+  x_ticks: [0.70, 0.80]                # labelled ticks stay inside the panel (no clash with the next panel)
+  x_label: Dev recall (555 rows)
+  layout: {row_in: 0.17, sep_in: 0.07, top_in: 0.44, bottom_in: 0.36, pad_in: 0.03, gap_in: 0.07,
+           panel_gap_in: 0.10}
+  train_files: [data/processed/train.csv, data/processed/train_hi.csv, data/processed/train_bn.csv]  # caption shares
+  synthetic_files: [data/synthetic/synth_hi.csv, data/synthetic/synth_bn.csv]  # caption: rows added in L3
+  band_label: L1 mean ± sd (3 seeds)
+  # `seed` keeps one seed of the config; without it every seed is averaged (n shown in fig_values.json).
+  rows:
+    - {label: "L1, seed 42", config: qwen3_4b_qlora_en_hi_bn, seed: 42}
+    - {label: "L1, seed mean", config: qwen3_4b_qlora_en_hi_bn, reference: true}
+    - {label: "B1: class-weighted", config: qwen3_4b_qlora_en_hi_bn_cw}
+    - {label: "B2: oversampled", config: qwen3_4b_qlora_en_hi_bn_oversample}
+    - {label: "L3: + synthetic", config: qwen3_4b_qlora_en_hi_bn_synth}
+    - {label: "Qwen3-8B (deployed)", config: qwen3_8b_qlora_en_hi_bn, emphasis: true, separate: true}
+
+confusion:
+  file: confusion_8b
+  width: double
+  height_in: 2.32
+  run_id: qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061   # the deployed model (raw argmax)
+  runs_dir: runs
+  predictions: dev_predictions.csv      # id, lang, label, pred, p_<label>...; translated ids '<base id>#<lang>'
+  dev_dir: data/processed
+  dev_split: dev                        # dev.csv + dev_<lang>.csv
+  langs: [en, hi, bn]
+  panel_titles: {all: All languages, en: English, hi: Hindi, bn: Bengali}
+  decimals: 2
+  macro_f1_tolerance: 1.0e-6            # recomputed Macro-F1 must equal the logged one (runs.jsonl)
+
+method:
+  file: method
+  width: double
+  run_id: qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061   # QLoRA settings are read from its llm_config.yaml
+  runs_dir: runs
+  translator: IndicTrans2
+  train_files:
+    en: data/processed/train.csv
+    translated: [data/processed/train_hi.csv, data/processed/train_bn.csv]
+  dev_files:
+    en: data/processed/dev.csv
+    translated: [data/processed/dev_hi.csv, data/processed/dev_bn.csv]
+  # Serving = deploy/config.yaml (modal.gpu: T4) + deploy/render.yaml (static site); static text, no measured number.
+  serving: "Hosted app:  Render static page (upload CSV: id, text)  →  Modal T4 GPU runs the inference path above  →  CSV: id, label"
+  layout:                               # inches; the figure height follows from these
+    margin_in: 0.04
+    gap_in: 0.20                        # between neighbouring boxes (arrows)
+    box_h_in: 0.70
+    title_h_in: 0.19                    # lane title row
+    lane_gap_in: 0.30                   # training boxes -> serving frame top (adapter elbow + its label run here)
+    frame_pad_in: 0.05                  # inside the serving frame
+    serving_h_in: 0.21                  # serving text row (bottom of the frame)
+    box_pad_in: 0.07                    # box top -> title top
+    body_gap_in: 0.035                  # title bottom -> body top
+    chip_in: 0.085                      # class colour square in the verbalizer box
+  lanes:                                # top to bottom; boxes sit on an equal-width grid of `cols` columns
+    - {id: train, title: "Training (translate-train)", cols: 5}
+    - {id: infer, title: "Inference (one comment)", cols: 5}
+  # Box text: `title` (bold) + `body` lines (a YAML list = one line each, never folded); {placeholders} are
+  # filled from the files above and the run's llm_config.yaml. Text that leaves its box raises.
+  boxes:
+    - {id: data, lane: train, col: 0, title: English data, body: [GWSD (news), SemEval-2016 T6, "{n_train_en} rows"]}
+    - {id: mt, lane: train, col: 1, title: Translate-train, body: ["{translator}", "en → hi, en → bn"]}
+    - {id: train, lane: train, col: 2, title: Train set, body: [en + hi + bn, "{n_train_all} rows", "({n_train_en} × 3)"]}
+    - {id: qlora, lane: train, col: 3, title: QLoRA, body: ["{model}, {quant} base", "LoRA r = {lora_r}, α = {lora_alpha}", "{epochs} epoch"]}
+    - {id: dev, lane: train, col: 4, title: Dev (selection), body: ["{n_dev_en} en held-out", "+ hi / bn copies", "= {n_dev_all} rows"]}
+    - {id: comment, lane: infer, col: 0, title: Comment, body: [Hindi or Bengali, YouTube comment]}
+    - {id: prompt, lane: infer, col: 1, title: Prompt, body: [claim + label, definitions, + comment]}
+    - {id: model, lane: infer, col: 2, title: "{model} + LoRA", body: ["{quant} 4-bit base", scores the first, answer token]}
+    - {id: verbalizer, lane: infer, col: 3, title: Verbalizer, chips: true}
+    - {id: label, lane: infer, col: 4, title: Label, body: [argmax over, FAVOUR / AGAINST, / NONE]}
+  edges:                                # [from, to, label]; same lane = straight, across lanes = elbow
+    - [data, mt, ""]
+    - [mt, train, ""]
+    - [train, qlora, ""]
+    - [dev, qlora, ""]
+    - [qlora, model, LoRA adapter]
+    - [comment, prompt, ""]
+    - [prompt, model, ""]
+    - [model, verbalizer, ""]
+    - [verbalizer, label, ""]

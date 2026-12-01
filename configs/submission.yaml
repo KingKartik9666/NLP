@@ -1,0 +1,52 @@
+# Expected format of the files we hand in. Read by src/stance/submission_check.py via
+# scripts/validate_submission.py. No gold labels are involved: an output file is checked against the
+# INPUT file it was predicted from (same ids, documented order, no missing / extra / duplicate ids,
+# row counts per language; by row order instead when the input's ids repeat and the profile allows it)
+# and against the label set below; the label distribution is printed.
+# tests/test_submission_check.py fails if these values drift from configs/default.yaml (labels,
+# submission_header) or deploy/config.yaml (input columns, output.header).
+
+labels: [FAVOUR, AGAINST, NONE]     # exact, case-sensitive strings; = configs/default.yaml labels
+
+input:
+  # Id and text columns of the input file, matched case-insensitively and ignoring surrounding
+  # spaces, like the hosted app matches an upload. Besides the id column only the profile's
+  # optional_columns are read, and the text column only when the language has to be detected
+  # (pandas usecols); any other column (e.g. a gold label in someone else's file) is never loaded.
+  id_column: id                     # = deploy/config.yaml input.id_column
+  text_column: text                 # = deploy/config.yaml input.text_column
+  undetected_lang: und              # = deploy/config.yaml input.undetected_lang and predict_llm.py's default
+  # Input file names the validator refuses to open (case-insensitive substrings): files holding gold
+  # labels (CLAUDE.md test-set rule; the holdout and the split guard state are never read).
+  refused_name_parts: [holdout, gold, .guard_state]
+
+default_profile: local
+
+profiles:
+  local:
+    # scripts/predict_llm.py submission files: predictions/<run_id>_submission_<lang>.csv (one per
+    # language; the processed test table's raw_ids repeat across languages, so pass --lang) and, for an
+    # id,text input, <...>_submission_all.csv. Header = configs/default.yaml submission_header.
+    header: [ID, Label]
+    id_from: raw_id                 # the input's raw_id (= its id for an id,text file)
+    order: input                    # input row order (within the language for a per-language file)
+    # Used when present, exact names, like stance.prediction_inputs: a given lang is kept (and the
+    # text is then not loaded), a raw_id becomes the written id.
+    optional_columns: [lang, raw_id]
+    formula_escape: false           # stance.submission.write_submission writes ids exactly as read
+    # predict_llm.py refuses an input whose ids repeat; raw_ids repeat only across languages (--lang).
+    allow_repeated_ids: false
+  app:
+    # Hosted app labels file (deploy/, stance.serve.labels_csv): one row per uploaded row.
+    header: [id, label]             # = deploy/config.yaml output.header
+    id_from: id                     # the uploaded id column, stripped
+    order: input
+    # stance.serve.parse_upload reads only the id and text columns and always detects the language.
+    optional_columns: []
+    # = deploy/config.yaml output.escape_formula_ids: the app writes an id a spreadsheet would run as
+    # a formula as '<id> (stance.serve.output_ids, the app's own function, gives the expected id).
+    formula_escape: true
+    # = (deploy/config.yaml input.on_duplicate_ids == warn): the app accepts an upload whose ids repeat
+    # (e.g. hi 1..500 + bn 1..500 in one file) and keeps the input row order, so the labels file is then
+    # checked by row order (row k = input row k) and --predictions (the app's details file) row by row.
+    allow_repeated_ids: true

@@ -1,0 +1,51 @@
+{
+  "parent_run_id": "qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-061910_69cf0d",
+  "calib_run_id": "qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-061910_69cf0d__cal-temperature-bias_20261201-075329_847bca",
+  "method": "temperature+bias",
+  "calibrator": {
+    "method": "temperature+bias",
+    "labels": [
+      "FAVOUR",
+      "AGAINST",
+      "NONE"
+    ],
+    "temperature": 1.216618121497635,
+    "bias": {
+      "FAVOUR": 0.0,
+      "AGAINST": -0.3,
+      "NONE": -0.9
+    },
+    "prob_floor": 1e-12
+  },
+  "settings": {
+    "prob_floor": 1e-12,
+    "t_min": 0.05,
+    "t_max": 20.0,
+    "t_tol": 0.0001,
+    "bias_grid": [
+      -3.0,
+      3.0,
+      61
+    ],
+    "bias_rounds": 3,
+    "bias_reference": "FAVOUR",
+    "n_folds": 5,
+    "group_by_base_id": true,
+    "ece_bins": 15,
+    "crossfit_seed": 42
+  },
+  "fitted_on": {
+    "files": {
+      "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248",
+      "dev_hi.csv": "29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4",
+      "dev_bn.csv": "4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742"
+    },
+    "n_rows": 555,
+    "langs": {
+      "bn": 185,
+      "en": 185,
+      "hi": 185
+    },
+    "fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749"
+  }
+}

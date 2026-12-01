@@ -1,0 +1,36 @@
+INFO train_qlora: train rows per lang {'en': 2233, 'hi': 2233, 'bn': 2233}; dev slices {'dev': 555, 'dhoroni_bn': 473}
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+INFO train_qlora: qwen3_4b_qlora_en_hi_bn seed 42: best step 419/419, dev Macro-F1 0.7244 {'bn': 0.6608, 'en': 0.8351, 'hi': 0.6729}, other slices {'dhoroni_bn': 0.3165}, peak GPU MiB 5064.41015625, 3925s -> K:\NLP\runs\qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16
+Traceback (most recent call last):
+  File "K:\NLP\scripts\train_qlora.py", line 88, in <module>
+  File "K:\NLP\scripts\train_qlora.py", line 74, in main
+    record = train_qlora(cfg, train, dev_frames, seed, new_run_dir(Path(cfg.runs_dir), cfg.name, seed),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\src\stance\llm\train.py", line 333, in train_qlora
+    
+  File "K:\NLP\src\stance\llm\train.py", line 220, in micro_step
+    return None
+^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\torch\_tensor.py", line 626, in backward
+    torch.autograd.backward(
+  File "K:\NLP\.venv\Lib\site-packages\torch\autograd\__init__.py", line 347, in backward
+    _engine_run_backward(
+  File "K:\NLP\.venv\Lib\site-packages\torch\autograd\graph.py", line 823, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 MiB. GPU 0 has a total capacity of 6.00 GiB of which 0 bytes is free. Of the allocated memory 2.74 GiB is allocated by PyTorch, and 2.52 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+INFO train_qlora: train rows per lang {'en': 2233, 'hi': 2233, 'bn': 2233}; dev slices {'dev': 555, 'dhoroni_bn': 473}
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+INFO train_qlora: qwen3_4b_qlora_en_hi_bn seed 43: best step 210/419, dev Macro-F1 0.7301 {'bn': 0.7003, 'en': 0.8272, 'hi': 0.6633}, other slices {'dhoroni_bn': 0.3099}, skipped updates 0, peak GPU MiB 5062.88232421875, 3908s -> K:\NLP\runs\qwen3_4b_qlora_en_hi_bn_s43_20261130-120912_b58d93
+INFO train_qlora: train rows per lang {'en': 2233, 'hi': 2233, 'bn': 2233}; dev slices {'dev': 555, 'dhoroni_bn': 473}
+K:\NLP\.venv\Lib\site-packages\peft\utils\save_and_load.py:364: UserWarning: Could not find a config file in Qwen/Qwen3-4B-Instruct-2507 - will assume that the vocabulary was not modified.
+  warnings.warn(
+INFO train_qlora: qwen3_4b_qlora_en_hi_bn seed 44: best step 105/419, dev Macro-F1 0.7104 {'bn': 0.6554, 'en': 0.7636, 'hi': 0.7103}, other slices {'dhoroni_bn': 0.3352}, skipped updates 0, peak GPU MiB 5062.9091796875, 4163s -> K:\NLP\runs\qwen3_4b_qlora_en_hi_bn_s44_20261130-131436_3a3d38

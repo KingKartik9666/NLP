@@ -1,0 +1,81 @@
+{
+  "run_id": "qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061",
+  "config_id": "eb4c8f178dff",
+  "seed": 42,
+  "model_name": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "resolved_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "prompt_sha": "4aceea7dc449",
+  "out_name": "test",
+  "fingerprints": {
+    "train": "8e1cfcb643465d81ec264d98a2f0e2c7737bcf980a8ae72db7d4cbdb9fe89588",
+    "dev": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749",
+    "few_shot_pool": null,
+    "inputs_file_sha256": "c91073bcf7ec6a20159bced3d716c778833e6a933f25c115078f55a49ee0b0c4"
+  },
+  "few_shot_ids": [],
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.23.0",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.16.0"
+  },
+  "overrides": {
+    "embed_on_cpu": {
+      "run": false,
+      "local": true
+    },
+    "label_head": {
+      "run": "full",
+      "local": "label_rows"
+    },
+    "eval_batch_size": {
+      "run": 4,
+      "local": 1
+    }
+  },
+  "inference": {
+    "label_head": "label_rows",
+    "embed_on_cpu": true,
+    "compute_dtype": "float16",
+    "device": "auto"
+  },
+  "input": {
+    "n_rows": 1000,
+    "columns": [
+      "id",
+      "raw_id",
+      "lang",
+      "text",
+      "is_blank"
+    ],
+    "id_column": "id",
+    "text_column": "text",
+    "lang_given": true,
+    "raw_id_given": true,
+    "text_cleaned": false,
+    "n_text_changed_by_cleaning": 0,
+    "n_empty_text": 0,
+    "lang_counts": {
+      "bn": 500,
+      "hi": 500
+    },
+    "lang_source_counts": {
+      "given": 1000
+    }
+  },
+  "max_len": 1280,
+  "batch_size": 1,
+  "oom_batch_sizes": [],
+  "n_rows": 1000,
+  "truncated": {
+    "bn": 1,
+    "hi": 0
+  },
+  "label_counts": {
+    "FAVOUR": 388,
+    "AGAINST": 311,
+    "NONE": 301
+  }
+}

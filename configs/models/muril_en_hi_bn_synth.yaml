@@ -1,0 +1,30 @@
+# Round E1 (ml_pipeline/PIPELINE.md, pivot section): muril_en_hi_bn.yaml + 600 SYNTHETIC native-style hi/bn
+# comments (data/synthetic/, 100 per label per language) added to TRAIN ONLY. Every hyperparameter below
+# is identical to muril_en_hi_bn.yaml; only extra_train / eval_dhoroni / dhoroni_dev are new.
+# Class weights are recomputed from the enlarged train label counts (synthetic rows are label-balanced).
+# Flat 3-way FAVOUR/AGAINST/NONE classifier. Batch sizes are UNVERIFIED on the 6 GB RTX 4050 until a
+# real run logs peak_gpu_mib (docs/research/2026-11-17-encoder-probe.md gives estimates only).
+model_name: google/muril-base-cased
+train_langs: [en, hi, bn]
+max_len_train: 128      # longest English train row is 91 tokens (PIPELINE.md step 8)
+max_len_infer: 512      # test comments have a longer tail; dev rows are short
+batch_size: 16
+grad_accum: 1          # effective batch = batch_size * grad_accum = 16
+eval_batch_size: 32
+lr: 2.0e-5
+epochs: 5
+warmup_ratio: 0.1
+weight_decay: 0.01
+max_grad_norm: 1.0
+class_weighted: true    # inverse-frequency weights from TRAIN label counts only
+patience: 2             # epochs without a dev Macro-F1 gain before stopping
+seeds: [42, 43, 44]
+freeze_embeddings: false
+device: auto
+runs_dir: runs
+runs_log: ml_pipeline/runs.jsonl
+extra_train:            # TRAIN ONLY; never dev/selection/early stopping (data/synthetic/README.md)
+  - data/synthetic/synth_hi.csv
+  - data/synthetic/synth_bn.csv
+eval_dhoroni: true      # score the Dhoroni Bengali news proxy once after training (reporting only)
+dhoroni_dev: data/processed/dev_dhoroni_bn.csv

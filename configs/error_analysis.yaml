@@ -1,0 +1,129 @@
+# Pipeline step 13: error analysis of SAVED predictions on the selection dev and the Dhoroni slice.
+# Used by scripts/error_analysis.py and ml_pipeline/notebooks/13_error_analysis.py.
+# Reads prediction CSVs and labelled dev files only: fits nothing, scores no model, uses no GPU.
+# Holdout and test files are refused by stance.split_files.assert_eval_slice on every path read.
+
+base_config: configs/default.yaml   # label order and column names
+data_dir: data/processed
+dev_split: dev                      # dev.csv + dev_<lang>.csv; translated ids are '<base id>#<lang>'
+langs: [en, hi, bn]
+source_column: source               # dev.csv column (gwsd / semeval2016)
+back_translations:                  # IndicTrans2 hi/bn -> en of dev_<lang>.csv (display + round-trip chrF)
+  hi: dev_hi_en.csv
+  bn: dev_bn_en.csv
+
+runs_dir: runs
+dev_predictions: dev_predictions.csv
+runs_log: ml_pipeline/runs.jsonl    # recomputed dev Macro-F1 is cross-checked against the logged record
+quantiles: [0.1, 0.25, 0.5, 0.75, 0.9]
+prob_floor: 1.0e-12                 # probabilities are clipped to this before taking logs
+
+# Display name -> run id. The order here is the order in tables and the colour order in figures.
+models:
+  qwen3_8b_qlora_s42: qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061
+  qwen3_4b_qlora_s42: qwen3_4b_qlora_en_hi_bn_s42_20261130-024515_d2ec16
+  qwen3_4b_qlora_s43: qwen3_4b_qlora_en_hi_bn_s43_20261130-120912_b58d93
+  qwen3_4b_qlora_s44: qwen3_4b_qlora_en_hi_bn_s44_20261130-131436_3a3d38
+  qwen3_4b_zeroshot: qwen3_4b_zeroshot_s42_20261129-192316_a0c0dc
+  muril_s43: muril_en_hi_bn_s43_20261119-043226_33af8e
+  # 2026-12-01 queue 1 (one seed each): imbalance rounds B1/B2, synthetic round L3, Gemma comparison rows
+  qwen3_4b_qlora_cw_s42: qwen3_4b_qlora_en_hi_bn_cw_s42_20261201-020004_d1bbd7
+  qwen3_4b_qlora_oversample_s42: qwen3_4b_qlora_en_hi_bn_oversample_s42_20261201-030642_7c4d23
+  qwen3_4b_qlora_synth_s42: qwen3_4b_qlora_en_hi_bn_synth_s42_20261201-042412_cfc0b2
+  gemma3_4b_qlora_s42: gemma3_4b_qlora_en_hi_bn_s42_20261201-053727_e5529a
+  gemma3_4b_zeroshot: gemma3_4b_zeroshot_s42_20261201-053305_9070e8
+  # 2026-12-01 LoRA+ optimizer round (retry run; the killed attempt 904eb0 has no record and is not used)
+  qwen3_4b_qlora_loraplus_s42: qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-061910_69cf0d
+
+# Multi-model figures draw only these (one palette colour each; <= len(style.palette)). Tables, JSON and the
+# bootstrap cover every model above. Must include `primary` and every line_models entry.
+figure_models: [qwen3_8b_qlora_s42, qwen3_4b_qlora_s42, qwen3_4b_qlora_s43, qwen3_4b_qlora_s44, qwen3_4b_zeroshot,
+                muril_s43]
+
+primary: qwen3_8b_qlora_s42
+seed_group: [qwen3_4b_qlora_s42, qwen3_4b_qlora_s43, qwen3_4b_qlora_s44]
+row_compare:                        # row-level fixes / breaks of `new` relative to `old`
+  new: qwen3_8b_qlora_s42
+  old: qwen3_4b_qlora_s42
+line_models: [qwen3_8b_qlora_s42, qwen3_4b_qlora_s42, qwen3_4b_zeroshot, muril_s43]  # line charts (<= 4)
+
+# Section 10b: what changed from `ref` to `new` on the same rows (recall per class and language, confusion
+# counts, predicted-label counts, fixed/broken rows, prediction moves). One-change rounds vs their same-seed twin.
+shift_pairs:
+  - {title: "Round B1 class-weighted CE", new: qwen3_4b_qlora_cw_s42, ref: qwen3_4b_qlora_s42}
+  - {title: "Round B2 oversampled train", new: qwen3_4b_qlora_oversample_s42, ref: qwen3_4b_qlora_s42}
+  - {title: "Round L3 synthetic hi/bn train rows", new: qwen3_4b_qlora_synth_s42, ref: qwen3_4b_qlora_s42}
+  - {title: "LoRA+ optimizer", new: qwen3_4b_qlora_loraplus_s42, ref: qwen3_4b_qlora_s42}
+
+bootstrap:                          # paired, resampling BASE ids (en/hi/bn copies move together)
+  pairs:
+    - [qwen3_8b_qlora_s42, qwen3_4b_qlora_s42]
+    - [qwen3_8b_qlora_s42, muril_s43]
+    - [qwen3_8b_qlora_s42, qwen3_4b_zeroshot]
+    - [qwen3_4b_qlora_s42, muril_s43]
+    - [qwen3_4b_qlora_cw_s42, qwen3_4b_qlora_s42]
+    - [qwen3_4b_qlora_oversample_s42, qwen3_4b_qlora_s42]
+    - [qwen3_4b_qlora_synth_s42, qwen3_4b_qlora_s42]
+    - [gemma3_4b_qlora_s42, qwen3_4b_qlora_s42]
+    - [gemma3_4b_qlora_s42, qwen3_8b_qlora_s42]
+    - [gemma3_4b_zeroshot, qwen3_4b_zeroshot]
+    - [qwen3_4b_qlora_loraplus_s42, qwen3_4b_qlora_s42]
+  n_resamples: 5000
+  seed: 42
+  ci: 0.95
+
+length_bins_words: [0, 12, 16, 20, 25, 1000]       # English words of the base row, [lo, hi)
+confidence_bins: [0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0001]  # max class probability, [lo, hi)
+chrf:                               # round-trip chrF (en source vs IndicTrans2 back-translation)
+  max_order: 6
+  beta: 2.0
+  bins: [0, 40, 55, 70, 101]
+
+text_slices:                        # regex on the ENGLISH base text (case-insensitive); reported per model
+  conference_hashtag: "CFCC15|CCFC15|Journey2015|CSOTA|COP21"   # SemEval tweets from climate events
+against_markers:                    # pejorative English cues of dismissal; checked in the back-translation
+  [alarm, hoax, scare, scam, hysteri, myth, fraud, propaganda, denier, skeptic, sceptic, cult, junk]
+omission_ratio: 0.7                 # back-translation words / English words below this = content dropped
+
+dhoroni:
+  title_sample_per_label: 6         # random titles per Dhoroni label (seed = sample.seed), for label semantics
+  file: dev_dhoroni_bn.csv
+  predictions: dev_dhoroni_bn_predictions.csv
+  raw_table: data/external/dhoroni/extracted/dataset.csv   # read-only; titles and metadata only
+  raw_file_column: File
+  raw_id_prefix: "dhoroni:"         # dhoroni:<n> <- File 'ID-<n>.txt'
+  raw_columns: [Title, Target, Authority Involvement, Location]
+  length_bins_chars: [0, 1500, 2000, 3000, 5000, 100000]
+
+sample:                             # stratified error sample of the primary model, by (true, pred) cell
+  n: 30
+  min_per_cell: 3
+  seed: 42
+  annotations: ml_pipeline/error_analysis_annotations.csv   # hand-written categories (judgement, not labels)
+  categories:
+    - implicit stance
+    - sarcasm/irony
+    - topic drift
+    - hedged or neutral reporting
+    - possible gold-label noise
+    - translation artefact
+    - other
+
+outputs:
+  json: ml_pipeline/error_analysis.json
+  tables_md: ml_pipeline/error_analysis_tables.md
+  sample_csv: ml_pipeline/error_analysis_sample.csv
+  figures_dir: ml_pipeline/figures
+  figure_prefix: "13_"
+  dpi: 130
+
+style:                              # validated categorical order (dataviz reference palette, light mode)
+  palette: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
+  sequential: ["#ffffff", "#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
+  text: "#191919"
+  text_secondary: "#666666"
+  grid: "#e5e5e5"
+  surface: "#ffffff"
+  dark_cell_threshold: 0.55         # heatmap cells above this row share get light text
+  min_segment_label: 12             # stacked-bar segments below this count get no number
+  min_bin_n: 10                     # line/bar points from bins with fewer rows are not drawn (tables keep them)

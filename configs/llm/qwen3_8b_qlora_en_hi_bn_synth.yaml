@@ -1,0 +1,57 @@
+# Round L3 (cloud, Colab T4 fp16): qwen3_8b_qlora_en_hi_bn.yaml + the 600 synthetic native-style hi/bn comments.
+# Identical to qwen3_8b_qlora_en_hi_bn.yaml except synthetic_files (and seeds [42]: user decision 2026-11-30,
+# one seed per config). Run only if the 4B twin (qwen3_4b_qlora_en_hi_bn_synth.yaml) is accepted.
+# Qwen3-8B is a hybrid thinking model: prompts are rendered with enable_thinking=False. T4: float16 compute.
+# Train = 7,299 rows -> 457 optimizer steps (8B L1: 419); 5 selection-dev evals instead of 4.
+# Measured on CPU with the pinned tokenizer: synthetic rows add 138,120 prompt+answer tokens (+11.3% over
+# 1,221,398); 1 of 600 synthetic rows is cut at max_len_train 512 (longest core train example: 483 tokens).
+# UNVERIFIED: T4 memory/time with the longer synthetic rows (8B L1 s42: peak 7,143 MiB, 237 tok/s, 1.8 h).
+kind: llm-qlora
+model_name: Qwen/Qwen3-8B
+revision: b968826d9c46dd6066d109eabc6255188de91218   # Hub commit SHA; every from_pretrained loads this snapshot
+claim: "Climate change and global warming is a serious concern."
+labels: [FAVOUR, AGAINST, NONE]
+answers: {FAVOUR: FAVOUR, AGAINST: AGAINST, NONE: NONE}
+eot_token: "<|im_end|>"
+max_len_train: 512
+max_len_infer: 1280
+eval_batch_size: 4
+load_in_4bit: true
+bnb_quant_type: nf4
+bnb_double_quant: true
+compute_dtype: float16       # T4 (compute capability 7.5) has no bf16
+attn_implementation: sdpa
+train_langs: [en, hi, bn]
+dev_langs: [en, hi, bn]
+few_shot_per_class: 0
+seeds: [42]                  # single seed (user decision 2026-11-30)
+batch_size: 2
+grad_accum: 8                # effective batch 16 -> ceil(ceil(7299 / 2) / 8) = 457 optimizer steps per epoch
+length_bucket: 64            # sort each shuffled run of 64 rows by length before batching (less padding)
+lr: 2.0e-4
+epochs: 1
+warmup_ratio: 0.05
+weight_decay: 0.0
+max_grad_norm: 1.0
+eval_every: 105
+patience: 2
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+gradient_checkpointing: true
+kbit_prepare: false          # fp32 upcast of the 8B embeddings + lm_head would add ~5 GB (estimate); LoRA params stay fp32 and fp16 loss scaling is on
+peft_method: lora             # lora | dora (DoRA, ICML 2024; works on NF4) | pissa / pissa_niter_<n> (16-bit base only)
+label_head: full              # full | label_rows (LM head replaced by the 3 label-token rows; 3-way CE)
+label_head_trainable: false   # with label_rows: also train the 3-row head
+embed_on_cpu: false           # keep the input embedding (and a tied/replaced lm_head) on the CPU
+class_weighted: false
+oversample: false
+device: auto
+runs_dir: runs
+runs_log: ml_pipeline/runs.jsonl
+dhoroni_dev: data/processed/dev_dhoroni_bn.csv
+eval_dhoroni: true
+synthetic_files:             # round L3: TRAIN ONLY (never dev, early stopping, selection or few-shot);
+  - data/synthetic/synth_hi.csv  # 300 LLM-written hi comments, 100 per label (data/synthetic/README.md)
+  - data/synthetic/synth_bn.csv  # 300 LLM-written bn comments, 100 per label; cleaned with clean_text on load

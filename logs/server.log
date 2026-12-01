@@ -1,3 +1,14 @@
 Loading muril_en_hi_bn_s43_20261119-043226_33af8e on cpu ...
-Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2050.33it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  42%|████▏     | 84/201 [00:00<00:00, 836.39it/s]Loading weights:  84%|████████▎ | 168/201 [00:00<00:00, 521.76it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 661.57it/s]
 Serving on http://127.0.0.1:8000  (Ctrl+C to stop)
+127.0.0.1 - - [19/Nov/2026 14:33:53] "GET /api/info HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 14:33:53] "GET /api/info HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 14:33:54] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 14:33:54] "GET /api/info HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 14:33:54] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [19/Nov/2026 14:34:04] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 14:34:04] "GET /api/info HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 14:35:15] "POST /api/predict HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 14:36:14] "POST /api/predict HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 14:36:16] "POST /api/predict HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 14:36:20] "POST /api/predict HTTP/1.1" 200 -

@@ -90,6 +90,13 @@ class TrainConfig:
     device: str = "auto"
     runs_dir: str = "runs"
     runs_log: str = "ml_pipeline/runs.jsonl"
+    # Extra labelled files added to TRAIN only (e.g. data/synthetic/synth_hi.csv); project-relative
+    # paths, never a dev*/holdout*/test* file or directory (stance.split_files.assert_train_only).
+    extra_train: tuple[str, ...] = ()
+    # Score the Dhoroni Bengali proxy slice ONCE after training with the best checkpoint (reporting
+    # only; it never enters early stopping, selection or calibration fitting).
+    eval_dhoroni: bool = False
+    dhoroni_dev: str = "data/processed/dev_dhoroni_bn.csv"
 
 
 def _validate_train(cfg: TrainConfig) -> None:
@@ -112,6 +119,25 @@ def _validate_train(cfg: TrainConfig) -> None:
         raise ValueError(f"seeds must be a non-empty list of distinct ints, got {cfg.seeds}")
     if cfg.device not in ("auto", "cpu", "cuda") and not cfg.device.startswith("cuda:"):
         raise ValueError(f"device must be auto, cpu or cuda[:N], got {cfg.device!r}")
+    from stance.split_files import assert_eval_slice, assert_train_only  # lazy: split_files imports this module
+
+    if len(set(cfg.extra_train)) != len(cfg.extra_train):
+        raise ValueError(f"duplicate entries in extra_train {cfg.extra_train}")
+    for path in cfg.extra_train:
+        assert_train_only(path)
+    if cfg.eval_dhoroni:
+        if not cfg.dhoroni_dev:
+            raise ValueError("eval_dhoroni is true but dhoroni_dev names no file")
+        assert_eval_slice(cfg.dhoroni_dev)
+
+
+def _path_list(raw: object, key: str) -> tuple[str, ...]:
+    """A YAML list of paths as a tuple; a bare string is an error (it would split into characters)."""
+    if raw is None:
+        return ()
+    if not isinstance(raw, (list, tuple)):
+        raise ValueError(f"{key} must be a YAML list of paths, got {raw!r}")
+    return tuple(str(p) for p in raw)
 
 
 def load_train_config(path: Path, base: Config) -> TrainConfig:
@@ -149,6 +175,9 @@ def load_train_config(path: Path, base: Config) -> TrainConfig:
         device=str(merged["device"]),
         runs_dir=str(merged["runs_dir"]),
         runs_log=str(merged["runs_log"]),
+        extra_train=_path_list(merged["extra_train"], "extra_train"),
+        eval_dhoroni=bool(merged["eval_dhoroni"]),
+        dhoroni_dev=str(merged["dhoroni_dev"] or ""),
     )
     _validate_train(cfg)
     return cfg

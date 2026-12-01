@@ -1,0 +1,3 @@
+WARNING llm_eval: SMOKE RUN: --limit 30; its scores are not results
+INFO stance.llm.model: text_only: loaded Gemma3ForCausalLM from google/gemma-3-4b-it; 439 non-text checkpoint tensors left unloaded
+INFO llm_eval: gemma3_4b_zeroshot seed 42: dev Macro-F1 0.5905 {'bn': 0.5794, 'en': 0.6349, 'hi': 0.5167}, other slices {'dhoroni_bn': 0.3221}, label mass 1.000, truncated {'dev': 0, 'dhoroni_bn': 1} -> K:\NLP\runs\smoke\gemma3_4b_zeroshot_s42_20261201-053234_b83229

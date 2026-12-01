@@ -1,0 +1,28 @@
+# Row 3: few-shot Qwen3-4B-Instruct-2507, 1 TRAIN example per label (3 shots) as chat turns.
+# The seed picks the examples (from train rows in train_langs), so 3 seeds measure example variance.
+# UNVERIFIED until scripts/vram_probe.py has run on the RTX 4050: eval_batch_size, max_len_infer.
+kind: llm-fewshot
+model_name: Qwen/Qwen3-4B-Instruct-2507
+revision: cdbee75f17c01a7cc42f958dc650907174af0554   # Hub commit SHA; every from_pretrained loads this snapshot
+claim: "Climate change and global warming is a serious concern."
+labels: [FAVOUR, AGAINST, NONE]
+answers: {FAVOUR: FAVOUR, AGAINST: AGAINST, NONE: NONE}
+eot_token: "<|im_end|>"
+max_len_infer: 1280
+eval_batch_size: 4
+load_in_4bit: true
+bnb_quant_type: nf4
+bnb_double_quant: true
+compute_dtype: bfloat16
+attn_implementation: sdpa
+label_head: full              # full | label_rows (score with only the 3 label-token rows of the head)
+embed_on_cpu: false           # keep the input embedding (and a tied/replaced lm_head) on the CPU
+train_langs: [en, hi, bn]    # few-shot pool: English train rows and their IndicTrans2 copies
+dev_langs: [en, hi, bn]
+few_shot_per_class: 1
+seeds: [42, 43, 44]
+device: auto
+runs_dir: runs
+runs_log: ml_pipeline/runs.jsonl
+dhoroni_dev: data/processed/dev_dhoroni_bn.csv
+eval_dhoroni: true

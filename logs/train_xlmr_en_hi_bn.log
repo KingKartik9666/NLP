@@ -1,88 +1,0 @@
-INFO train_encoder: train rows per lang {'en': 2233, 'hi': 2233, 'bn': 2233}; dev rows per lang {'en': 185, 'hi': 185, 'bn': 185}
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
-Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights:   3%|▎         | 6/197 [00:00<00:07, 27.17it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 872.34it/s]
-[transformers] [1mXLMRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/xlm-roberta-base
-Key                         | Status     | 
-----------------------------+------------+-
-roberta.pooler.dense.bias   | UNEXPECTED | 
-lm_head.bias                | UNEXPECTED | 
-lm_head.dense.bias          | UNEXPECTED | 
-lm_head.dense.weight        | UNEXPECTED | 
-lm_head.layer_norm.bias     | UNEXPECTED | 
-roberta.pooler.dense.weight | UNEXPECTED | 
-lm_head.layer_norm.weight   | UNEXPECTED | 
-classifier.out_proj.weight  | MISSING    | 
-classifier.out_proj.bias    | MISSING    | 
-classifier.dense.weight     | MISSING    | 
-classifier.dense.bias       | MISSING    | 
-
-Notes:
-- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.03it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.03it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.02it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.02it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.15s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.16s/it]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.10it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.10it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.02it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.02it/s]
-INFO train_encoder: xlmr_en_hi_bn seed 42: best epoch 5, dev Macro-F1 0.6173 {'bn': 0.5867, 'en': 0.6387, 'hi': 0.6221}, peak GPU MiB 2680.4453125, 239s -> K:\NLP\runs\xlmr_en_hi_bn_s42_20261119-044432_3ba9ff
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
-Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights:   7%|▋         | 13/197 [00:00<00:01, 117.51it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 943.28it/s]
-[transformers] [1mXLMRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/xlm-roberta-base
-Key                         | Status     | 
-----------------------------+------------+-
-roberta.pooler.dense.bias   | UNEXPECTED | 
-lm_head.bias                | UNEXPECTED | 
-lm_head.dense.bias          | UNEXPECTED | 
-lm_head.dense.weight        | UNEXPECTED | 
-lm_head.layer_norm.bias     | UNEXPECTED | 
-roberta.pooler.dense.weight | UNEXPECTED | 
-lm_head.layer_norm.weight   | UNEXPECTED | 
-classifier.out_proj.weight  | MISSING    | 
-classifier.out_proj.bias    | MISSING    | 
-classifier.dense.weight     | MISSING    | 
-classifier.dense.bias       | MISSING    | 
-
-Notes:
-- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.12it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.12it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.05it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.05it/s]
-INFO train_encoder: xlmr_en_hi_bn seed 43: best epoch 2, dev Macro-F1 0.6436 {'bn': 0.5329, 'en': 0.6939, 'hi': 0.6855}, peak GPU MiB 2682.46875, 188s -> K:\NLP\runs\xlmr_en_hi_bn_s43_20261119-044830_eab090
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
-INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
-Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights:   7%|▋         | 14/197 [00:00<00:01, 109.08it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 993.51it/s]
-[transformers] [1mXLMRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/xlm-roberta-base
-Key                         | Status     | 
-----------------------------+------------+-
-roberta.pooler.dense.bias   | UNEXPECTED | 
-lm_head.bias                | UNEXPECTED | 
-lm_head.dense.bias          | UNEXPECTED | 
-lm_head.dense.weight        | UNEXPECTED | 
-lm_head.layer_norm.bias     | UNEXPECTED | 
-roberta.pooler.dense.weight | UNEXPECTED | 
-lm_head.layer_norm.weight   | UNEXPECTED | 
-classifier.out_proj.weight  | MISSING    | 
-classifier.out_proj.bias    | MISSING    | 
-classifier.dense.weight     | MISSING    | 
-classifier.dense.bias       | MISSING    | 
-
-Notes:
-- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.20it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.20it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.10s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.10s/it]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.23it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.23it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.10it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.10it/s]
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.23it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.23it/s]
-INFO train_encoder: xlmr_en_hi_bn seed 44: best epoch 5, dev Macro-F1 0.6435 {'bn': 0.5884, 'en': 0.6794, 'hi': 0.6573}, peak GPU MiB 2680.8359375, 236s -> K:\NLP\runs\xlmr_en_hi_bn_s44_20261119-045138_329ba3

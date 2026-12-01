@@ -1,0 +1,28 @@
+{
+  "inputs": "data/processed/test_inputs.csv",
+  "output": "predictions/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061_submission_bn.csv",
+  "predictions": "predictions/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061_test.csv",
+  "profile": "local",
+  "lang": "bn",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "n_expected": 500,
+  "n_rows": 500,
+  "matched_by": "id",
+  "rows_per_lang": {
+    "bn": 500
+  },
+  "labels": {
+    "FAVOUR": 183,
+    "AGAINST": 157,
+    "NONE": 160
+  },
+  "labels_per_lang": {
+    "bn": {
+      "FAVOUR": 183,
+      "AGAINST": 157,
+      "NONE": 160
+    }
+  }
+}

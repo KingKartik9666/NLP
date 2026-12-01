@@ -1,0 +1,16 @@
+# Re-scoring a saved LLM run on the dev slices (scripts/rescore_llm_dev.py, src/stance/llm/rescore.py).
+# The re-score is compared with the run's own saved predictions (same ids, same gold labels).
+# A re-score is a reproduction CHECK, not a result: its record (kind 'rescore') has no 'dev' block,
+# no run_dir, no config_id and no top-level seed, so results tables and selection ignore it.
+
+# Reproduction criteria, applied to the selection dev slice only (Dhoroni is reported, not judged).
+# Proposed 2026-11-30 (to be confirmed by the user): a local re-score "reproduces" the run when at
+# most 1% of dev labels flip and the overall dev Macro-F1 moves by at most 0.01. 0.01 is below the
+# measured single-run seed-noise difference (0.014 = sqrt(2) x Qwen3-4B L1 seed sd 0.0101), so a
+# passing re-score cannot change an accept/reject decision made on the logged score.
+min_label_agreement: 0.99
+max_abs_macro_f1_delta: 0.01
+
+dir_prefix: rescore_                     # outputs go to runs/<run_id>/<dir_prefix><tag>/
+runs_log: ml_pipeline/runs.jsonl         # one kind='rescore' record per full re-score
+smoke_runs_log: ml_pipeline/runs_smoke.jsonl   # --limit re-scores (a few rows per slice) go here

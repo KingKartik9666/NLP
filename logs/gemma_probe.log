@@ -1,0 +1,52 @@
+{
+  "config": "gemma3_4b_qlora_en_hi_bn",
+  "model": "google/gemma-3-4b-it",
+  "device": "cuda",
+  "seed": 42,
+  "steps_requested": 10,
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "total_mib": 6140.5
+  },
+  "load": {
+    "seconds": 12.0,
+    "peak_gpu_mib": 2975.2,
+    "peak_gpu_reserved_mib": 3034.0,
+    "trainable_params": 29802496
+  },
+  "train": {
+    "steps": 10,
+    "seconds": 51.22,
+    "seconds_per_step": 5.122,
+    "tokens_per_s": 385.2,
+    "peak_gpu_mib": 3549.9,
+    "peak_gpu_reserved_mib": 3694.0
+  },
+  "worst": {
+    "tokens_per_row": 224,
+    "rows": 2,
+    "peak_gpu_mib": 3446.7,
+    "peak_gpu_reserved_mib": 3744.0
+  },
+  "infer": {
+    "prompt_tokens": 1280,
+    "batch": 2,
+    "peak_gpu_mib": 3438.0,
+    "peak_gpu_reserved_mib": 3994.0
+  },
+  "dev": {
+    "rows": 20,
+    "seconds_per_row": 0.0938,
+    "peak_gpu_mib": 3118.4,
+    "peak_gpu_reserved_mib": 3994.0
+  },
+  "estimate": {
+    "train_rows": 6699,
+    "steps_per_epoch": 419,
+    "seconds_per_epoch_train": 2146,
+    "seconds_per_dev_eval": 52,
+    "evals_per_epoch": 3.99,
+    "seconds_per_run_max": 2354,
+    "note": "train timing uses random rows; early stopping can end a run sooner"
+  }
+}

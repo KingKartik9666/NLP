@@ -1,0 +1,355 @@
+# Hosted app: Render front-end + Modal GPU backend
+
+The graded artefact is the **labels file** this app returns for the teacher's `id,text` CSV
+(about 1,000 rows, Hindi + Bengali). The app serves the deployed run
+`qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061` (Qwen3-8B QLoRA, raw argmax, dev Macro-F1 0.7591)
+with the run's own scoring stack on a Modal T4: the same prompt, `clean_text`, script language tagging,
+truncation at 1,280 prompt tokens, first-token verbalizer, NF4 + float16 compute, batch 4, raw argmax.
+Nothing here is installed, uploaded or deployed yet: every step below is yours to run.
+
+```
+browser (Render static site: deploy/web)          Modal app "indic-climate-stance" (deploy/modal_app.py)
+  index.html + app.js --POST /jobs (CSV)-->  api (CPU, 1 container): validate CSV, rate limit, spawn job
+                      <--202 {job_id}-----        job id = 256-bit random token (not Modal's call id)
+                      --GET /jobs/<id>--->   status from the jobs Dict + FunctionCall.get(timeout=0)
+                      --GET .../labels.csv   result read from the jobs Dict (deleted after 24 h)
+                      --DELETE /jobs/<id>    delete now (cancels a running job)
+                                             Scorer (T4, max 1 container): base model (HF Volume) +
+                                             adapter (run Volume), loaded once per container; writes
+                                             progress + result to the Dict; scales to zero when idle
+                                             sweep_jobs (CPU, hourly): deletes expired Dict entries
+```
+
+## Files
+
+| File | What it is |
+|---|---|
+| `deploy/config.yaml` | every setting: run id + adapter sha256, GPU, timeouts, caps, retention, CORS origins, prices |
+| `deploy/modal_app.py` | Modal glue: images, Volumes, `download_base`, `Scorer` (GPU), `api` (HTTP), `sweep_jobs` |
+| `deploy/engine.py` | model side: run checks, loading, scoring, `rescore_dev` (reuses `scripts/predict_llm.py`, `scripts/rescore_llm_dev.py`, `stance.llm.*`) |
+| `src/stance/serve.py`, `serve_api.py`, `serve_config.py` | upload validation, output files, job ids and retention, HTTP routes, settings (CPU-tested) |
+| `deploy/web/` | the static page (`index.html`, `app.js`, `style.css`, `config.js`, `build.sh`) |
+| `deploy/render.yaml` | Render Blueprint for the static site (with security headers) |
+| `deploy/requirements-modal.txt`, `requirements-web.txt` | pinned packages of the two Modal images (not the project venv) |
+| `deploy/requirements-cli.txt` | your separate local venv for the `modal` CLI |
+| `deploy/preflight.py` | CPU checks of the local run + cost estimate (project venv) |
+| `deploy/rescore_remote.py` | runs `rescore_dev` on the deployed app; judges reproduction in the cloud AND locally |
+| `deploy/make_smoke_csv.py` | builds `deploy/examples/smoke_dev*.csv` from OUR dev rows (never test or gold data) |
+| `deploy/examples/smoke_dev.csv` | public smoke file: 12 of our dev rows (4 sentences x en/hi/bn) + 1 synthetic empty row |
+| `deploy/check_smoke.py` | checks the labels file the app returns for the smoke file |
+
+## What the app does with a file
+
+- **Format.** A UTF-8 CSV; a byte-order mark is fine (Excel's "CSV UTF-8"), CRLF line ends are fine,
+  blank lines are skipped. UTF-16, other encodings and files with NUL bytes (e.g. an `.xlsx`) are refused
+  with a hint. The `id` and `text` columns are found case-insensitively; **all other columns are ignored**
+  (a gold `label` column is dropped before anything else happens).
+- **Strict rows.** Every row must have as many fields as the header. A text with an unquoted comma or line
+  break is refused with its line number, instead of silently shifting text into the id column (plain
+  `pandas.read_csv` does that shift; see `tests/test_serve.py::test_misaligned_row_never_reaches_the_id_column`).
+- **Caps** (`limits` in `config.yaml`): 1,500 rows and 8 MiB per file; 4 new files per hour and 12 per
+  24 hours for all users together. Bad files cost no GPU time: they are refused before a job starts.
+- **Ids** must be non-blank after stripping spaces (else refused, naming the row). **Ids may repeat**
+  (`input.on_duplicate_ids: warn`, the default): the teacher's file can hold the Hindi and the Bengali
+  comments in one upload, both numbered 1..500, and it is never refused for that. Every output then keeps
+  the input row order (labels row k = input row k), and the upload reply, the page and the finished job's
+  summary say "N ids repeat; output keeps your row order" plus how many rows share an id. Scores are
+  placed back by position, never by id, so repeated ids cannot mix up rows. A `lang` column is still not
+  read (the language is detected from the script). `input.on_duplicate_ids: refuse` restores the old
+  behaviour (400 with how to make the ids unique: two files, or `hi_1` / `bn_1`); the page text follows
+  the setting via `/info`.
+- **Cleaning and language.** Each text is cleaned with `stance.normalize.clean_text` and tagged by script
+  (Devanagari -> hi, Bengali -> bn, else `und`), exactly as `scripts/predict_llm.py` does for an id,text
+  file. The language is for reporting only; the prompt never sees it.
+- **Empty text** (empty after cleaning): not scored, labelled `NONE` (`input.empty_text_label`: an empty
+  comment states no stance), flagged `empty_text=True` in the details file and counted on the page.
+- **Scoring.** Every other row with the run's prompt and settings; a comment longer than the 1,280-token
+  prompt budget is cut from the end and flagged `truncated=True`.
+- **Outputs.** `labels.csv` = `id,label` (`output.header`), one row per input row in the input order, and
+  `details.csv` with `row, id, label, lang, lang_source, p_FAVOUR, p_AGAINST, p_NONE, label_mass, truncated,
+  empty_text`, also one row per input row in input order (`row` = 1-based position of the comment among
+  the file's data rows; header and blank lines not counted). To check a downloaded labels file against the
+  uploaded file (by id, or by row order when ids repeat; never reads a label column of the upload):
+
+  ```powershell
+  k:\NLP\.venv\Scripts\python.exe -X utf8 scripts\validate_submission.py --profile app `
+      --inputs <uploaded file>.csv --output <downloaded labels>.csv --predictions <downloaded details>.csv
+  ```
+
+  With repeated ids it prints `rows matched by: row order`; `--predictions` (the details file) is the check
+  that catches the Hindi and Bengali halves swapped, since their ids are the same.
+- **CSV injection.** An id that starts with `=`, `+`, `-`, `@`, tab or CR and is not a plain number is
+  written as `'<id>` (OWASP), so a spreadsheet shows it as text. The page shows how many ids this changed
+  (normally 0); `output.escape_formula_ids: false` turns it off if the teacher's ids need it.
+- **Retention.** Results live in the `stance-jobs` Modal Dict for `jobs.retention_hours` (24 h), then they
+  are deleted (on the next read, and by the hourly `sweep_jobs`). The page has a "Delete this job and its
+  results now" button (it also cancels a job that is still running).
+
+## Before you start
+
+- **Test-set rule.** Never upload `data/processed/test_inputs.csv`, the AISoMe test comments or any gold
+  file to the app yourselves: predicting them is the single Gate C test prediction and needs your explicit
+  yes plus the `Override: final test` line in PIPELINE.md. The teacher's file reaches the app only when the
+  teacher uploads it. Smoke-test only with `deploy/examples/smoke_dev.csv`.
+- **Uploads need your explicit yes** (project rule): step 3 uploads our adapter (our own artefact,
+  174.7 MB, no data) and step 4 makes Modal download the public base model.
+- **No keys in chat or files.** Log in with Modal's own browser flow (`modal setup`); Render uses your
+  GitHub login. Never paste a Modal token or an access key into Claude or into a committed file.
+- Run the CPU preflight first (project venv, no GPU, no network):
+
+  ```powershell
+  $env:CUDA_VISIBLE_DEVICES=""; $env:HF_HUB_OFFLINE="1"
+  k:\NLP\.venv\Scripts\python.exe -X utf8 deploy\preflight.py
+  ```
+
+  It checks the run files, the adapter sha256, prompt_sha, model revision, dev fingerprint and that the
+  saved dev predictions reproduce 0.7591, then prints the cost estimate and the upload commands.
+
+## Step by step
+
+Use **PowerShell** from `k:\NLP` for the `modal` commands (Git Bash rewrites arguments that start with `/`,
+such as the Volume paths below).
+
+1. **Modal account.** Sign up at https://modal.com (Starter plan: $30 of free credits per month).
+2. **Modal CLI in a separate venv** (outside the repo, never the project venv):
+
+   ```powershell
+   py -3.11 -m venv $env:USERPROFILE\modal-venv
+   & $env:USERPROFILE\modal-venv\Scripts\Activate.ps1
+   pip install -r deploy\requirements-cli.txt
+   modal setup        # opens Modal's login in the browser; if it fails: python -m modal setup
+   modal --version    # note the version for PIPELINE.md
+   ```
+
+3. **Create the Volumes and upload the run files** (only after your explicit yes):
+
+   ```powershell
+   modal volume create stance-run
+   modal volume create stance-hf-cache
+   ```
+
+   Then run the five `modal volume put stance-run runs/<run_id>/<file> /<run_id>/<file>` lines that
+   `deploy\preflight.py` prints (adapter config + weights, `llm_config.yaml`, `run.json`,
+   `dev_predictions.csv`; usage `modal volume put VOLUME_NAME LOCAL_PATH [REMOTE_PATH]`). Check with
+   `modal volume ls stance-run /qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061`.
+   The GPU container refuses to start if a file is missing or the adapter's sha256 differs from `config.yaml`.
+4. **Cache the base model** (only after your explicit yes): Modal downloads Qwen/Qwen3-8B at the run's pinned
+   revision `b968826d...` from the Hugging Face Hub into the `stance-hf-cache` Volume (about 16 GB: 8.2B BF16
+   parameters per https://huggingface.co/Qwen/Qwen3-8B; the function prints the exact byte count; CPU only,
+   up to 60 min):
+
+   ```powershell
+   modal run deploy/modal_app.py::download_base
+   ```
+
+5. **Deploy** (the first build installs the pinned torch 2.14.1+cu130 stack and takes several minutes):
+
+   ```powershell
+   modal deploy deploy/modal_app.py
+   ```
+
+   Note the URL of the `api` web function (form `https://<workspace>--indic-climate-stance-api.modal.run`;
+   copy the one `modal deploy` prints). Check it: open `<api URL>/info` in a browser (`"run_ready": true`).
+6. **Reproduction check before sharing anything** (uses only OUR dev rows, already inside the image):
+
+   ```powershell
+   python deploy\rescore_remote.py
+   ```
+
+   It scores the 555 dev rows (en + IndicTrans2 hi/bn) **through the same upload path the teacher's file
+   takes** on the deployed T4 and compares with the run's saved `dev_predictions.csv`. Criteria
+   (`configs/rescore.yaml`): label agreement >= 0.99 and |dev Macro-F1 delta| <= 0.01, judged twice: in the
+   container and again locally from the returned rows. Expect `REPRODUCED` and exit code 0. Four dev rows
+   (2 hi, 2 bn: an untranslated `@mention`) are changed by `clean_text` on this path, so a tiny difference
+   is possible. Exit code 1 = not reproduced: **do not share the URL**. The report lands in
+   `runs/<run_id>/rescore_modal/`; it also gives `model_load_s` (cold start) and the measured tokens/s, which
+   replace the estimates below. To log it as a `kind='rescore'` record, re-run with `--append-log` **after the
+   local GPU queue has finished** (it appends one line to `ml_pipeline/runs.jsonl`).
+7. **Render static site.** `git remote -v` shows `origin https://github.com/KingKartik9666/NLP.git`, so Render
+   can build from GitHub. Commit and push at least `deploy/web/` and `deploy/render.yaml` yourself (Render
+   builds only from the pushed repo; Modal deploys from your local files). Then either
+   - **New > Blueprint**, pick the repo, **Blueprint Path** `deploy/render.yaml` (also sets the security
+     headers), or
+   - **New > Static Site**: Root Directory `deploy/web`, Build Command `sh build.sh`, Publish Directory
+     `public` (then add the headers from `render.yaml` under the site's Headers settings).
+
+   Tell the page where the API is (preferred: the environment variable, so the api URL is not committed):
+   - set the environment variable `STANCE_API_URL` to the api URL on the site (Render passes it to the
+     build; `build.sh` checks it is `https://...modal.run` and writes `config.js`) and redeploy; open
+     `<site>/config.js` to confirm; or, only if that fails,
+   - edit `deploy/web/config.js` (`window.STANCE_API_URL = "<api URL>";`), commit, push.
+
+   Either way the live site serves the api URL in `/config.js` to every visitor, so keeping it out of the
+   repo does not hide it: the access key (step 9) is what keeps strangers out.
+8. **Allow the site's origin.** Put the exact site URL (e.g. `https://indic-climate-stance.onrender.com`,
+   no trailing slash) into `web.allowed_origins` in `deploy/config.yaml`, then `modal deploy
+   deploy/modal_app.py` again. Without this the browser blocks every call (CORS).
+9. **Turn on the shared access key (required before anyone but you has the URL).** The rate caps count
+   all users together, so without a key anyone who finds the URL (it is in the site's `/config.js`) can use
+   up the day's 12 uploads with tiny files and the teacher then gets 429 for up to 24 hours.
+   - Generate a key locally: `python -c "import secrets; print(secrets.token_urlsafe(24))"`.
+   - Modal dashboard > Secrets > new custom secret, name `stance-access-key`, key `STANCE_ACCESS_KEY`, value
+     = the key (the dashboard keeps it out of shell history). Never commit it or paste it into chat.
+   - Set `modal.access_key_secret: stance-access-key` in `deploy/config.yaml`, then
+     `modal deploy deploy/modal_app.py` again. `<api URL>/info` now shows `"requires_key": true`, the page
+     shows an access-key field, and uploads or job calls without the key get 401. `deploy\preflight.py` prints a WARNING
+     while the setting is still `null`.
+10. **Smoke test end to end** (with the key). Open the site, upload `deploy/examples/smoke_dev.csv`, wait for
+   "Done", download the labels, then:
+
+   ```powershell
+   k:\NLP\.venv\Scripts\python.exe -X utf8 deploy\check_smoke.py $env:USERPROFILE\Downloads\smoke_dev_labels.csv
+   ```
+
+   Expect `smoke check: OK` (header `id,label`, same ids in the same order, each label equal to the run's
+   saved dev prediction, the empty row `NONE`). Also upload a broken file (rename the `text` column) and check
+   the page shows a readable error, and try the delete button.
+11. **Share** the site URL with the teacher, and send the access key in a separate message. Tell the teacher:
+    "Upload one CSV with an `id` and a `text` column (other columns, e.g. your gold labels, are ignored).
+    Hindi and Bengali comments may be in the same file even if both are numbered 1..500; the page then says
+    how many ids repeat. The labels file keeps your row order: its row k is the label of your row k, so
+    compare by position and do not sort either file first. The details file adds `row` and the detected
+    `lang`."
+    Before a grading session you can warm the GPU by
+    uploading the smoke file a few minutes earlier (the container stays up 5 minutes after the last job).
+    **Your uploads count too:** smoke tests, warm-ups and the teacher's files share the same 4 per hour and
+    12 per 24 hours (refused files do not count). Keep your own uploads well under the caps on grading day,
+    so the teacher has room for several submissions.
+
+**Locked out (429 although the key is on, e.g. after many smoke tests)?** Either clear only the
+rate-limit history, from the Modal CLI venv under your own Modal login (job results are kept):
+
+```powershell
+python -c "import modal; modal.Dict.from_name('stance-jobs').pop('submissions', None)"
+```
+
+or raise `limits.max_jobs_per_day` / `max_jobs_per_hour` in `deploy/config.yaml` (check the worst-case cost
+that `deploy\preflight.py` prints) and `modal deploy deploy/modal_app.py` again. Do not clear the whole
+Dict: that also deletes job results.
+
+To stop everything: `modal app stop indic-climate-stance`. Logs: `modal app logs indic-climate-stance`
+(our code logs counts only).
+
+## Cost estimate (Modal T4)
+
+Prices: https://modal.com/pricing, checked 2026-12-01: T4 $0.000164/s, CPU $0.0000131 per physical core
+(= 2 vCPU) per second, memory $0.00000222 per GiB-second; Starter credit $30/month. The GPU container
+requests 2 cores and 16 GiB, so a running container costs $0.000226/s ($0.81/hour); `max_gpu_containers: 1`
+caps it there.
+
+Throughput, a LOWER BOUND from the deployed run's own Colab T4 log (`runs/<run_id>/run.json`): scoring time
+= `wall_time_s` 6,456.78 - `train_time_s` 5,147.66 = 1,309.12 s (this also contains model loading and adapter
+saves); prompt tokens scored in that time = `evals` 4 x 99,408 (dev) + 595,930 (`dev_slices.dhoroni_bn`),
+counted with the run's saved tokenizer by `deploy/preflight.py`. Rate >= 759.0 prompt tokens/s. (For
+reference only: the local RTX 4050 re-score measured 657.3 tokens/s, `runs.jsonl` kind='rescore', with
+different memory settings; it is not used here.)
+
+| 1,000-row job (all from `deploy/preflight.py`) | scoring | billed incl. 300 s idle window | cost |
+|---|---|---|---|
+| dev-like comments (179.1 prompt tokens/row incl. the instruction), warm | <= 236 s | ~536 s | ~$0.12 |
+| same, cold start (300 s load: **assumed, not measured**) | <= 236 s | ~836 s | ~$0.19 |
+| worst case: every comment cut at 1,280 tokens, cold | <= 1,687 s | ~2,287 s | ~$0.52 |
+
+So the $30 monthly credit covers roughly 58 (worst case) to 248 (warm, dev-like) such jobs, plus the one-off
+image build, the base-model download and the dev re-score (555 rows, 99,408 prompt tokens, <= 131 s of
+scoring + one model load). Replace the assumed 300 s load with `model_load_s` from step 6 and the rate with
+its measured tokens/s before quoting a number. Volume storage is not included here (see the pricing page).
+
+**Worst case under the caps** (`deploy/preflight.py`): 12 jobs/day, each 1,500 rows x 1,280 tokens plus a
+cold start, keeps the T4 busy <= 9.5 h/day = <= $7.73/day, so sustained abuse could use the $30 credit in
+about 3.9 days. Watch the Modal dashboard; `modal app stop indic-climate-stance` ends it at once.
+
+## Abuse and privacy
+
+- The API is a **public URL**: until the access key of step 9 is on, anyone who finds it can submit files.
+  What bounds the damage: 1,500 rows and
+  8 MiB per file, 4 files per hour and 12 per day across all users (`limits`), exact even under concurrent
+  uploads (one API container + a lock), one GPU container at a time, one job at a time per GPU container,
+  90-minute job timeout, scale to zero after 5 idle minutes, and the delete button cancels a running job.
+- CORS allows only the Render origin, which stops other websites from using a visitor's browser against the
+  API. It does **not** stop scripts (curl) from calling the API directly.
+- **Shared access key: required before the URL is shared** (step 9). The caps above count all users
+  together, so without the key a stranger with the URL can use up the day's uploads and lock the teacher out
+  for up to 24 hours. With `modal.access_key_secret: stance-access-key`, uploading, job status, downloads and
+  delete need the `X-Access-Key` header (compared in constant time; otherwise 401); `/info` and the health
+  check stay open. The page shows an access-key field. Give the key to the
+  teacher separately from the URL. Never commit it or paste it into chat. Lock-out recovery: see step 11.
+- **Job ids** are 256-bit random tokens from Python's `secrets` (43 URL-safe characters), not Modal's call
+  ids, so results cannot be found by guessing or counting. The id is in the page address (`#job=...`, a
+  fragment browsers do not send to servers; the page sends no Referer). Anyone given that link can download
+  the results until they are deleted.
+- **What is stored where.** Results (ids, labels, probabilities; no comment text) and progress: the
+  `stance-jobs` Modal Dict, deleted after 24 h (Dict entries also expire after 7 days without use). The
+  job's input (ids + cleaned comments) is passed to the GPU job by Modal's job system; how long Modal keeps
+  function inputs after a job ends is not documented on the pages checked, so treat it as held by Modal.
+  The job's own return value holds counts only (Modal keeps it up to 7 days). Our code writes no comment
+  text to a Volume or a log; a failing job reports only the exception type to the page (the traceback stays
+  in the Modal logs, kept 1 day on Starter).
+- The files the page downloads come from `fetch` + `Blob`; nothing from the server is inserted as HTML
+  (`textContent` only). The page loads no third-party scripts, styles or fonts; the CSP allows scripts only
+  from the site itself and network calls only to `*.modal.run`.
+
+## Troubleshooting
+
+| Symptom | Cause / fix |
+|---|---|
+| page says "not connected to a model server" | `config.js` has no URL: step 7 |
+| browser console shows a CORS error | `web.allowed_origins` does not equal the site URL exactly: step 8, redeploy |
+| "Waiting for the GPU" for several minutes | cold start (model load); later jobs within 5 minutes start at once |
+| job failed: run files missing / sha256 | step 3 incomplete or a different adapter uploaded |
+| job failed: time limit | file too long for 90 minutes; split it |
+| 429 | rate limit (`limits` in `config.yaml`, all users together); "Locked out" after step 11 clears it; raise caps only with care for credits |
+| "N ids repeat; output keeps your row order" | not an error: ids repeat in one file (e.g. Hindi and Bengali both numbered 1..500). Match labels to comments by row position, not by id; `details.csv` has `row` and `lang` |
+| "N duplicate ids" (400) | only with `input.on_duplicate_ids: refuse`: upload two files, prefix the ids (`hi_1`, `bn_1`), or set it back to `warn` and redeploy |
+| 410 / "results were deleted" | older than `jobs.retention_hours`, or deleted with the button: upload again |
+| "Line N has K fields" | a text with a comma or line break is not quoted: re-save from a spreadsheet as CSV UTF-8 |
+| the teacher's columns are named differently | change `input.id_column` / `input.text_column`, redeploy |
+| the teacher needs another header | change `output.header`, redeploy |
+| `modal` warns that the local Python differs from the image's 3.13 | harmless here (calls pass only strings, dicts and lists); or make the CLI venv with Python 3.13 |
+
+## Official documentation behind each API used (checked 2026-12-01)
+
+Modal:
+- Job queue pattern (`Function.spawn` + `call.object_id`, `modal.FunctionCall.from_id(...).get(timeout=0)`
+  raising `TimeoutError` while running, results kept up to 7 days, then `OutputExpiredError`; served with
+  `@modal.asgi_app`): https://modal.com/docs/guide/job-queue
+- `FunctionCall.from_id`, `get(timeout=...)`, `cancel(terminate_containers=False)`:
+  https://modal.com/docs/reference/modal.FunctionCall
+- Exceptions (`modal.exception.TimeoutError` is not the builtin; `FunctionTimeoutError` and
+  `OutputExpiredError` subclass it; `NotFoundError`, `Error`): https://modal.com/docs/sdk/py/latest/exception.md
+- `App.function` / `App.cls` keywords (`gpu`, `volumes`, `secrets`, `cpu`, `memory`, `timeout`,
+  `startup_timeout`, `scaledown_window`, `max_containers`, `min_containers`, `schedule` on functions only):
+  https://modal.com/docs/sdk/py/latest/App.md
+- `Image.debian_slim(python_version=...)`, `pip_install(..., index_url=...)`, `pip_install_from_requirements`,
+  `add_local_dir(..., ignore=...)`, `add_local_file` (copy=False: added at container start), `env`:
+  https://modal.com/docs/sdk/py/latest/Image.md and https://modal.com/docs/guide/images
+- `@modal.asgi_app()` under `@app.function()`, with `@modal.concurrent(max_inputs=...)` between them; request
+  bodies up to 4 GiB: https://modal.com/docs/guide/webhooks, https://modal.com/docs/sdk/py/latest/asgi_app.md,
+  https://modal.com/docs/sdk/py/latest/concurrent.md
+- Web request limit 150 s, then a 303 redirect that does not work with CORS (hence the job API):
+  https://modal.com/docs/guide/webhook-timeouts.md
+- `modal.Cls.from_name(app, "Scorer")` then `Scorer().method.remote(...)`: https://modal.com/docs/sdk/py/latest/Cls.md
+- `modal.current_function_call_id()` (not used now; job ids are ours): https://modal.com/docs/sdk/py/latest/current_function_call_id.md
+- `modal.Dict.from_name(..., create_if_missing=True)`, `get` / `put` / `pop(key, default)` / `items`, `.aio`
+  variants, 100 MiB per object, entries expire after 7 days without reads or writes:
+  https://modal.com/docs/reference/modal.Dict and https://modal.com/docs/guide/dicts.md
+- `modal.Period(minutes=...)` schedules (active once deployed): https://modal.com/docs/sdk/py/latest/Period.md,
+  https://modal.com/docs/guide/cron.md
+- `gpu="T4"` is a supported type: https://modal.com/docs/guide/gpu.md; host driver 610.57.04 with CUDA 13.3
+  (so the cu130 torch wheel runs): https://modal.com/docs/guide/cuda.md
+- Timeouts (default 300 s, 1 s .. 24 h, `startup_timeout`, `FunctionTimeoutError`):
+  https://modal.com/docs/guide/timeouts.md; `scaledown_window` 2 s .. 20 min, default 60 s:
+  https://modal.com/docs/guide/cold-start
+- Volumes (`Volume.from_name`, mounting, `commit()`): https://modal.com/docs/guide/volumes.md;
+  CLI `modal volume create NAME`, `modal volume put VOLUME_NAME LOCAL_PATH [REMOTE_PATH]`, `modal volume ls`:
+  https://modal.com/docs/reference/cli/volume.md
+- Prices and Starter limits ($30/month, 10 GPU concurrency, 5 deployed crons, 1-day logs):
+  https://modal.com/pricing
+
+Render:
+- Static sites are free: https://render.com/docs/static-sites
+- Blueprint fields `type: web` + `runtime: static`, `rootDir`, `buildCommand`, `staticPublishPath` (relative to
+  `rootDir`), `headers` (`path`/`name`/`value`), `envVars` with `sync: false`: https://render.com/docs/blueprint-spec
+- New > Blueprint with a custom **Blueprint Path**: https://render.com/docs/infrastructure-as-code
+- Header path patterns (`/*`): https://render.com/docs/static-site-headers
+- Environment variables are available to a static site's build: https://render.com/docs/deploy-create-react-app

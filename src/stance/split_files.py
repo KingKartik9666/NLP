@@ -1,4 +1,4 @@
-"""Read labelled train/dev split files and their machine-translated copies for baselines.
+"""Read labelled train/dev split files, their machine-translated copies and train-only extra files.
 
 Text is used exactly as stored in data/processed (already cleaned by stance.normalize.clean_text);
 nothing here re-normalizes. Holdout and test files are refused outright: step 14 has its own
@@ -8,14 +8,20 @@ guarded loader (stance.split.load_split_frame + guard.final_test).
 from __future__ import annotations
 
 import hashlib
+import json
+import logging
+from collections.abc import Sequence
 from pathlib import Path
 
 import pandas as pd
 
-from stance.config import Config
+from stance.config import TRAIN_LANGS, Config
 from stance.labels import canonical
 
 FORBIDDEN_PREFIXES = ("holdout", "test")
+# Extra TRAIN files must not come from any evaluation split or directory.
+TRAIN_ONLY_FORBIDDEN = ("dev", "holdout", "test")
+TEST_DIRS = ("aisome2026_test",)
 OUT_COLUMNS = ["id", "text", "label", "lang"]
 
 
@@ -26,8 +32,36 @@ def assert_allowed(path: Path) -> None:
         raise PermissionError(f"{path}: holdout/test files are not read outside step 14")
 
 
+def assert_eval_slice(path: str | Path) -> None:
+    """Raise PermissionError for a reporting slice that is a holdout*/test* file or in the AISoMe test dir."""
+    assert_allowed(path)
+    if {x.lower() for x in Path(path).parts} & set(TEST_DIRS):
+        raise PermissionError(f"{path}: test-set files are never scored as a dev slice")
+
+
+def assert_train_only(path: str | Path) -> None:
+    """Raise PermissionError unless `path` may feed TRAINING (config key extra_train).
+
+    Every component of the path as written (directories and file name, case-insensitive; drive and
+    root excluded) is checked: none may start with dev/holdout/test, have a stem ending in '_test',
+    or be the AISoMe test directory. Write project-relative paths: an absolute path is checked
+    component by component as well, so it is refused if any parent directory looks like an eval split.
+    """
+    p = Path(path)
+    for part in (x.lower() for x in p.parts if x != p.anchor):
+        if part.startswith(TRAIN_ONLY_FORBIDDEN) or Path(part).stem.endswith("_test") or part in TEST_DIRS:
+            raise PermissionError(
+                f"{path}: '{part}' names an evaluation split/directory; extra_train takes train-only files")
+
+
 def file_sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def frame_fingerprint(df: pd.DataFrame) -> str:
+    """sha256 over sorted (id, lang, label, text) rows: exactly which data a run saw (order-free)."""
+    rows = sorted(zip(df["id"].astype(str), df["lang"].astype(str), df["label"].astype(str), df["text"].astype(str)))
+    return hashlib.sha256(json.dumps(rows, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def _read(path: Path, cfg: Config) -> pd.DataFrame:
@@ -52,6 +86,50 @@ def load_labelled_split(path: Path, cfg: Config, lang: str = "en") -> pd.DataFra
     if "lang" not in df.columns:
         df["lang"] = lang
     return df[OUT_COLUMNS].reset_index(drop=True)
+
+
+def load_split_frames(data_dir: Path, split: str, langs: Sequence[str], cfg: Config, *,
+                      required: bool) -> tuple[pd.DataFrame, dict[str, str]]:
+    """English `<split>.csv` plus `<split>_<lang>.csv` for each other lang; ({frame}, {file name: sha256}).
+
+    `required=True` raises FileNotFoundError when a requested translation is not usable;
+    otherwise it is skipped with a warning.
+    """
+    data_dir = Path(data_dir)
+    parent_path = data_dir / f"{split}.csv"
+    parent = load_labelled_split(parent_path, cfg, lang="en")
+    frames, files = [parent], {parent_path.name: file_sha256(parent_path)}
+    for lang in langs:
+        if lang == "en":
+            continue
+        path = data_dir / f"{split}_{lang}.csv"
+        df, note = load_translated_split(path, parent, lang, cfg)
+        if df is None:
+            if required:
+                raise FileNotFoundError(f"{split} translation for {lang!r} not usable: {note}")
+            logging.getLogger(__name__).warning("skipping %s (%s)", path.name, note)
+            continue
+        frames.append(df)
+        files[path.name] = file_sha256(path)
+    return pd.concat(frames, ignore_index=True), files
+
+
+def load_extra_labelled(path: Path, cfg: Config) -> pd.DataFrame:
+    """id, text, label (canonical), lang from one extra labelled file with its OWN lang column.
+
+    For train-only extras (synthetic rows): every row needs a non-empty text and a lang in
+    TRAIN_LANGS; no lang is ever guessed. Raises ValueError otherwise (and on duplicate ids).
+    """
+    df = load_labelled_split(path, cfg, lang="")
+    df["lang"] = df["lang"].astype(str).str.strip().str.lower()
+    if (df["lang"] == "").any():
+        raise ValueError(f"{path}: needs a lang column with a value on every row")
+    bad = sorted(set(df["lang"]) - set(TRAIN_LANGS))
+    if bad:
+        raise ValueError(f"{path}: lang values {bad} outside {TRAIN_LANGS}")
+    if (df["text"].str.strip() == "").any():
+        raise ValueError(f"{path}: {int((df['text'].str.strip() == '').sum())} rows have empty text")
+    return df
 
 
 def load_translated_split(

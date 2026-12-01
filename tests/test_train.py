@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -193,3 +194,71 @@ def test_runs_log_is_appended(tiny_dir: Path, frames, tmp_path: Path) -> None:
     recs = [json.loads(x) for x in lines]
     assert recs[1]["config"]["limit"] == 30
     assert recs[0]["config_id"] != recs[1]["config_id"]  # smoke runs never pool with real ones
+
+
+# ---- reporting-only eval slices (e.g. Dhoroni) and extra_train logging ---------------------
+
+def test_eval_slice_scored_once_with_best_checkpoint(tiny_dir: Path, frames, tmp_path: Path) -> None:
+    from stance.predict import predict
+
+    train, dev = frames
+    slice_df = synthetic_frame(9, ["bn"], "dh:")
+    cfg = tiny_train_config(tiny_dir, tmp_path, epochs=3, patience=3)
+    res = train_encoder(cfg, train, dev, seed=5, eval_slices={"dhoroni_bn": slice_df},
+                        data_files={"dhoroni_bn": {"dev_dhoroni_bn.csv": "abc"}})
+    table = pd.read_csv(res.run_dir / "dev_dhoroni_bn_predictions.csv")
+    cols = ["p_FAVOUR", "p_AGAINST", "p_NONE"]
+    assert list(table.columns) == ["id", "lang", "label", "pred", *cols] and len(table) == 9
+    _, probs = predict(res.run_dir, slice_df["text"].tolist(), max_len=cfg.max_len_infer, batch_size=4, device="cpu")
+    np.testing.assert_allclose(table[cols].to_numpy(), probs, atol=1e-5)  # = the saved (best) checkpoint
+    sl = res.record["dev_slices"]["dhoroni_bn"]
+    assert sl["n_rows"] == 9 and sl["langs"] == {"bn": 9} and sl["files"] == {"dev_dhoroni_bn.csv": "abc"}
+    assert sl["max_len_infer"] == cfg.max_len_infer and sl["truncated"] == 0
+    assert sl["metrics"]["macro_f1"] == pytest.approx(res.slice_metrics["dhoroni_bn"]["macro_f1"])
+    assert read_runs(Path(cfg.runs_log))[0]["dev_slices"]["dhoroni_bn"]["n_rows"] == 9
+
+
+def test_eval_slice_never_influences_training_or_config_id(tiny_dir: Path, frames, tmp_path: Path) -> None:
+    train, dev = frames
+    slice_df = synthetic_frame(9, ["bn"], "dh:")
+    plain = tiny_train_config(tiny_dir, tmp_path, epochs=2)
+    a = train_encoder(plain, train, dev, seed=8)
+    b = train_encoder(replace(plain, eval_dhoroni=True), train, dev, seed=8, eval_slices={"dhoroni_bn": slice_df})
+    assert [h["dev_macro_f1"] for h in a.history] == pytest.approx([h["dev_macro_f1"] for h in b.history])
+    assert a.best_epoch == b.best_epoch and a.record["config_id"] == b.record["config_id"]
+    assert a.record["dev_slices"] == {} and "eval_dhoroni" not in b.record["config"]
+
+
+def test_eval_slice_guards(tiny_dir: Path, frames, tmp_path: Path) -> None:
+    train, dev = frames
+    cfg = tiny_train_config(tiny_dir, tmp_path)
+    with pytest.raises(ValueError, match="share"):
+        train_encoder(cfg, train, dev, eval_slices={"dhoroni_bn": train.head(3)})
+    with pytest.raises(ValueError, match="reserved"):
+        train_encoder(cfg, train, dev, eval_slices={"dev": synthetic_frame(3, ["bn"], "x")})
+    assert not Path(cfg.runs_log).exists()
+
+
+def test_extra_train_is_logged_only_when_set(tiny_dir: Path, frames, tmp_path: Path) -> None:
+    train, dev = frames
+    cfg = tiny_train_config(tiny_dir, tmp_path)
+    plain = train_encoder(cfg, train, dev)
+    extra = train_encoder(replace(cfg, extra_train=("data/synthetic/synth_hi.csv",)), train, dev)
+    assert "extra_train" not in plain.record["config"]  # configs that predate the key keep their config_id
+    assert extra.record["config"]["extra_train"] == ["data/synthetic/synth_hi.csv"]
+    assert plain.record["config_id"] != extra.record["config_id"]
+
+
+def test_failed_slice_scoring_still_logs_the_run(tiny_dir: Path, frames, tmp_path: Path, monkeypatch) -> None:
+    import stance.train as train_mod
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("CUDA out of memory (simulated)")
+
+    monkeypatch.setattr(train_mod, "_score_slices", boom)
+    train, dev = frames
+    cfg = tiny_train_config(tiny_dir, tmp_path)
+    res = train_encoder(cfg, train, dev, eval_slices={"dhoroni_bn": synthetic_frame(3, ["bn"], "dh:")})
+    (rec,) = read_runs(Path(cfg.runs_log))
+    assert rec["dev_slices"] == {} and "simulated" in rec["dev_slices_error"]
+    assert rec["peak_gpu_mib_slices"] is None and (res.run_dir / "model.safetensors").exists()

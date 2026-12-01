@@ -1,55 +1,58 @@
-# Indic Climate-Stance Detector (Hindi + Bengali) — project instructions
+# Indic Climate-Stance Detector (Hindi + Bengali), LLM/SLM era: project instructions
 
-Origin: CSET 346 NLP, PJ01 (mentor: Dr. Supriya Chanda). The course deck is background context only; the user decided (2026-11-17) the project is independent of it, so deck details (CSV header, milestone wording, model list) are not requirements. Read `ml_pipeline/PIPELINE.md` first every session and resume from the first unfinished step.
+Origin: CSET 346 NLP, PJ01 (mentor named in the course: Dr. Supriya Chanda). The teacher rejected the first version (TF-IDF/SVM + encoders) and asked for 2024+ LLM/SLM methods backed by research papers. Read `ml_pipeline/PIPELINE.md` first every session and resume from the first unfinished step. Swapped in 2026-12-01 (user-approved) from the draft in `docs/handoff/CLAUDE.md`; the old file is in git history.
 
-## Decisions already made (do not re-litigate)
-- **Task**: stance of a YouTube comment toward ONE fixed claim: "Climate change and global warming is a serious concern."
-- **Labels (user, 2026-11-18: keep it simple)**: ONE flat 3-way classifier: FAVOUR (pro) / AGAINST (anti) / NONE (unrelated or neutral). No two-stage gate, no fusion. Label scheme lives in config, not in code. Prediction CSV header configurable.
-- **Models compared**: TF-IDF + linear SVM (via translate-test) as baseline; fine-tuned MuRIL-base, XLM-R-base, mBERT; best single model on dev wins. Text only.
-- **Hardware**: RTX 4050, 6 GB VRAM. Base-size encoders only, fp16/bf16 autocast, max_len 128, gradient accumulation. Verify before claiming XLM-R-large fits.
-- **Data (chosen as the project's own data source, since the project no longer depends on instructor files)**: public FIRE 2026 AISoMe track data (`docs/research/2026-11-17-dataset-hunt.md`). Training data is ENGLISH only: GWSD (Luo et al. 2020, 2,050 news sentences, same target claim) + SemEval-2016 T6 climate target (IDs 614-1008). Test = 500 Hindi + 500 Bengali YouTube comments in `data/external/aisome2026_test/`, labels hidden. So this is **zero-shot cross-lingual transfer**: multilingual encoders (MuRIL, XLM-R) are the core; TF-IDF only works via translate-test. Raw files in `data/external/*/raw/` are read-only.
-- **Test-set rule**: never hand-label, LLM-label or tune on the 1,000 AISoMe test comments. Profiling their inputs (script, length, Romanized share) is allowed; they are predicted once for submission.
-- **Model selection** (user decision 2026-11-17): English held-out (GWSD in_held_out_test + SemEval climate test gold) plus IndicTrans2 translations of those same held-out rows. Translation model: IndicTrans2 distilled (user decision). Per-language acceptance rules below apply only once such a dev set exists.
-- **Research**: `docs/research/2026-11-17-research-brief.md` (verified findings, open questions). No public Hindi/Bengali climate-stance dataset was found. A third-party model card for this exact claim exists (`Aakash25-11-04/Climate_Stance_Indic`): cite as related work only; never copy its code, data or numbers as ours.
+## Deadline and deliverables
+- Due 3 Dec 2026, between 10:00 and 14:00 IST (plan for 10:00): (a) hosted app (Render front-end + Modal serverless GPU backend) that accepts any `id,text` CSV and returns `id,label`; the teacher runs it on a hidden gold CSV (hi 500 + bn 500) and computes F1; multiple submissions are allowed; (b) a research paper, IEEE conference format, about 6 pages, verified citations only.
 
-## Metrics (what "better" means)
-- **Primary: Macro-F1** (3-class final; also report binary pro/anti Macro-F1 for stage 2).
-- **Always report together**: per-class precision/recall/F1, **balanced accuracy (= macro recall, what we mean by "macro accuracy")**, plain accuracy, confusion matrix, Hindi vs Bengali split.
-- Every number is relative to two baselines: majority-class and TF-IDF + linear SVM. A model that cannot beat TF-IDF is reported as such.
-- Never write a score into code, docs or slides that did not come from a logged run.
+## Decisions (do not re-litigate)
+- Task: stance of one YouTube comment (Hindi or Bengali) toward the claim "Climate change and global warming is a serious concern." ONE flat 3-way classifier: FAVOUR / AGAINST / NONE. No two-stage gate, no fusion. Label scheme in config.
+- Main method: one LLM reads Hindi/Bengali directly and outputs the label (first-token verbalizer scoring over the 3 label tokens). QLoRA fine-tuning (Qwen3-4B-Instruct-2507 locally, Qwen3-8B on Colab) vs zero/few-shot; Gemma-3-4B is a paper comparison row only. 2024+ PEFT methods tested: LoRA+ (DoRA measured too slow/OOM).
+- Deployed model: `qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061` (dev Macro-F1 0.7591), RAW ARGMAX (temperature+bias not adopted). Switch rule (user-approved 2026-12-01): replace it with a 4B-class run only if dev Macro-F1 >= 0.7451 (all rows) AND >= 0.7106 (hi+bn). No from-scratch model, no distillation, no further Colab 8B runs unless the user asks.
+- Baselines only: majority class (0.1633); MuRIL / XLM-R / mBERT fine-tuned encoders (MuRIL en_hi_bn mean 0.6504); TF-IDF + linear SVM (old). They are never the main method.
+- Data: training labels are ENGLISH only (GWSD + SemEval-2016 T6 climate, 2,233 train rows) + IndicTrans2-distilled hi/bn translations (translate-train, 6,699 rows) + optional 600 Claude-written synthetic hi/bn comments (train only, flagged). Dev (selection) = 185 English held-out rows + their IndicTrans2 hi/bn copies (555 rows, grouped by base id). Dhoroni Bengali news (473) is reporting only, never for decisions. No native Hindi/Bengali labelled dev exists.
+- Imbalance (AGAINST 16.6% of train): only TRAIN is rebalanced (class-weighted CE, oversampling to parity, LLM-written minority data); dev/test/gold keep their real distributions. SMOTE/GANs do not apply to LLM text input.
+- Hardware: RTX 4050 6 GB. 4B NF4 QLoRA locally; 8B training on Colab T4 (fp16); 8B local inference needs `configs/local_rtx4050.yaml` (embed_on_cpu, label_rows head, eval_batch_size 1). One GPU process at a time; kill stray processes by PID (PowerShell `Get-CimInstance Win32_Process` + `Stop-Process`, verify with nvidia-smi). Check `K:\hf_cache` before using HF_HUB_OFFLINE=1.
 
-## Improvement loop (adapted from `workflows/prompt-iterate.js`; applies to every model/design change)
-1. **Freeze evals first**: dedup, then language-stratified train / val / test split. Seed fixed, fingerprint recorded. Test is touched ONCE at pipeline step 14.
-2. **One hypothesis per round**, written down before running, and citing specific failing val/dev examples or a measured slice (e.g. "NONE recall 0.41; errors are Romanized comments"). Generic advice ("tune more") is invalid.
-3. **Change one thing** (loss, head, view, threshold, augmentation, fusion). Run with >= 3 seeds; log config + metrics to `ml_pipeline/runs.jsonl`.
-4. **Grade on validation only**, with graders separate from the author of the change: a reviewer agent that sees metrics and predictions, not the author's reasoning.
-5. **Accept** only if val Macro-F1 improves by more than seed noise (mean gain > 1 sd and > 0.01) AND no class recall drops > 0.05 AND neither language regresses > 0.03. Otherwise reject and log why.
-6. **Stop** after 2 consecutive rejected rounds or 5 rounds total, then error-analyse (step 13) and ask the user before continuing.
-7. Tune thresholds, class weights and fusion weights on validation (stacking: meta-learner on out-of-fold predictions only). Never on test. Val is reused each round, so it leaks slowly; test is the only unbiased number.
-8. **Imbalance** levers in order: class-weighted CE, threshold tuning, focal loss, resampling train only. Resample after the split, never before.
+## Metrics
+- Primary: Macro-F1. Also weighted-F1 (the teacher's "F1" may be weighted). Always report per-class P/R/F1, balanced accuracy, accuracy, confusion matrix, en / hi / bn split.
+- Every number is relative to the majority-class baseline and the best encoder baseline.
+- Never write a score into code, docs, paper or slides that did not come from a logged run in `ml_pipeline/runs.jsonl` (or recomputation from saved predictions).
 
-## Process rules
-- Follow the `ml-pipeline` skill: no fitting before Gate A, no training before Gate B, no test evaluation before Gate C. Stop at each gate and ask for an explicit yes. Hooks enforce this; do not route around them.
+## Hard rules
+- Test-set rule: never hand-label, LLM-label or tune on the 1,000 AISoMe test comments (`data/external/aisome2026_test/`, `data/processed/test_inputs.csv`) or the teacher's gold. Profiling their inputs (script, length, Romanized share) is allowed; they are predicted once for submission.
+- Gate C (test prediction, any holdout re-score) needs the user's explicit yes plus an "Override: final test" line in PIPELINE.md (the English holdout was already touched once). `scripts/predict_llm.py` needs `--i-have-gate-c`.
+- Follow the `ml-pipeline` skill: no fitting before Gate A, no training before Gate B, no test evaluation before Gate C. Hooks enforce this; do not route around them.
+- Stop and ask for an explicit yes before cloud uploads, installing packages, any deletion, publishing to Render/Modal, and the single test prediction.
+- Cloud notebooks receive only English training data and public/our own data. Never upload the teacher's gold or the test comments to a third-party service (the hosted app receives the gold only when the teacher uploads it).
+- Keys and tokens: never write them into files, URLs or chat; never ask the user for them. Modal/Render keys live only in the services' secret settings.
+- Synthetic data is flagged, generated by a model other than the classifier, and never enters dev, test or holdout.
+- Text is cleaned with `stance.normalize.clean_text` on train and test alike.
+- Raw files in `data/external/*/raw/` are read-only.
 - Research claims need a primary URL (HF card, arXiv, ACL Anthology). Say "not found / unverified" rather than guess. Never invent datasets, citations or results.
-- Use subagents for parallel work, but freeze interfaces first (one agent writes the protocols; others implement against them; a reviewer runs last).
-- Challenge weak reasoning; technology (BERT, ensembles) is not novelty by itself. Say who the user is, what the alternatives are and how success is measured.
+- A third-party model card for this exact claim exists (`Aakash25-11-04/Climate_Stance_Indic`): cite as related work only; never copy its code, data or numbers as ours.
+- PIPELINE.md must stay cp1252-safe (ASCII). Write non-ASCII as `<U+XXXX>`.
+- Use they/them for people whose pronouns are not stated; keep the user's personal details out of requests to outside services.
 
-## Code structure (keep it clean)
-```
-src/stance/
-  config.py        # typed dataclasses loaded from configs/*.yaml
-  data.py          # schema: id, text, label, lang; loaders; split via guard
-  normalize.py     # NFC, script detection, URL/emoji/hashtag, elongation (no fitting)
-  views/           # one file per view: tfidf.py, encoder.py (MuRIL/mBERT/XLM-R)
-  heads.py         # relevance gate + binary pro/anti head
-  fusion.py        # late fusion, OOF stacking
-  train.py         # one loop for encoders; seeds; fp16; early stopping
-  evaluate.py      # all metrics above, per-language slices
-  predict.py       # ID, Predicted Label CSV
-configs/           # yaml only; no magic numbers in code
-tests/             # pytest; synthetic fixtures clearly marked, never reported as results
-ml_pipeline/       # PIPELINE.md, notebooks, figures, runs.jsonl
-```
-- Small typed functions, `Protocol` interfaces for View / Head / Fusion, no global state, no copy-paste between views.
-- **Dependencies (keep minimal)**: torch, transformers, scikit-learn, pandas, pyyaml. Dev only: pytest, matplotlib, marimo. Add nothing else without a stated reason.
-- Env: `py -3.11 -m venv k:\NLP\.venv`; run with `k:\NLP\.venv\Scripts\python.exe`.
+## Improvement loop
+1. Evals are frozen (dedup, language-stratified split, seed and fingerprint recorded). The test set is touched ONCE, at Gate C.
+2. One written hypothesis per round, BEFORE running, citing failing dev examples or a measured slice.
+3. Change one thing. Run ONE seed (42) (user 2026-11-30). Log config + metrics to `ml_pipeline/runs.jsonl`.
+4. Grade on validation only, by a reviewer agent that sees metrics and predictions, not the author's reasoning.
+5. Accept only if dev Macro-F1 gain > 0.014 (sqrt(2) x measured seed sd 0.0101) and > 0.01. For 4B rounds vs L1 that means > 0.7357. Class-recall (> 0.05) and language (> 0.03) drops are warnings. Report a paired bootstrap over base ids.
+6. Stop after 2 consecutive rejected rounds or 5 rounds, then error-analyse and ask the user (waived by the user on 2026-12-01 for the queued B1/B2/L3/Gemma runs).
+7. Tune thresholds, class weights or calibration on dev only (cross-fitted), never on test.
+8. Imbalance levers in order: class-weighted CE, threshold tuning, focal loss, resampling train only (after the split).
+
+## Code layout
+- `src/stance/`: config, data, normalize, metrics, stats, results, calibrate; `src/stance/llm/` (config, data, prompt, verbalizer, model, train, overrides).
+- `scripts/`: train_qlora.py, llm_eval.py, vram_probe.py, rescore_llm_dev.py, predict_llm.py, calibrate_runs.py, compare_runs.py, make_report.py, error_analysis.py, make_cloud_bundle.py, merge_cloud_runs.py. Colab: `colab/`.
+- `configs/*.yaml`: all settings; no magic numbers in code. Frozen interfaces: `docs/superpowers/specs/2026-11-29-llm-interfaces.md` (amend there).
+- `tests/`: pytest; synthetic fixtures marked and never reported as results. CPU suite runs without the GPU.
+- `ml_pipeline/`: PIPELINE.md, runs.jsonl, results.md, comparisons.md, grading, error analysis, figures, notebooks. Paper: `docs/paper/`.
+- Small typed functions, Protocol interfaces, no global state, no copy-paste.
+
+## Environment
+- `py -3.11 -m venv k:\NLP\.venv`; run with `k:\NLP\.venv\Scripts\python.exe -X utf8`. HF_HOME=K:\hf_cache.
+- Dependencies: torch, transformers, peft, bitsandbytes, accelerate, scikit-learn, pandas, pyyaml. Dev only: pytest, matplotlib, marimo. Add nothing else without a stated reason and the user's yes.
+- Use subagents/workflows for parallel work, but freeze interfaces first; CPU-only agents run with `CUDA_VISIBLE_DEVICES=` while the GPU trains.

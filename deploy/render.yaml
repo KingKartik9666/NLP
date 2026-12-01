@@ -1,0 +1,30 @@
+# Render Blueprint for the front-end (a free Static Site: plain files, no server, no RAM limit to hit).
+# Create it with New > Blueprint and Blueprint Path deploy/render.yaml, or by hand with New > Static Site
+# and the same values (Root Directory deploy/web, Build Command `sh build.sh`, Publish Directory public).
+# Field names checked against https://render.com/docs/blueprint-spec on 2026-12-01.
+services:
+  - type: web
+    runtime: static
+    name: indic-climate-stance
+    rootDir: deploy/web
+    buildCommand: sh build.sh
+    staticPublishPath: public          # relative to rootDir
+    envVars:
+      - key: STANCE_API_URL            # optional; the Modal API address (else the committed config.js is used)
+        sync: false
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; connect-src https://*.modal.run; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /config.js
+        name: Cache-Control
+        value: no-cache

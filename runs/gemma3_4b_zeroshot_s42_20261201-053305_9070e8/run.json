@@ -1,0 +1,251 @@
+{
+  "run_id": "gemma3_4b_zeroshot_s42_20261201-053305_9070e8",
+  "timestamp": "2026-12-01T00:03:51+00:00",
+  "model": "gemma-3-4b-it",
+  "name": "gemma3_4b_zeroshot | train=- | dev=en+hi+bn",
+  "seed": 42,
+  "config_id": "670813f1d0db",
+  "config": {
+    "name": "gemma3_4b_zeroshot",
+    "kind": "llm-zeroshot",
+    "model_name": "google/gemma-3-4b-it",
+    "revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+    "claim": "Climate change and global warming is a serious concern.",
+    "labels": [
+      "FAVOUR",
+      "AGAINST",
+      "NONE"
+    ],
+    "answers": {
+      "FAVOUR": "FAVOUR",
+      "AGAINST": "AGAINST",
+      "NONE": "NONE"
+    },
+    "eot_token": "<end_of_turn>",
+    "max_len_infer": 1280,
+    "eval_batch_size": 2,
+    "load_in_4bit": true,
+    "bnb_quant_type": "nf4",
+    "bnb_double_quant": true,
+    "compute_dtype": "bfloat16",
+    "attn_implementation": "sdpa",
+    "train_langs": [
+      "en"
+    ],
+    "dev_langs": [
+      "en",
+      "hi",
+      "bn"
+    ],
+    "few_shot_per_class": 0,
+    "max_len_train": null,
+    "batch_size": null,
+    "grad_accum": null,
+    "lr": null,
+    "epochs": null,
+    "warmup_ratio": null,
+    "weight_decay": null,
+    "max_grad_norm": null,
+    "eval_every": null,
+    "patience": null,
+    "lora_r": null,
+    "lora_alpha": null,
+    "lora_dropout": null,
+    "target_modules": null,
+    "gradient_checkpointing": null,
+    "kbit_prepare": false,
+    "length_bucket": 0,
+    "peft_method": "lora",
+    "label_head_trainable": false,
+    "label_head": "full",
+    "embed_on_cpu": false,
+    "text_only": true,
+    "class_weighted": null,
+    "oversample": null,
+    "synthetic_files": [],
+    "seed": 42,
+    "prompt_sha": "4aceea7dc449",
+    "dev_fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749"
+  },
+  "train": {
+    "files": {},
+    "n_rows": 0,
+    "langs": {}
+  },
+  "dev": {
+    "files": {
+      "dev.csv": "e62b1c3d4fa62601b928ade76eed20a9f92c75add76b7f7ea5a92fecc3411248",
+      "dev_hi.csv": "29bae82c917cdec62fce5f50058840aec20bb81b07ece6cacb3c661d050205c4",
+      "dev_bn.csv": "4537814cba9839e5f4bf69732cf0f2b26a87284a9e239036fa5e2a0c9163e742"
+    },
+    "n_rows": 555,
+    "langs": {
+      "bn": 185,
+      "en": 185,
+      "hi": 185
+    },
+    "fingerprint": "4e14b6b3c7fecad224fd27f6f9350c298a1c3906aafb0b29c3e835b5230df749",
+    "truncated": 0,
+    "label_mass_mean": 1.0,
+    "oom_retries": 0,
+    "metrics": {
+      "macro_f1": 0.607088012097113,
+      "weighted_f1": 0.6315828191328737,
+      "balanced_accuracy": 0.6355555555555555,
+      "accuracy": 0.6252252252252253,
+      "support": 555,
+      "per_class": {
+        "FAVOUR": {
+          "precision": 0.776824034334764,
+          "recall": 0.6033333333333334,
+          "f1": 0.6791744840525328,
+          "support": 300
+        },
+        "AGAINST": {
+          "precision": 0.49,
+          "recall": 0.6533333333333333,
+          "f1": 0.56,
+          "support": 75
+        },
+        "NONE": {
+          "precision": 0.527027027027027,
+          "recall": 0.65,
+          "f1": 0.582089552238806,
+          "support": 180
+        }
+      },
+      "confusion": [
+        [
+          181,
+          30,
+          89
+        ],
+        [
+          10,
+          49,
+          16
+        ],
+        [
+          42,
+          21,
+          117
+        ]
+      ],
+      "per_language": {
+        "bn": {
+          "macro_f1": 0.5658026490145641,
+          "weighted_f1": 0.5915862438446218,
+          "balanced_accuracy": 0.5844444444444444,
+          "accuracy": 0.5837837837837838,
+          "support": 185
+        },
+        "en": {
+          "macro_f1": 0.6649022855075105,
+          "weighted_f1": 0.68020620044772,
+          "balanced_accuracy": 0.7255555555555556,
+          "accuracy": 0.6756756756756757,
+          "support": 185
+        },
+        "hi": {
+          "macro_f1": 0.5849493643611291,
+          "weighted_f1": 0.6218574747986513,
+          "balanced_accuracy": 0.5966666666666667,
+          "accuracy": 0.6162162162162163,
+          "support": 185
+        }
+      }
+    }
+  },
+  "notes": "",
+  "kind": "llm-zeroshot",
+  "run_dir": "K:\\NLP\\runs\\gemma3_4b_zeroshot_s42_20261201-053305_9070e8",
+  "device": "cuda:0",
+  "resolved_revision": "093f9f388b31de276ce2de164bdc2081324b9767",
+  "record_stage": "final",
+  "few_shot_ids": [],
+  "dev_slices": {
+    "dhoroni_bn": {
+      "files": {
+        "dev_dhoroni_bn.csv": "2ad57fc991799c761dce60054fdfd48bc8672980e232684b7f9b8aee7dba2dbf"
+      },
+      "n_rows": 473,
+      "langs": {
+        "bn": 473
+      },
+      "fingerprint": "72f92c6753b37cfdcdc2de321524ebe67146982fa6b099ea6d4d63ce6086f523",
+      "truncated": 60,
+      "label_mass_mean": 0.9998171329498291,
+      "metrics": {
+        "macro_f1": 0.3888969465912466,
+        "weighted_f1": 0.5665087157448054,
+        "balanced_accuracy": 0.3992792407050596,
+        "accuracy": 0.587737843551797,
+        "support": 473,
+        "per_class": {
+          "FAVOUR": {
+            "precision": 0.6396103896103896,
+            "recall": 0.7296296296296296,
+            "f1": 0.6816608996539792,
+            "support": 270
+          },
+          "AGAINST": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 30
+          },
+          "NONE": {
+            "precision": 0.5031055900621118,
+            "recall": 0.4682080924855491,
+            "f1": 0.48502994011976047,
+            "support": 173
+          }
+        },
+        "confusion": [
+          [
+            197,
+            3,
+            70
+          ],
+          [
+            20,
+            0,
+            10
+          ],
+          [
+            91,
+            1,
+            81
+          ]
+        ],
+        "per_language": {
+          "bn": {
+            "macro_f1": 0.3888969465912466,
+            "weighted_f1": 0.5665087157448054,
+            "balanced_accuracy": 0.3992792407050596,
+            "accuracy": 0.587737843551797,
+            "support": 473
+          }
+        }
+      },
+      "oom_retries": 0
+    }
+  },
+  "dev_slices_pending": [],
+  "first_token_generation_agreement": null,
+  "truncated": {
+    "dev": 0,
+    "dhoroni_bn": 60
+  },
+  "peak_gpu_mib": 3268.0,
+  "peak_gpu_reserved_mib": 3346.0,
+  "wall_time_s": 194.93,
+  "tokens_per_s": 2078.5,
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.23.0",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.16.0"
+  }
+}

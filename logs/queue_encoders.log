@@ -1,0 +1,561 @@
+2026-11-30T02:51:04+05:30 waiting for train_qlora.py to finish
+2026-11-30T03:51:20+05:30 GPU free; scoring kept encoder checkpoints on Dhoroni
+INFO score_encoder_dev: muril_en_hi_bn_s43_20261119-043226_33af8e: re-scored dev vs stored {'max_abs_prob_diff': 0.006736740007019071, 'argmax_agreement': 1.0}
+INFO score_encoder_dev: muril_en_hi_bn_s43_20261119-043226_33af8e: dhoroni_bn scored (n=473, truncated 198 at 512 tokens): Macro-F1 0.3201 (uncalibrated, reporting only)
+INFO score_encoder_dev: xlmr_en_hi_bn_s43_20261119-044830_eab090: re-scored dev vs stored {'max_abs_prob_diff': 2.9788970956623473e-08, 'argmax_agreement': 1.0}
+INFO score_encoder_dev: xlmr_en_hi_bn_s43_20261119-044830_eab090: dhoroni_bn scored (n=473, truncated 320 at 512 tokens): Macro-F1 0.2606 (uncalibrated, reporting only)
+INFO score_encoder_dev: mbert_en_hi_bn_s43_20261119-050112_2fbd03: re-scored dev vs stored {'max_abs_prob_diff': 2.9497528086785962e-08, 'argmax_agreement': 1.0}
+INFO score_encoder_dev: mbert_en_hi_bn_s43_20261119-050112_2fbd03: dhoroni_bn scored (n=473, truncated 417 at 512 tokens): Macro-F1 0.2631 (uncalibrated, reporting only)
+EXIT score 0
+INFO train_encoder: extra_train (TRAIN ONLY): 600 rows {('bn', 'AGAINST'): 100, ('bn', 'FAVOUR'): 100, ('bn', 'NONE'): 100, ('hi', 'AGAINST'): 100, ('hi', 'FAVOUR'): 100, ('hi', 'NONE'): 100}
+WARNING train_encoder: SMOKE RUN: --limit 60; its scores are not results
+INFO train_encoder: train rows per lang {'bn': 20, 'en': 20, 'hi': 20}; dev rows per lang {'en': 20, 'bn': 20, 'hi': 20}; slices {'dhoroni_bn': 60}
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 537, in cached_files
+    hf_hub_download(
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 276, in _inner
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1047, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1194, in _hf_hub_download_to_cache_dir
+    _raise_on_head_call_error(head_call_error, force_download, local_files_only)
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1945, in _raise_on_head_call_error
+    raise LocalEntryNotFoundError(
+huggingface_hub.errors.LocalEntryNotFoundError: Cannot find the requested files in the disk cache and outgoing traffic has been disabled. To enable hf.co look-ups and downloads online, set 'local_files_only' to False.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py", line 803, in from_pretrained
+    config = AutoConfig.from_pretrained(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\configuration_auto.py", line 405, in from_pretrained
+    config_dict, unused_kwargs = PreTrainedConfig.get_config_dict(pretrained_model_name_or_path, **kwargs)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 936, in get_config_dict
+    config_dict, kwargs = cls._get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 988, in _get_config_dict
+    resolved_config_file = cached_file(
+                           ^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 370, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 620, in cached_files
+    raise OSError(
+OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 537, in cached_files
+    hf_hub_download(
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 276, in _inner
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1047, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1194, in _hf_hub_download_to_cache_dir
+    _raise_on_head_call_error(head_call_error, force_download, local_files_only)
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1945, in _raise_on_head_call_error
+    raise LocalEntryNotFoundError(
+huggingface_hub.errors.LocalEntryNotFoundError: Cannot find the requested files in the disk cache and outgoing traffic has been disabled. To enable hf.co look-ups and downloads online, set 'local_files_only' to False.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "K:\NLP\scripts\train_encoder.py", line 171, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "K:\NLP\scripts\train_encoder.py", line 158, in main
+    res = train_encoder(cfg, train, dev, seed=seed, tags=tags, data_files=files, eval_slices=slices,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\src\stance\train.py", line 281, in train_encoder
+    tokenizer = load_tokenizer(cfg.model_name)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\src\stance\models\encoder.py", line 35, in load_tokenizer
+    return AutoTokenizer.from_pretrained(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py", line 810, in from_pretrained
+    config = PreTrainedConfig.from_pretrained(pretrained_model_name_or_path, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 886, in from_pretrained
+    config_dict, kwargs = cls.get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 936, in get_config_dict
+    config_dict, kwargs = cls._get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 988, in _get_config_dict
+    resolved_config_file = cached_file(
+                           ^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 370, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 620, in cached_files
+    raise OSError(
+OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.
+EXIT smoke 1
+INFO train_encoder: extra_train (TRAIN ONLY): 600 rows {('bn', 'AGAINST'): 100, ('bn', 'FAVOUR'): 100, ('bn', 'NONE'): 100, ('hi', 'AGAINST'): 100, ('hi', 'FAVOUR'): 100, ('hi', 'NONE'): 100}
+INFO train_encoder: train rows per lang {'hi': 2533, 'bn': 2533, 'en': 2233}; dev rows per lang {'en': 185, 'hi': 185, 'bn': 185}; slices {'dhoroni_bn': 473}
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 537, in cached_files
+    hf_hub_download(
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 276, in _inner
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1047, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1194, in _hf_hub_download_to_cache_dir
+    _raise_on_head_call_error(head_call_error, force_download, local_files_only)
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1945, in _raise_on_head_call_error
+    raise LocalEntryNotFoundError(
+huggingface_hub.errors.LocalEntryNotFoundError: Cannot find the requested files in the disk cache and outgoing traffic has been disabled. To enable hf.co look-ups and downloads online, set 'local_files_only' to False.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py", line 803, in from_pretrained
+    config = AutoConfig.from_pretrained(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\configuration_auto.py", line 405, in from_pretrained
+    config_dict, unused_kwargs = PreTrainedConfig.get_config_dict(pretrained_model_name_or_path, **kwargs)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 936, in get_config_dict
+    config_dict, kwargs = cls._get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 988, in _get_config_dict
+    resolved_config_file = cached_file(
+                           ^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 370, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 620, in cached_files
+    raise OSError(
+OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 537, in cached_files
+    hf_hub_download(
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 276, in _inner
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1047, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1194, in _hf_hub_download_to_cache_dir
+    _raise_on_head_call_error(head_call_error, force_download, local_files_only)
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1945, in _raise_on_head_call_error
+    raise LocalEntryNotFoundError(
+huggingface_hub.errors.LocalEntryNotFoundError: Cannot find the requested files in the disk cache and outgoing traffic has been disabled. To enable hf.co look-ups and downloads online, set 'local_files_only' to False.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "K:\NLP\scripts\train_encoder.py", line 171, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "K:\NLP\scripts\train_encoder.py", line 158, in main
+    res = train_encoder(cfg, train, dev, seed=seed, tags=tags, data_files=files, eval_slices=slices,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\src\stance\train.py", line 281, in train_encoder
+    tokenizer = load_tokenizer(cfg.model_name)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\src\stance\models\encoder.py", line 35, in load_tokenizer
+    return AutoTokenizer.from_pretrained(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py", line 810, in from_pretrained
+    config = PreTrainedConfig.from_pretrained(pretrained_model_name_or_path, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 886, in from_pretrained
+    config_dict, kwargs = cls.get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 936, in get_config_dict
+    config_dict, kwargs = cls._get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 988, in _get_config_dict
+    resolved_config_file = cached_file(
+                           ^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 370, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 620, in cached_files
+    raise OSError(
+OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.
+EXIT train muril 1
+INFO train_encoder: extra_train (TRAIN ONLY): 600 rows {('bn', 'AGAINST'): 100, ('bn', 'FAVOUR'): 100, ('bn', 'NONE'): 100, ('hi', 'AGAINST'): 100, ('hi', 'FAVOUR'): 100, ('hi', 'NONE'): 100}
+INFO train_encoder: train rows per lang {'hi': 2533, 'bn': 2533, 'en': 2233}; dev rows per lang {'en': 185, 'hi': 185, 'bn': 185}; slices {'dhoroni_bn': 473}
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 537, in cached_files
+    hf_hub_download(
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 276, in _inner
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1047, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1194, in _hf_hub_download_to_cache_dir
+    _raise_on_head_call_error(head_call_error, force_download, local_files_only)
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1945, in _raise_on_head_call_error
+    raise LocalEntryNotFoundError(
+huggingface_hub.errors.LocalEntryNotFoundError: Cannot find the requested files in the disk cache and outgoing traffic has been disabled. To enable hf.co look-ups and downloads online, set 'local_files_only' to False.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py", line 803, in from_pretrained
+    config = AutoConfig.from_pretrained(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\configuration_auto.py", line 405, in from_pretrained
+    config_dict, unused_kwargs = PreTrainedConfig.get_config_dict(pretrained_model_name_or_path, **kwargs)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 936, in get_config_dict
+    config_dict, kwargs = cls._get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 988, in _get_config_dict
+    resolved_config_file = cached_file(
+                           ^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 370, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 620, in cached_files
+    raise OSError(
+OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 537, in cached_files
+    hf_hub_download(
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 276, in _inner
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1047, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1194, in _hf_hub_download_to_cache_dir
+    _raise_on_head_call_error(head_call_error, force_download, local_files_only)
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1945, in _raise_on_head_call_error
+    raise LocalEntryNotFoundError(
+huggingface_hub.errors.LocalEntryNotFoundError: Cannot find the requested files in the disk cache and outgoing traffic has been disabled. To enable hf.co look-ups and downloads online, set 'local_files_only' to False.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "K:\NLP\scripts\train_encoder.py", line 171, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "K:\NLP\scripts\train_encoder.py", line 158, in main
+    res = train_encoder(cfg, train, dev, seed=seed, tags=tags, data_files=files, eval_slices=slices,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\src\stance\train.py", line 281, in train_encoder
+    tokenizer = load_tokenizer(cfg.model_name)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\src\stance\models\encoder.py", line 35, in load_tokenizer
+    return AutoTokenizer.from_pretrained(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py", line 810, in from_pretrained
+    config = PreTrainedConfig.from_pretrained(pretrained_model_name_or_path, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 886, in from_pretrained
+    config_dict, kwargs = cls.get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 936, in get_config_dict
+    config_dict, kwargs = cls._get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 988, in _get_config_dict
+    resolved_config_file = cached_file(
+                           ^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 370, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 620, in cached_files
+    raise OSError(
+OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.
+EXIT train xlmr 1
+INFO train_encoder: extra_train (TRAIN ONLY): 600 rows {('bn', 'AGAINST'): 100, ('bn', 'FAVOUR'): 100, ('bn', 'NONE'): 100, ('hi', 'AGAINST'): 100, ('hi', 'FAVOUR'): 100, ('hi', 'NONE'): 100}
+INFO train_encoder: train rows per lang {'hi': 2533, 'bn': 2533, 'en': 2233}; dev rows per lang {'en': 185, 'hi': 185, 'bn': 185}; slices {'dhoroni_bn': 473}
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 537, in cached_files
+    hf_hub_download(
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 276, in _inner
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1047, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1194, in _hf_hub_download_to_cache_dir
+    _raise_on_head_call_error(head_call_error, force_download, local_files_only)
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1945, in _raise_on_head_call_error
+    raise LocalEntryNotFoundError(
+huggingface_hub.errors.LocalEntryNotFoundError: Cannot find the requested files in the disk cache and outgoing traffic has been disabled. To enable hf.co look-ups and downloads online, set 'local_files_only' to False.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py", line 803, in from_pretrained
+    config = AutoConfig.from_pretrained(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\configuration_auto.py", line 405, in from_pretrained
+    config_dict, unused_kwargs = PreTrainedConfig.get_config_dict(pretrained_model_name_or_path, **kwargs)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 936, in get_config_dict
+    config_dict, kwargs = cls._get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 988, in _get_config_dict
+    resolved_config_file = cached_file(
+                           ^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 370, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 620, in cached_files
+    raise OSError(
+OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 537, in cached_files
+    hf_hub_download(
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 276, in _inner
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1047, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1194, in _hf_hub_download_to_cache_dir
+    _raise_on_head_call_error(head_call_error, force_download, local_files_only)
+  File "K:\NLP\.venv\Lib\site-packages\huggingface_hub\file_download.py", line 1945, in _raise_on_head_call_error
+    raise LocalEntryNotFoundError(
+huggingface_hub.errors.LocalEntryNotFoundError: Cannot find the requested files in the disk cache and outgoing traffic has been disabled. To enable hf.co look-ups and downloads online, set 'local_files_only' to False.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "K:\NLP\scripts\train_encoder.py", line 171, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "K:\NLP\scripts\train_encoder.py", line 158, in main
+    res = train_encoder(cfg, train, dev, seed=seed, tags=tags, data_files=files, eval_slices=slices,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\src\stance\train.py", line 281, in train_encoder
+    tokenizer = load_tokenizer(cfg.model_name)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\src\stance\models\encoder.py", line 35, in load_tokenizer
+    return AutoTokenizer.from_pretrained(name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py", line 810, in from_pretrained
+    config = PreTrainedConfig.from_pretrained(pretrained_model_name_or_path, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 886, in from_pretrained
+    config_dict, kwargs = cls.get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 936, in get_config_dict
+    config_dict, kwargs = cls._get_config_dict(pretrained_model_name_or_path, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\configuration_utils.py", line 988, in _get_config_dict
+    resolved_config_file = cached_file(
+                           ^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 370, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "K:\NLP\.venv\Lib\site-packages\transformers\utils\hub.py", line 620, in cached_files
+    raise OSError(
+OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.
+EXIT train mbert 1
+2026-11-30T03:52:23+05:30 encoder queue done
+INFO train_encoder: extra_train (TRAIN ONLY): 600 rows {('bn', 'AGAINST'): 100, ('bn', 'FAVOUR'): 100, ('bn', 'NONE'): 100, ('hi', 'AGAINST'): 100, ('hi', 'FAVOUR'): 100, ('hi', 'NONE'): 100}
+WARNING train_encoder: SMOKE RUN: --limit 60; its scores are not results
+INFO train_encoder: train rows per lang {'bn': 20, 'en': 20, 'hi': 20}; dev rows per lang {'en': 20, 'bn': 20, 'hi': 20}; slices {'dhoroni_bn': 60}
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/config.json "HTTP/1.1 307 Temporary Redirect"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/google/muril-base-cased/afd9f36c7923d54e97903922ff1b260d091d202f/config.json?%2Fgoogle%2Fmuril-base-cased%2Fresolve%2Fafd9f36c7923d54e97903922ff1b260d091d202f%2Fconfig.json=&etag=%22e059df2aaf7b1546fe53057c8bfc886bcec4fd77%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/google/muril-base-cased/afd9f36c7923d54e97903922ff1b260d091d202f/config.json?%2Fgoogle%2Fmuril-base-cased%2Fresolve%2Fafd9f36c7923d54e97903922ff1b260d091d202f%2Fconfig.json=&etag=%22e059df2aaf7b1546fe53057c8bfc886bcec4fd77%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/google/muril-base-cased/afd9f36c7923d54e97903922ff1b260d091d202f/tokenizer_config.json?%2Fgoogle%2Fmuril-base-cased%2Fresolve%2Fafd9f36c7923d54e97903922ff1b260d091d202f%2Ftokenizer_config.json=&etag=%226faa6af7e419da960e49b798cf544f1d945b75b2%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/google/muril-base-cased/afd9f36c7923d54e97903922ff1b260d091d202f/tokenizer_config.json?%2Fgoogle%2Fmuril-base-cased%2Fresolve%2Fafd9f36c7923d54e97903922ff1b260d091d202f%2Ftokenizer_config.json=&etag=%226faa6af7e419da960e49b798cf544f1d945b75b2%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/vocab.txt "HTTP/1.1 307 Temporary Redirect"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/google/muril-base-cased/afd9f36c7923d54e97903922ff1b260d091d202f/vocab.txt?%2Fgoogle%2Fmuril-base-cased%2Fresolve%2Fafd9f36c7923d54e97903922ff1b260d091d202f%2Fvocab.txt=&etag=%2282598648d51338150187843ae3992243ffe68de5%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/google/muril-base-cased/afd9f36c7923d54e97903922ff1b260d091d202f/vocab.txt?%2Fgoogle%2Fmuril-base-cased%2Fresolve%2Fafd9f36c7923d54e97903922ff1b260d091d202f%2Fvocab.txt=&etag=%2282598648d51338150187843ae3992243ffe68de5%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/tokenizer.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/added_tokens.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/special_tokens_map.json "HTTP/1.1 307 Temporary Redirect"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/google/muril-base-cased/afd9f36c7923d54e97903922ff1b260d091d202f/special_tokens_map.json?%2Fgoogle%2Fmuril-base-cased%2Fresolve%2Fafd9f36c7923d54e97903922ff1b260d091d202f%2Fspecial_tokens_map.json=&etag=%22dabcdf96f1835f951cdc98d9a7bdfe02d1f94507%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/google/muril-base-cased/afd9f36c7923d54e97903922ff1b260d091d202f/special_tokens_map.json?%2Fgoogle%2Fmuril-base-cased%2Fresolve%2Fafd9f36c7923d54e97903922ff1b260d091d202f%2Fspecial_tokens_map.json=&etag=%22dabcdf96f1835f951cdc98d9a7bdfe02d1f94507%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/chat_template.jinja "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/adapter_config.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/model.safetensors "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/afd9f36c7923d54e97903922ff1b260d091d202f/pytorch_model.bin "HTTP/1.1 302 Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/xet-read-token/afd9f36c7923d54e97903922ff1b260d091d202f "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/commits/main "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/discussions?p=0 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/commits/refs%2Fpr%2F3 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/refs%2Fpr%2F3/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/refs%2Fpr%2F3/model.safetensors "HTTP/1.1 302 Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/xet-read-token/f7203dddc4ea4df9606c03fa6e44c6534689f133 "HTTP/1.1 200 OK"
+INFO train_encoder: muril_en_hi_bn_synth seed 42: best epoch 5, dev Macro-F1 0.2958 {'bn': 0.1926, 'en': 0.3235, 'hi': 0.3627}, peak GPU MiB 4562.01611328125, 114s -> K:\NLP\runs\smoke\muril_en_hi_bn_synth_s42_20261130-142555_bcc361
+INFO train_encoder:   slice dhoroni_bn (reporting only, best checkpoint): Macro-F1 0.1667, bal. acc 0.3333, n=60
+INFO train_encoder: extra_train (TRAIN ONLY): 600 rows {('bn', 'AGAINST'): 100, ('bn', 'FAVOUR'): 100, ('bn', 'NONE'): 100, ('hi', 'AGAINST'): 100, ('hi', 'FAVOUR'): 100, ('hi', 'NONE'): 100}
+INFO train_encoder: train rows per lang {'hi': 2533, 'bn': 2533, 'en': 2233}; dev rows per lang {'en': 185, 'hi': 185, 'bn': 185}; slices {'dhoroni_bn': 473}
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/commits/main "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/discussions?p=0 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/commits/refs%2Fpr%2F3 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/refs%2Fpr%2F3/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/refs%2Fpr%2F3/model.safetensors "HTTP/1.1 302 Found"
+INFO train_encoder: muril_en_hi_bn_synth seed 42: best epoch 3, dev Macro-F1 0.6813 {'bn': 0.6871, 'en': 0.6875, 'hi': 0.6689}, peak GPU MiB 4583.6201171875, 488s -> K:\NLP\runs\muril_en_hi_bn_synth_s42_20261130-142749_4103b7
+INFO train_encoder:   slice dhoroni_bn (reporting only, best checkpoint): Macro-F1 0.3166, bal. acc 0.3550, n=473
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/commits/main "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/discussions?p=0 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/commits/refs%2Fpr%2F3 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/refs%2Fpr%2F3/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/refs%2Fpr%2F3/model.safetensors "HTTP/1.1 302 Found"
+INFO train_encoder: muril_en_hi_bn_synth seed 43: best epoch 4, dev Macro-F1 0.6863 {'bn': 0.7002, 'en': 0.6633, 'hi': 0.6962}, peak GPU MiB 4588.4951171875, 467s -> K:\NLP\runs\muril_en_hi_bn_synth_s43_20261130-143557_6768b1
+INFO train_encoder:   slice dhoroni_bn (reporting only, best checkpoint): Macro-F1 0.2832, bal. acc 0.3555, n=473
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/commits/main "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/discussions?p=0 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google/muril-base-cased/commits/refs%2Fpr%2F3 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/refs%2Fpr%2F3/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google/muril-base-cased/resolve/refs%2Fpr%2F3/model.safetensors "HTTP/1.1 302 Found"
+INFO train_encoder: muril_en_hi_bn_synth seed 44: best epoch 5, dev Macro-F1 0.6204 {'bn': 0.5988, 'en': 0.6249, 'hi': 0.6378}, peak GPU MiB 4586.6669921875, 439s -> K:\NLP\runs\muril_en_hi_bn_synth_s44_20261130-144344_a9f61f
+INFO train_encoder:   slice dhoroni_bn (reporting only, best checkpoint): Macro-F1 0.3098, bal. acc 0.3413, n=473
+INFO train_encoder: extra_train (TRAIN ONLY): 600 rows {('bn', 'AGAINST'): 100, ('bn', 'FAVOUR'): 100, ('bn', 'NONE'): 100, ('hi', 'AGAINST'): 100, ('hi', 'FAVOUR'): 100, ('hi', 'NONE'): 100}
+INFO train_encoder: train rows per lang {'hi': 2533, 'bn': 2533, 'en': 2233}; dev rows per lang {'en': 185, 'hi': 185, 'bn': 185}; slices {'dhoroni_bn': 473}
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/FacebookAI/xlm-roberta-base/resolve/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/config.json "HTTP/1.1 307 Temporary Redirect"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/FacebookAI/xlm-roberta-base/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/config.json?%2FFacebookAI%2Fxlm-roberta-base%2Fresolve%2Fe73636d4f797dec63c3081bb6ed5c7b0bb3f2089%2Fconfig.json=&etag=%221960141250d189366dfb76630ba794a9c104ec07%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/FacebookAI/xlm-roberta-base/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/config.json?%2FFacebookAI%2Fxlm-roberta-base%2Fresolve%2Fe73636d4f797dec63c3081bb6ed5c7b0bb3f2089%2Fconfig.json=&etag=%221960141250d189366dfb76630ba794a9c104ec07%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/FacebookAI/xlm-roberta-base/resolve/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/FacebookAI/xlm-roberta-base/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/tokenizer_config.json?%2FFacebookAI%2Fxlm-roberta-base%2Fresolve%2Fe73636d4f797dec63c3081bb6ed5c7b0bb3f2089%2Ftokenizer_config.json=&etag=%2234ddbd64a4cd3f2d9d8a9120d3662d0bf91baead%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/FacebookAI/xlm-roberta-base/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/tokenizer_config.json?%2FFacebookAI%2Fxlm-roberta-base%2Fresolve%2Fe73636d4f797dec63c3081bb6ed5c7b0bb3f2089%2Ftokenizer_config.json=&etag=%2234ddbd64a4cd3f2d9d8a9120d3662d0bf91baead%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/FacebookAI/xlm-roberta-base/resolve/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/sentencepiece.bpe.model "HTTP/1.1 307 Temporary Redirect"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/FacebookAI/xlm-roberta-base/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/sentencepiece.bpe.model?%2FFacebookAI%2Fxlm-roberta-base%2Fresolve%2Fe73636d4f797dec63c3081bb6ed5c7b0bb3f2089%2Fsentencepiece.bpe.model=&etag=%22db9af13bf09fd3028ca32be90d3fb66d5e470399%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/FacebookAI/xlm-roberta-base/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/sentencepiece.bpe.model?%2FFacebookAI%2Fxlm-roberta-base%2Fresolve%2Fe73636d4f797dec63c3081bb6ed5c7b0bb3f2089%2Fsentencepiece.bpe.model=&etag=%22db9af13bf09fd3028ca32be90d3fb66d5e470399%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/FacebookAI/xlm-roberta-base/resolve/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/tokenizer.json "HTTP/1.1 307 Temporary Redirect"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/FacebookAI/xlm-roberta-base/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/tokenizer.json?%2FFacebookAI%2Fxlm-roberta-base%2Fresolve%2Fe73636d4f797dec63c3081bb6ed5c7b0bb3f2089%2Ftokenizer.json=&etag=%22463f3414782c1c9405828c9b31bfa36dda1f45c5%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/FacebookAI/xlm-roberta-base/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/tokenizer.json?%2FFacebookAI%2Fxlm-roberta-base%2Fresolve%2Fe73636d4f797dec63c3081bb6ed5c7b0bb3f2089%2Ftokenizer.json=&etag=%22463f3414782c1c9405828c9b31bfa36dda1f45c5%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/FacebookAI/xlm-roberta-base/resolve/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/added_tokens.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/FacebookAI/xlm-roberta-base/resolve/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/special_tokens_map.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/FacebookAI/xlm-roberta-base/resolve/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/chat_template.jinja "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/FacebookAI/xlm-roberta-base/resolve/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/adapter_config.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/FacebookAI/xlm-roberta-base/resolve/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089/model.safetensors "HTTP/1.1 302 Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/FacebookAI/xlm-roberta-base/xet-read-token/e73636d4f797dec63c3081bb6ed5c7b0bb3f2089 "HTTP/1.1 200 OK"
+INFO train_encoder: extra_train (TRAIN ONLY): 600 rows {('bn', 'AGAINST'): 100, ('bn', 'FAVOUR'): 100, ('bn', 'NONE'): 100, ('hi', 'AGAINST'): 100, ('hi', 'FAVOUR'): 100, ('hi', 'NONE'): 100}
+INFO train_encoder: train rows per lang {'hi': 2533, 'bn': 2533, 'en': 2233}; dev rows per lang {'en': 185, 'hi': 185, 'bn': 185}; slices {'dhoroni_bn': 473}
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google-bert/bert-base-multilingual-cased/resolve/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/config.json "HTTP/1.1 307 Temporary Redirect"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/google-bert/bert-base-multilingual-cased/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/config.json?%2Fgoogle-bert%2Fbert-base-multilingual-cased%2Fresolve%2F3f076fdb1ab68d5b2880cb87a0886f315b8146f8%2Fconfig.json=&etag=%22b122e74db13b415ea824c074da33c1c44f0d13a3%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/google-bert/bert-base-multilingual-cased/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/config.json?%2Fgoogle-bert%2Fbert-base-multilingual-cased%2Fresolve%2F3f076fdb1ab68d5b2880cb87a0886f315b8146f8%2Fconfig.json=&etag=%22b122e74db13b415ea824c074da33c1c44f0d13a3%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google-bert/bert-base-multilingual-cased/resolve/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/google-bert/bert-base-multilingual-cased/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/tokenizer_config.json?%2Fgoogle-bert%2Fbert-base-multilingual-cased%2Fresolve%2F3f076fdb1ab68d5b2880cb87a0886f315b8146f8%2Ftokenizer_config.json=&etag=%222ba5de7675473164e07f3b3531748c9a6f113a2c%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/google-bert/bert-base-multilingual-cased/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/tokenizer_config.json?%2Fgoogle-bert%2Fbert-base-multilingual-cased%2Fresolve%2F3f076fdb1ab68d5b2880cb87a0886f315b8146f8%2Ftokenizer_config.json=&etag=%222ba5de7675473164e07f3b3531748c9a6f113a2c%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google-bert/bert-base-multilingual-cased/resolve/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/vocab.txt "HTTP/1.1 307 Temporary Redirect"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/google-bert/bert-base-multilingual-cased/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/vocab.txt?%2Fgoogle-bert%2Fbert-base-multilingual-cased%2Fresolve%2F3f076fdb1ab68d5b2880cb87a0886f315b8146f8%2Fvocab.txt=&etag=%22e837bab60a5d204e29622d127c2dafe508aa0731%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/google-bert/bert-base-multilingual-cased/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/vocab.txt?%2Fgoogle-bert%2Fbert-base-multilingual-cased%2Fresolve%2F3f076fdb1ab68d5b2880cb87a0886f315b8146f8%2Fvocab.txt=&etag=%22e837bab60a5d204e29622d127c2dafe508aa0731%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google-bert/bert-base-multilingual-cased/resolve/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/tokenizer.json "HTTP/1.1 307 Temporary Redirect"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/google-bert/bert-base-multilingual-cased/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/tokenizer.json?%2Fgoogle-bert%2Fbert-base-multilingual-cased%2Fresolve%2F3f076fdb1ab68d5b2880cb87a0886f315b8146f8%2Ftokenizer.json=&etag=%22420b0fc31334c64ddf53cc3e9222a6d4c59d0cae%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/google-bert/bert-base-multilingual-cased/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/tokenizer.json?%2Fgoogle-bert%2Fbert-base-multilingual-cased%2Fresolve%2F3f076fdb1ab68d5b2880cb87a0886f315b8146f8%2Ftokenizer.json=&etag=%22420b0fc31334c64ddf53cc3e9222a6d4c59d0cae%22 "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google-bert/bert-base-multilingual-cased/resolve/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/added_tokens.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google-bert/bert-base-multilingual-cased/resolve/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/special_tokens_map.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google-bert/bert-base-multilingual-cased/resolve/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/chat_template.jinja "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google-bert/bert-base-multilingual-cased/resolve/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/adapter_config.json "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: HEAD https://huggingface.co/google-bert/bert-base-multilingual-cased/resolve/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/model.safetensors "HTTP/1.1 302 Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/xet-read-token/3f076fdb1ab68d5b2880cb87a0886f315b8146f8 "HTTP/1.1 200 OK"
+INFO train_encoder: mbert_en_hi_bn_synth seed 42: best epoch 4, dev Macro-F1 0.6303 {'bn': 0.5765, 'en': 0.6723, 'hi': 0.6367}, peak GPU MiB 3439.4755859375, 1457s -> K:\NLP\runs\mbert_en_hi_bn_synth_s42_20261130-145418_d0eac9
+INFO train_encoder:   slice dhoroni_bn (reporting only, best checkpoint): Macro-F1 0.2654, bal. acc 0.2807, n=473
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
+och 4, dev Macro-F1 0.6430 {'bn': 0.596, 'en': 0.6882, 'hi': 0.6394}, peak GPU MiB 2679.8203125, 663s -> K:\NLP\runs\xlmr_en_hi_bn_synth_s42_20261130-145320_68a93e
+INFO train_encoder:   slice dhoroni_bn (reporting only, best checkpoint): Macro-F1 0.3390, bal. acc 0.3584, n=473
+INFO train_encoder: extra_train (TRAIN ONLY): 600 rows {('bn', 'AGAINST'): 100, ('bn', 'FAVOUR'): 100, ('bn', 'NONE'): 100, ('hi', 'AGAINST'): 100, ('hi', 'FAVOUR'): 100, ('hi', 'NONE'): 100}
+INFO train_encoder: train rows per lang {'hi': 2533, 'bn': 2533, 'en': 2233}; dev rows per lang {'en': 185, 'hi': 185, 'bn': 185}; slices {'dhoroni_bn': 473}
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
+INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/google-bert/bert-base-multilingual-cased "HTTP/1.1 200 OK"
+INFO train_encoder: mbert_en_hi_bn_synth seed 42: best epoch 5, dev Macro-F1 0.6081 {'bn': 0.5805, 'en': 0.6592, 'hi': 0.5853}, peak GPU MiB 3439.4755859375, 1886s -> K:\NLP\runs\mbert_en_hi_bn_synth_s42_20261130-150431_f54ae9
+INFO train_encoder:   slice dhoroni_bn (reporting only, best checkpoint): Macro-F1 0.2889, bal. acc 0.2960, n=473

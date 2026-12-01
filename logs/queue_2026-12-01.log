@@ -1,0 +1,40 @@
+2026-12-01 01:31:49 queue waiting for LoRA+ s42 (logs/train_qwen3_4b_loraplus_s42.log EXIT line)
+2026-12-01 01:55:57 LoRA+ finished: EXIT 127
+2026-12-01 01:55:57 START rescore8b_check: scripts/rescore_llm_dev.py --run-dir runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061 --overrides configs/local_rtx4050.yaml --tag local --check-only
+2026-12-01 01:55:57 PID rescore8b_check 2828
+2026-12-01 01:56:05 END rescore8b_check rc=0
+2026-12-01 01:56:05 START rescore8b_limit24: scripts/rescore_llm_dev.py --run-dir runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061 --overrides configs/local_rtx4050.yaml --tag local --limit 24
+2026-12-01 01:56:05 PID rescore8b_limit24 2857
+2026-12-01 01:56:48 END rescore8b_limit24 rc=0
+2026-12-01 01:56:48 START rescore8b_full: scripts/rescore_llm_dev.py --run-dir runs/qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061 --overrides configs/local_rtx4050.yaml --tag local
+2026-12-01 01:56:49 PID rescore8b_full 2910
+2026-12-01 01:59:57 END rescore8b_full rc=0
+2026-12-01 01:59:57 START train_qwen3_4b_cw_s42: scripts/train_qlora.py --config configs/llm/qwen3_4b_qlora_en_hi_bn_cw.yaml --seeds 42
+2026-12-01 01:59:57 PID train_qwen3_4b_cw_s42 3619
+2026-12-01 03:05:47 END train_qwen3_4b_cw_s42 rc=0
+2026-12-01 03:05:47 START train_qwen3_4b_oversample_s42: scripts/train_qlora.py --config configs/llm/qwen3_4b_qlora_en_hi_bn_oversample.yaml --seeds 42
+2026-12-01 03:05:47 PID train_qwen3_4b_oversample_s42 13308
+2026-12-01 04:24:04 END train_qwen3_4b_oversample_s42 rc=0
+2026-12-01 04:24:04 START train_qwen3_4b_synth_s42: scripts/train_qlora.py --config configs/llm/qwen3_4b_qlora_en_hi_bn_synth.yaml --seeds 42
+2026-12-01 04:24:04 PID train_qwen3_4b_synth_s42 13657
+2026-12-01 05:30:57 END train_qwen3_4b_synth_s42 rc=0
+2026-12-01 05:30:57 START gemma_probe: scripts/vram_probe.py --config configs/llm/gemma3_4b_qlora_en_hi_bn.yaml --steps 10
+2026-12-01 05:30:57 PID gemma_probe 13927
+2026-12-01 05:32:15 END gemma_probe rc=0
+2026-12-01 05:32:15 START gemma_zeroshot_smoke: scripts/llm_eval.py --config configs/llm/gemma3_4b_zeroshot.yaml --limit 30 --runs-dir runs/smoke --runs-log runs/smoke/runs.jsonl
+2026-12-01 05:32:15 PID gemma_zeroshot_smoke 13935
+2026-12-01 05:32:46 END gemma_zeroshot_smoke rc=0
+2026-12-01 05:32:46 START gemma_zeroshot: scripts/llm_eval.py --config configs/llm/gemma3_4b_zeroshot.yaml
+2026-12-01 05:32:46 PID gemma_zeroshot 13941
+2026-12-01 05:36:21 END gemma_zeroshot rc=0
+2026-12-01 05:36:21 START gemma_qlora_smoke: scripts/train_qlora.py --config configs/llm/gemma3_4b_qlora_en_hi_bn.yaml --seeds 42 --limit 48 --runs-dir runs/smoke --runs-log runs/smoke/runs.jsonl
+2026-12-01 05:36:21 PID gemma_qlora_smoke 13961
+2026-12-01 05:37:19 END gemma_qlora_smoke rc=0
+2026-12-01 05:37:19 START train_gemma3_4b_s42: scripts/train_qlora.py --config configs/llm/gemma3_4b_qlora_en_hi_bn.yaml --seeds 42
+2026-12-01 05:37:19 PID train_gemma3_4b_s42 13967
+2026-12-01 06:18:40 END train_gemma3_4b_s42 rc=0
+2026-12-01 06:18:40 QUEUE DONE
+2026-12-01 06:19:02 START train_qwen3_4b_loraplus_s42_retry
+2026-12-01 06:19:02 PID train_qwen3_4b_loraplus_s42_retry 14196
+2026-12-01 07:18:45 END train_qwen3_4b_loraplus_s42_retry rc=0
+2026-12-01 07:18:45 QUEUE2 DONE

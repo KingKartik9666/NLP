@@ -1,0 +1,14 @@
+id,lang,gold_label,expected_label
+gwsd:5_8_t27#bn,bn,NONE,NONE
+gwsd:4_9_t17#bn,bn,FAVOUR,NONE
+gwsd:2_1_t10,en,FAVOUR,FAVOUR
+gwsd:2_1_t10#bn,bn,FAVOUR,NONE
+gwsd:4_9_t17#hi,hi,FAVOUR,FAVOUR
+gwsd:5_8_t27,en,NONE,NONE
+gwsd:4_9_t17,en,FAVOUR,NONE
+gwsd:5_9_t41#bn,bn,AGAINST,NONE
+gwsd:2_1_t10#hi,hi,FAVOUR,FAVOUR
+gwsd:5_9_t41#hi,hi,AGAINST,NONE
+gwsd:5_9_t41,en,AGAINST,AGAINST
+gwsd:5_8_t27#hi,hi,NONE,NONE
+smoke-empty-SYNTHETIC,und,,NONE

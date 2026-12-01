@@ -1,0 +1,5 @@
+# The user's SEPARATE local venv for the Modal CLI (deploy/README.md step 2). NOT the project venv.
+# modal is left unpinned on purpose (its client must be current for the service); record the installed
+# version with `modal --version` in PIPELINE.md after the first deploy.
+modal
+PyYAML==6.0.3

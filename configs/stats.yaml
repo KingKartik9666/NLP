@@ -1,0 +1,26 @@
+# Uncertainty for dev comparisons (src/stance/stats.py, scripts/compare_runs.py).
+# Dev = 555 rows: 185 English held-out items + their IndicTrans2 hi/bn copies. The three language
+# copies of one item share a base id ('<id>#hi' -> '<id>'), are not independent, and are therefore
+# resampled together: the bootstrap unit is the base id (185 units), never the row.
+
+bootstrap:
+  n_boot: 10000          # resamples of base ids (with replacement)
+  seed: 42               # numpy default_rng seed; the same seed gives the same resamples for every pair
+  ci_level: 0.95         # two-sided percentile interval
+  group_by_base_id: true # false = resample rows (only for data without translated copies)
+  pooled_slices:         # extra slice = Macro-F1 over these languages' rows pooled (same resamples)
+    hi+bn: [hi, bn]      # the deployment switch rule's hi+bn condition (PIPELINE.md 2026-12-01)
+
+# Single-seed acceptance rule (CLAUDE.md loop rule 5 as amended 2026-11-30, user: one seed per config).
+# Applied to the OBSERVED dev gain of candidate A over reference B.
+acceptance:
+  min_gain_seed_noise: 0.014   # sqrt(2) x measured seed sd 0.0101 (round L1, Qwen3-4B QLoRA seeds 42-44)
+  min_gain_abs: 0.01
+  warn_class_recall_drop: 0.05 # reported as warnings, not gates (single-seed spread exceeds them)
+  warn_language_drop: 0.03
+
+# Which saved predictions file a run directory is compared on.
+predictions:
+  run: dev_predictions.csv                  # runs/<run_id>/ (encoder, LLM)
+  calibrated: dev_crossfit_predictions.csv  # runs/calibrated/<id>/ (out-of-fold calibrated decisions)
+  record_tolerance: 1.0e-9                  # |recomputed - logged| dev Macro-F1 allowed (stale-file check)

@@ -1,14 +1,19 @@
-"""Fine-tune one encoder as a flat 3-way stance classifier; early stopping on dev Macro-F1."""
+"""Fine-tune one encoder as a flat 3-way stance classifier; early stopping on dev Macro-F1.
+
+Optional extra eval slices (e.g. the Dhoroni Bengali proxy) are scored ONCE after training with the
+best checkpoint; they never enter early stopping or selection.
+"""
 
 from __future__ import annotations
 
-import hashlib
+import gc
 import json
+import logging
 import math
 import random
 import time
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -24,13 +29,26 @@ from transformers import get_linear_schedule_with_warmup
 from stance.config import TRAIN_LANGS, TrainConfig
 from stance.metrics import evaluate
 from stance.models.encoder import build_model, freeze_input_embeddings, load_tokenizer
-from stance.predict import autocast_for, predict_proba, prob_columns, resolve_device
+from stance.predict import (
+    autocast_for,
+    count_truncated,
+    load_run,
+    predict_proba,
+    prediction_table,
+    resolve_device,
+)
 from stance.runlog import append_run, make_record
+from stance.split_files import frame_fingerprint
 
 FRAME_COLUMNS = ("id", "text", "label", "lang")
-# Where/how a run executes, not what it is: left out of the logged config so seeds group by config_id.
-RUN_ONLY_KEYS = ("seeds", "device", "runs_dir", "runs_log")
+# Where/how a run executes (or what it is additionally scored on), not what it is: left out of the
+# logged config so seeds group by config_id. eval_dhoroni/dhoroni_dev change no trained weight.
+RUN_ONLY_KEYS = ("seeds", "device", "runs_dir", "runs_log", "eval_dhoroni", "dhoroni_dev")
+# Logged only when set, so configs that predate them keep their config_id.
+OPTIONAL_KEYS = ("extra_train",)
+SELECTION_SLICE = "dev"
 NO_DECAY = ("bias", "LayerNorm.weight", "layer_norm.weight")
+log = logging.getLogger(__name__)
 
 
 @dataclass
@@ -44,6 +62,7 @@ class TrainResult:
     peak_gpu_mib: float | None
     wall_time_s: float
     record: dict = field(repr=False)
+    slice_metrics: dict = field(default_factory=dict, repr=False)  # slice name -> evaluate() output
 
 
 @dataclass
@@ -113,10 +132,7 @@ def _check_disjoint(train_df: pd.DataFrame, dev_df: pd.DataFrame) -> None:
         raise ValueError(f"train and dev share {len(shared)} base ids, e.g. {shared[:3]}")
 
 
-def _fingerprint(df: pd.DataFrame) -> str:
-    """sha256 over sorted (id, lang, label, text) rows: exactly which data a run saw."""
-    rows = sorted(zip(df["id"].astype(str), df["lang"].astype(str), df["label"].astype(str), df["text"].astype(str)))
-    return hashlib.sha256(json.dumps(rows, ensure_ascii=False).encode("utf-8")).hexdigest()
+_fingerprint = frame_fingerprint  # sha256 over sorted (id, lang, label, text): exactly which data a run saw
 
 
 def _optimizer(model, cfg: TrainConfig) -> torch.optim.AdamW:
@@ -169,11 +185,7 @@ def _train_epoch(model, loader, optimizer, scheduler, loss_fn, cfg: TrainConfig,
     return total / max(seen, 1)
 
 
-def _dev_table(dev_df: pd.DataFrame, probs: np.ndarray, labels: Sequence[str]) -> pd.DataFrame:
-    table = dev_df[["id", "lang", "label"]].reset_index(drop=True).copy()
-    table["pred"] = [labels[i] for i in probs.argmax(axis=1)]
-    table[prob_columns(labels)] = probs
-    return table
+_dev_table = prediction_table
 
 
 def _save_checkpoint(run_dir: Path, model, tokenizer, table: pd.DataFrame) -> None:
@@ -186,6 +198,16 @@ def _jsonable_config(cfg: TrainConfig) -> dict:
     return {k: list(v) if isinstance(v, tuple) else v for k, v in asdict(cfg).items()}
 
 
+def logged_config(cfg: TrainConfig, seed: int, train_fingerprint: str, dev_fingerprint: str,
+                  tags: dict | None = None) -> dict:
+    """The config a run logs (its config_id source): run-only keys dropped, unset optional keys omitted."""
+    out = {k: v for k, v in _jsonable_config(cfg).items()
+           if k not in RUN_ONLY_KEYS and not (k in OPTIONAL_KEYS and not v)}
+    out.update(tags or {})
+    out.update(seed=seed, train_fingerprint=train_fingerprint, dev_fingerprint=dev_fingerprint)
+    return out
+
+
 def _lang_tag(langs: dict[str, int]) -> str:
     """'en+hi+bn' in TRAIN_LANGS order (then any others alphabetically) for the run name."""
     return "+".join([g for g in TRAIN_LANGS if g in langs] + sorted(set(langs) - set(TRAIN_LANGS)))
@@ -195,22 +217,60 @@ def _sizes(df: pd.DataFrame) -> dict[str, int]:
     return {str(k): int(v) for k, v in df["lang"].value_counts().sort_index().items()}
 
 
+def _score_slices(run_dir: Path, slices: Mapping[str, pd.DataFrame], cfg: TrainConfig, labels: list[str],
+                  device: torch.device, files: Mapping[str, Mapping[str, str]]) -> dict[str, dict]:
+    """Score each slice ONCE with the best checkpoint saved in `run_dir` (reporting only).
+
+    Writes <run_dir>/dev_<slice>_predictions.csv (id,lang,label,pred,p_<label>...) and returns
+    {slice: {files, n_rows, langs, fingerprint, truncated, max_len_infer, metrics}}.
+    """
+    model, tokenizer, model_labs = load_run(run_dir, device)
+    if model_labs != labels:
+        raise ValueError(f"checkpoint labels {model_labs} differ from config labels {labels}")
+    out: dict[str, dict] = {}
+    for name, df in slices.items():
+        texts = df["text"].astype(str).tolist()
+        probs = predict_proba(model, tokenizer, texts, max_len=cfg.max_len_infer,
+                              batch_size=cfg.eval_batch_size, device=device)
+        table = _dev_table(df, probs, labels)
+        table.to_csv(run_dir / f"dev_{name}_predictions.csv", index=False, encoding="utf-8")
+        out[name] = {
+            "files": dict(files.get(name, {})), "n_rows": len(df), "langs": _sizes(df),
+            "fingerprint": _fingerprint(df), "truncated": count_truncated(tokenizer, texts, cfg.max_len_infer),
+            "max_len_infer": cfg.max_len_infer,
+            "metrics": evaluate(df["label"].tolist(), table["pred"].tolist(), labels, langs=df["lang"].tolist()),
+        }
+    del model
+    return out
+
+
 def train_encoder(cfg: TrainConfig, train_df: pd.DataFrame, dev_df: pd.DataFrame, *,
                   seed: int | None = None, data_files: dict[str, dict[str, str]] | None = None,
-                  tags: dict | None = None, notes: str = "") -> TrainResult:
+                  tags: dict | None = None, notes: str = "",
+                  eval_slices: Mapping[str, pd.DataFrame] | None = None) -> TrainResult:
     """Fine-tune `cfg.model_name` on `train_df`, keep the epoch with the best dev Macro-F1, log a JSON line.
 
     Frames need columns id, text, label (canonical, in cfg.labels) and lang. `seed` defaults to
-    cfg.seeds[0]. The best checkpoint (model, tokenizer, dev_predictions.csv) plus train_config.yaml
-    and run.json go to <cfg.runs_dir>/<run_id>/; one stance.runlog record is appended to
-    cfg.runs_log. `data_files` = {"train"|"dev": {file name: sha256}} is logged as provenance;
+    cfg.seeds[0]. The best checkpoint (model, tokenizer, dev_predictions.csv with the dev class
+    probabilities p_<label> that calibration reads) plus train_config.yaml and run.json go to
+    <cfg.runs_dir>/<run_id>/; one stance.runlog record is appended to cfg.runs_log.
+    `data_files` = {"train"|"dev"|<slice>: {file name: sha256}} is logged as provenance;
     `tags` (e.g. {"limit": 30}) join the logged config, so they change its config_id.
-    Class weights come from train label counts only; train and dev must not share a base id.
+    `eval_slices` = {name: frame} (e.g. {"dhoroni_bn": ...}) are scored once AFTER training with the
+    best checkpoint at max_len_infer -> dev_<name>_predictions.csv and record["dev_slices"]; they
+    never influence early stopping. Class weights come from train label counts only; train must not
+    share a base id with dev or any slice.
     """
     labels = list(cfg.labels)
+    eval_slices = dict(eval_slices or {})
     _check_frame(train_df, labels, "train")
     _check_frame(dev_df, labels, "dev")
     _check_disjoint(train_df, dev_df)
+    for name, frame in eval_slices.items():
+        if name in (SELECTION_SLICE, "train"):
+            raise ValueError(f"eval slice name {name!r} is reserved")
+        _check_frame(frame, labels, f"slice {name}")
+        _check_disjoint(train_df, frame)
     seed = cfg.seeds[0] if seed is None else int(seed)
     t0 = time.perf_counter()
     device = resolve_device(cfg.device)
@@ -260,17 +320,30 @@ def train_encoder(cfg: TrainConfig, train_df: pd.DataFrame, dev_df: pd.DataFrame
             break
 
     peak = torch.cuda.max_memory_allocated(device) / 2**20 if device.type == "cuda" else None
-    wall = time.perf_counter() - t0
     files = data_files or {}
+    slices: dict[str, dict] = {}
+    slice_error, slice_peak = None, None
+    if eval_slices:  # after training and selection: the slice cannot influence either
+        del optimizer, scheduler, model  # free the last-epoch weights before loading the best checkpoint
+        gc.collect()  # break optimizer/scheduler reference cycles so the CUDA memory is really released
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+            torch.cuda.reset_peak_memory_stats(device)
+        try:
+            slices = _score_slices(run_dir, eval_slices, cfg, labels, device, files)
+        except (RuntimeError, ValueError, OSError) as exc:  # reporting only: never lose the run's record
+            slice_error = f"{type(exc).__name__}: {exc}"
+            log.error("slice scoring failed after training (%s); the run is still logged. "
+                      "scripts/score_encoder_dev.py can score the slice later.", slice_error)
+        if device.type == "cuda":
+            slice_peak = torch.cuda.max_memory_allocated(device) / 2**20
+    wall = time.perf_counter() - t0
     train_info = {"files": files.get("train", {}), "n_rows": len(train_df), "langs": _sizes(train_df),
                   "fingerprint": _fingerprint(train_df),
                   "label_counts": {lab: int((train_df["label"] == lab).sum()) for lab in labels}}
     dev_info = {"files": files.get("dev", {}), "n_rows": len(dev_df), "langs": _sizes(dev_df),
                 "fingerprint": _fingerprint(dev_df)}
-    run_config = {k: v for k, v in _jsonable_config(cfg).items() if k not in RUN_ONLY_KEYS}
-    run_config.update(tags or {})
-    run_config.update(seed=seed, train_fingerprint=train_info["fingerprint"],
-                      dev_fingerprint=dev_info["fingerprint"])
+    run_config = logged_config(cfg, seed, train_info["fingerprint"], dev_info["fingerprint"], tags)
     record = make_record(
         model=cfg.model_name.split("/")[-1],
         name=f"{cfg.name} | train={_lang_tag(train_info['langs'])} | dev={_lang_tag(dev_info['langs'])}",
@@ -286,10 +359,16 @@ def train_encoder(cfg: TrainConfig, train_df: pd.DataFrame, dev_df: pd.DataFrame
         "history": history,
         "class_weights": None if weights is None else dict(zip(labels, map(float, weights))),
         "frozen_params": frozen,
-        "peak_gpu_mib": peak,
+        "peak_gpu_mib": peak,  # training + dev scoring; post-training slice scoring is not included
         "wall_time_s": round(wall, 2),
+        "dev_slices": slices,  # reporting-only slices, scored once with the best checkpoint
         "versions": {"torch": torch.__version__, "transformers": transformers.__version__},
     })
+    if eval_slices:
+        record["peak_gpu_mib_slices"] = slice_peak  # peak while scoring the slices only (None on CPU)
+        if slice_error:
+            record["dev_slices_error"] = slice_error
     append_run(Path(cfg.runs_log), record)
     (run_dir / "run.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
-    return TrainResult(run_id, run_dir, seed, stopper.best_epoch, best_metrics, history, peak, wall, record)
+    return TrainResult(run_id, run_dir, seed, stopper.best_epoch, best_metrics, history, peak, wall, record,
+                       {name: s["metrics"] for name, s in slices.items()})
