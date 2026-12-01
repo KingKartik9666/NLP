@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; connect-src https://*.modal.run; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
   <title>Climate Stance Labeller</title>
   <link rel="stylesheet" href="style.css">
   <script src="config.js"></script>
@@ -13,79 +14,122 @@
 </head>
 <body>
   <main>
-    <header>
-      <h1>Climate stance labeller</h1>
-      <p class="lede">Hindi and Bengali comments, one label each toward the claim
-        <q id="claim">Climate change and global warming is a serious concern.</q></p>
+    <header class="masthead">
+      <div class="title-row">
+        <span class="mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <h1>Climate stance labeller</h1>
+      </div>
+      <p class="lede">Labels the stance of Hindi (<span lang="hi">हिन्दी</span>) and Bengali
+        (<span lang="bn">বাংলা</span>) comments toward one claim. Check a single sentence, or upload a CSV file
+        and download the labels.</p>
+
+      <section class="claim" aria-labelledby="claim-title">
+        <h2 id="claim-title" class="claim-title">The claim</h2>
+        <p class="claim-text"><q id="claim">Climate change and global warming is a serious concern.</q></p>
+        <dl class="legend" aria-label="What each label means">
+          <div><dt>FAVOUR</dt><dd>Agrees that climate change is a serious concern.</dd></div>
+          <div><dt>AGAINST</dt><dd>Disagrees with the claim or dismisses the concern.</dd></div>
+          <div><dt>NONE</dt><dd>Unrelated to the claim, or neutral about it.</dd></div>
+        </dl>
+      </section>
     </header>
 
     <noscript><p class="error">This page needs JavaScript to upload a file and fetch the labels.</p></noscript>
 
-    <section aria-labelledby="demo-title" class="card demo" id="demo-card" aria-busy="false">
-      <h2 id="demo-title">Try one sentence</h2>
-      <p class="help">Type or paste one comment in Hindi, Bengali or English. It is cleaned and scored
-        exactly like one row of a CSV file. Checks have their own limit, so they never use up the file uploads.</p>
-      <form id="demo-form" novalidate>
-        <div class="field">
-          <label for="demo-text">Sentence</label>
-          <textarea id="demo-text" name="demo-text" rows="3" maxlength="1000" spellcheck="false"
-                    aria-describedby="demo-help" placeholder="For example: जलवायु परिवर्तन एक गंभीर समस्या है।"></textarea>
-          <p id="demo-help" class="help"><span id="demo-count">0</span> of <span id="demo-max">1,000</span>
-            characters. Press Ctrl+Enter (Cmd+Enter on a Mac) to check.</p>
+    <div class="workspace">
+      <section aria-labelledby="demo-title" class="card demo" id="demo-card" aria-busy="false">
+        <h2 id="demo-title">Try one sentence</h2>
+        <p class="intro">Type or paste one comment in Hindi, Bengali or English. It is cleaned and scored
+          exactly like one row of a CSV file.</p>
+        <form id="demo-form" novalidate>
+          <div class="field">
+            <label for="demo-text">Sentence</label>
+            <textarea id="demo-text" name="demo-text" rows="4" maxlength="1000" spellcheck="false"
+                      aria-describedby="demo-help" placeholder="For example: जलवायु परिवर्तन एक गंभीर समस्या है।"></textarea>
+            <p id="demo-help" class="help"><span id="demo-count">0</span> of <span id="demo-max">1,000</span>
+              characters. Press Ctrl+Enter (Cmd+Enter on a Mac) to check.</p>
+          </div>
+          <button type="submit" id="demo-submit">Check</button>
+        </form>
+        <p id="demo-status" class="demo-status" role="status" aria-live="polite"></p>
+        <p id="demo-elapsed" class="help elapsed"></p>
+        <div id="demo-result" class="demo-result" aria-live="polite" aria-atomic="true">
+          <h3>Result</h3>
+          <p class="help">No sentence checked yet. Its label and the probability of each label appear here.</p>
+          <ul class="bars" aria-hidden="true">
+            <li class="bar"><span class="bar-name">FAVOUR</span><span class="bar-track"></span><span class="bar-pct">–</span></li>
+            <li class="bar"><span class="bar-name">AGAINST</span><span class="bar-track"></span><span class="bar-pct">–</span></li>
+            <li class="bar"><span class="bar-name">NONE</span><span class="bar-track"></span><span class="bar-pct">–</span></li>
+          </ul>
         </div>
-        <button type="submit" id="demo-submit">Check</button>
-      </form>
-      <p id="demo-status" class="demo-status" role="status" aria-live="polite"></p>
-      <p id="demo-elapsed" class="help"></p>
-      <div id="demo-result" class="demo-result" aria-live="polite" aria-atomic="true"></div>
-      <p id="demo-error" class="error" role="alert" hidden></p>
-      <p class="help">The result (label, probabilities, language; not your sentence) is kept on the server
-        for <span id="demo-retention">1 hour</span>, then deleted. The model can be wrong.</p>
-    </section>
+        <p id="demo-error" class="error" role="alert" hidden></p>
+        <p class="help note">Checks have their own limit, so they never use up the file uploads. The result (label,
+          probabilities, language; not your sentence) is kept on the server for <span id="demo-retention">1 hour</span>,
+          then deleted. The model can be wrong.</p>
+      </section>
 
-    <section aria-labelledby="how-title" class="card">
-      <h2 id="how-title">Upload a CSV</h2>
-      <p>The file needs a header row with an <code>id</code> column and a <code>text</code> column
-        (UTF-8). Other columns are ignored. You get back a file with <code id="out-header">id,label</code>;
-        each label is <code>FAVOUR</code>, <code>AGAINST</code> or <code>NONE</code>.</p>
-      <p id="ids-help">Ids may repeat, for example Hindi and Bengali comments that are both numbered 1..500
-        in one file. The output keeps your row order: row 1 of the labels file is the first comment of your
-        file, row 2 the second, and so on. The page tells you how many ids repeat.</p>
+      <section aria-labelledby="how-title" class="card upload" id="upload-card">
+        <h2 id="how-title">Upload a CSV</h2>
+        <ol class="steps">
+          <li>
+            <h3>Prepare the file</h3>
+            <p>A CSV file saved as UTF-8, with a header row that has an <code>id</code> column and a
+              <code>text</code> column. Other columns are ignored.</p>
+            <p id="ids-help" class="help">Ids may repeat, for example Hindi and Bengali comments that are both numbered
+              1..500 in one file. The output keeps your row order: row 1 of the labels file is the first comment of your
+              file, row 2 the second, and so on. The page tells you how many ids repeat.</p>
+          </li>
+          <li>
+            <h3>Choose it and start</h3>
+            <form id="upload-form" novalidate>
+              <div class="field">
+                <label for="file">CSV file</label>
+                <input id="file" name="file" type="file" accept=".csv,text/csv" aria-describedby="file-help" required>
+                <p id="file-help" class="help">Up to <span id="max-rows">1,500</span> rows and
+                  <span id="max-size">8 MB</span> per file.</p>
+              </div>
+              <div class="field" id="key-field" hidden>
+                <label for="key">Access key</label>
+                <input id="key" name="key" type="password" autocomplete="off" aria-describedby="key-help">
+                <p id="key-help" class="help">The key you were given with this address.</p>
+              </div>
+              <button type="submit" id="submit">Label the comments</button>
+            </form>
+          </li>
+          <li>
+            <h3>Download the labels</h3>
+            <p>You get back a file with the header <code id="out-header">id,label</code>, one row per comment in the
+              order of your file. Each label is <code>FAVOUR</code>, <code>AGAINST</code> or <code>NONE</code>.</p>
+            <p class="help">The first file after a quiet period waits a few minutes while the model loads.</p>
+          </li>
+        </ol>
+      </section>
 
-      <form id="upload-form" novalidate>
-        <div class="field">
-          <label for="file">CSV file</label>
-          <input id="file" name="file" type="file" accept=".csv,text/csv" aria-describedby="file-help" required>
-          <p id="file-help" class="help">Up to <span id="max-rows">1,500</span> rows and
-            <span id="max-size">8 MB</span> per file.</p>
+      <section aria-labelledby="status-title" class="card status" id="status-card" hidden aria-busy="false">
+        <h2 id="status-title" tabindex="-1">Progress</h2>
+        <div class="status-grid">
+          <div class="status-main">
+            <p id="status" role="status" aria-live="polite"></p>
+            <p id="error" class="error" role="alert" hidden></p>
+            <progress id="progress" max="1" value="0" hidden aria-labelledby="status"></progress>
+            <p id="elapsed" class="help elapsed"></p>
+            <div id="warnings" class="warning" aria-live="polite" hidden></div>
+            <div id="downloads" class="actions" hidden>
+              <button type="button" id="dl-labels">Download labels (id,label)</button>
+              <button type="button" id="dl-details" class="secondary">Download details (probabilities, language)</button>
+            </div>
+          </div>
+          <div class="status-side">
+            <dl id="summary" class="summary" hidden></dl>
+            <div class="actions">
+              <button type="button" id="delete" class="secondary danger" hidden>Delete this job and its results now</button>
+            </div>
+          </div>
         </div>
-        <div class="field" id="key-field" hidden>
-          <label for="key">Access key</label>
-          <input id="key" name="key" type="password" autocomplete="off" aria-describedby="key-help">
-          <p id="key-help" class="help">The key you were given with this address.</p>
-        </div>
-        <button type="submit" id="submit">Label the comments</button>
-      </form>
-    </section>
+      </section>
+    </div>
 
-    <section aria-labelledby="status-title" class="card" id="status-card" hidden aria-busy="false">
-      <h2 id="status-title" tabindex="-1">Progress</h2>
-      <p id="status" role="status" aria-live="polite"></p>
-      <progress id="progress" max="1" value="0" hidden aria-labelledby="status"></progress>
-      <p id="elapsed" class="help"></p>
-      <div id="warnings" class="warning" aria-live="polite" hidden></div>
-      <dl id="summary" hidden></dl>
-      <div id="downloads" class="actions" hidden>
-        <button type="button" id="dl-labels">Download labels (id,label)</button>
-        <button type="button" id="dl-details" class="secondary">Download details (probabilities, language)</button>
-      </div>
-      <div class="actions">
-        <button type="button" id="delete" class="secondary" hidden>Delete this job and its results now</button>
-      </div>
-      <p id="error" class="error" role="alert" hidden></p>
-    </section>
-
-    <details class="card">
+    <details class="card about">
       <summary>What happens to the file</summary>
       <ul>
         <li>The file goes to our model server (Modal, GPU). Only the <code>id</code> and <code>text</code>
@@ -96,7 +140,7 @@
         <li>The model is a fine-tuned Qwen3-8B (QLoRA). It reads each comment and picks one of the three labels.</li>
         <li>The result files (ids, labels, probabilities; no comment text) can be downloaded for
           <span id="retention">24</span> hours through the job link in this page's address, then they are
-          deleted. You can delete them earlier with the button above. Our code does not write the comments
+          deleted. You can delete them earlier with the button under Progress. Our code does not write the comments
           to disk or to logs; Modal's job system holds a job's input while the job runs.</li>
         <li>Both result files have one row per comment, in the order of your file. When ids repeat, match
           labels to comments by position, not by id; the details file adds each comment's row number
@@ -109,8 +153,13 @@
       </ul>
     </details>
 
-    <footer>
-      <p class="help">Model run: <span id="run-id">unknown</span>. No analytics, no cookies, no third-party scripts.</p>
+    <footer class="colophon">
+      <dl class="facts">
+        <div><dt>Model</dt><dd>Qwen3-8B, fine-tuned with QLoRA</dd></div>
+        <div><dt>Model run</dt><dd><code id="run-id">unknown</code></dd></div>
+        <div><dt>Server</dt><dd>Modal (GPU)</dd></div>
+        <div><dt>Privacy</dt><dd>No analytics, no cookies, no third-party scripts.</dd></div>
+      </dl>
     </footer>
   </main>
 </body>

@@ -1,14 +1,28 @@
-# Hosted app: Vercel front-end + Modal GPU backend (Render steps below kept as an alternative)
+# Hosted app: Vercel front-end + Modal GPU backend
 
 The graded artefact is the **labels file** this app returns for the teacher's `id,text` CSV
 (about 1,000 rows, Hindi + Bengali). The app serves the deployed run
 `qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061` (Qwen3-8B QLoRA, raw argmax, dev Macro-F1 0.7591)
 with the run's own scoring stack on a Modal T4: the same prompt, `clean_text`, script language tagging,
 truncation at 1,280 prompt tokens, first-token verbalizer, NF4 + float16 compute, batch 4, raw argmax.
-Nothing here is installed, uploaded or deployed yet: every step below is yours to run.
+
+**What is live** (deploy log: `ml_pipeline/PIPELINE.md`, entries of 1 and 2 Dec 2026):
+
+| Part | State |
+|---|---|
+| Front-end | Vercel project `indic-climate-stance` (root `deploy/web`), https://indic-climate-stance.vercel.app, redeployed on every push to `main` (live since 2026-12-01) |
+| Back-end | Modal app `indic-climate-stance`: **one** CPU API container + **one** T4 GPU container at most, scale to zero when idle (deployed 2026-12-01; redeployed 2026-12-02 with `POST /demo`). Its URL is in `deploy/web/config.js` |
+| Reproduction | the deployed T4 re-scored our 555 dev rows through the upload path: 555/555 labels equal the run's saved predictions, Macro-F1 0.7591, delta 0 (step 6; `runs/<run_id>/rescore_modal/`) |
+| Smoke test | `deploy/examples/smoke_dev.csv` through the public API: `check_smoke.py` OK on 2026-12-01 and again after the 2026-12-02 redeploy |
+| "Try one sentence" | `POST /demo` is live on Modal since 2026-12-02. The page's box reaches the Vercel site only when the commit that adds it is on `main`; by the local git refs on 2026-12-02 it was not yet (`git log origin/main`), and pushing needs your yes |
+| Access key | **off** (your decision, 2026-12-01): `/info` shows `"requires_key": false`. Optional; see step 9 for the risk |
+| Render | **not used**. `deploy/render.yaml` and `deploy/web/build.sh` are left from the Render plan and wait for your prune decision (see "Unused: the Render alternative") |
+
+The numbered steps below record how it was set up and what to re-run after a change. Every upload, `modal
+deploy` and push to `main` (= a Vercel production deploy) still needs your explicit yes.
 
 ```
-browser (Render static site: deploy/web)          Modal app "indic-climate-stance" (deploy/modal_app.py)
+browser (Vercel static site: deploy/web)          Modal app "indic-climate-stance" (deploy/modal_app.py)
   index.html + app.js --POST /jobs (CSV)-->  api (CPU, 1 container): validate CSV, rate limit, spawn job
                       --POST /demo (JSON)->  one sentence -> a one-row CSV -> the same checks and GPU job,
                                              own rate limit (demo.max_per_*), result kept 1 h
@@ -30,9 +44,12 @@ browser (Render static site: deploy/web)          Modal app "indic-climate-stanc
 | `deploy/modal_app.py` | Modal glue: images, Volumes, `download_base`, `Scorer` (GPU), `api` (HTTP), `sweep_jobs` |
 | `deploy/engine.py` | model side: run checks, loading, scoring, `rescore_dev` (reuses `scripts/predict_llm.py`, `scripts/rescore_llm_dev.py`, `stance.llm.*`) |
 | `src/stance/serve.py`, `serve_api.py`, `serve_config.py` | upload validation, output files, job ids and retention, HTTP routes, settings (CPU-tested) |
-| `deploy/web/` | the static page (`index.html`, `app.js`, `style.css`, `config.js`, `build.sh`) |
-| `deploy/render.yaml` | Render Blueprint for the static site (with security headers) |
-| `deploy/requirements-modal.txt`, `requirements-web.txt` | pinned packages of the two Modal images (not the project venv) |
+| `deploy/web/` | the static page Vercel serves (`index.html` with the CSP meta tag, `app.js`, `style.css`, `config.js` = the Modal api URL) |
+| `deploy/web/vercel.json` | Vercel settings: response headers (`nosniff`, `no-referrer`, `X-Frame-Options: DENY`, a Permissions-Policy) and `no-cache` for `config.js` |
+| `deploy/web/.vercelignore` | keeps `build.sh`, `public/`, `.vercel` and `.env*` out of the Vercel upload |
+| `deploy/requirements-modal.txt` | pinned packages of the Modal GPU image (`Scorer`, `download_base`; not the project venv) |
+| `deploy/requirements-web.txt` | pinned packages of the Modal **CPU** image of the live `api` and `sweep_jobs` functions (`web_image` in `modal_app.py`). **In use**: despite the name it is not a Render file, and `modal deploy` fails without it |
+| `deploy/render.yaml`, `deploy/web/build.sh` | **unused** Render Blueprint and Render build step from before the switch to Vercel; kept until you decide on the prune (`tests/test_deploy_files.py` still checks them) |
 | `deploy/requirements-cli.txt` | your separate local venv for the `modal` CLI |
 | `deploy/preflight.py` | CPU checks of the local run + cost estimate (project venv) |
 | `deploy/rescore_remote.py` | runs `rescore_dev` on the deployed app; judges reproduction in the cloud AND locally |
@@ -121,14 +138,16 @@ three label probabilities as bars with percentages. Ctrl+Enter (Cmd+Enter on a M
 
 ## HTTP API (`src/stance/serve_api.py`)
 
-Errors are JSON `{"error": "<plain-language message>"}`. With an access key configured, every route except
-`/health` and `/info` needs the `X-Access-Key` header (401 otherwise). CORS allows only `web.allowed_origins`.
+Errors are JSON `{"error": "<plain-language message>"}`. No access key is configured on the live app
+(`"requires_key": false`), so every route is open. If one is configured (step 9), every route except
+`/health` and `/info` needs the `X-Access-Key` header (401 otherwise). CORS allows only `web.allowed_origins`
+(live: `https://indic-climate-stance.vercel.app`).
 
 | Route | What it does |
 |---|---|
 | `GET /health` | `{"ok": true}` |
-| `GET /info` | run id, claim, labels, file caps (`max_rows`, `max_bytes`), `retention_hours`, `poll_interval_s`, `requires_key`, and the check settings `demo_max_chars`, `demo_max_per_hour`, `demo_max_per_day`, `demo_retention_hours`, `demo_poll_interval_s` |
-| `POST /jobs` | body = the CSV (`text/csv`); 202 `{job_id, n_rows, lang_counts, warnings, ...}`; 400 bad file, 413 too large, 429 file limit |
+| `GET /info` | `run_id`, `run_ready`, claim, labels, file caps (`max_rows`, `max_bytes`), `id_column`, `text_column`, `output_header`, `on_duplicate_ids`, `empty_text_label`, `retention_hours`, `poll_interval_s`, `startup_timeout_s`, `requires_key`, `access_key_header`, and the check settings `demo_max_chars`, `demo_max_per_hour`, `demo_max_per_day`, `demo_retention_hours`, `demo_poll_interval_s` |
+| `POST /jobs` | body = the CSV (`text/csv`); 202 `{job_id, n_rows, lang_counts, warnings, ...}`; 400 bad file, 413 too large, 429 file limit, 503 the job system did not take the job (nothing counted) |
 | `POST /demo` | body = `{"text": "<sentence>"}` (`application/json` only); 202 `{job_id, lang, retention_hours}`; 400 empty / bad JSON / not UTF-8, 413 over `demo.max_chars`, 415 other Content-Type, 429 check limit |
 | `GET /jobs/<id>` | 202 `{"state": "queued"}` or `{"state": "scoring", done, total}`; 200 `{"state": "done", "summary": {...}}` for a file, `{"state": "done", "demo_result": {label, p_FAVOUR, p_AGAINST, p_NONE, lang, empty_text, truncated}}` for a check (probabilities are `null` when the text was empty after cleaning); 200 `failed` + `error`; 410 expired; 404 unknown |
 | `GET /jobs/<id>/labels.csv`, `/details.csv` | the result files once done (409 before); a check has them too (one row) |
@@ -150,8 +169,10 @@ Invoke-RestMethod "$api/jobs/$($job.job_id)"   # repeat until state is done; the
   teacher uploads it. Smoke-test only with `deploy/examples/smoke_dev.csv`.
 - **Uploads need your explicit yes** (project rule): step 3 uploads our adapter (our own artefact,
   174.7 MB, no data) and step 4 makes Modal download the public base model.
-- **No keys in chat or files.** Log in with Modal's own browser flow (`modal setup`); Render uses your
-  GitHub login. Never paste a Modal token or an access key into Claude or into a committed file.
+- **No keys in chat or files.** Log in with Modal's own browser flow (`modal setup`) and Vercel's own
+  login (the project is linked to GitHub through the Vercel GitHub app). Never paste a Modal or Vercel token
+  or an access key into Claude or into a committed file; `deploy/web/.env.local` (written by the Vercel CLI)
+  is gitignored and kept out of the Vercel upload by `.vercelignore`.
 - Run the CPU preflight first (project venv, no GPU, no network):
 
   ```powershell
@@ -222,39 +243,49 @@ such as the Volume paths below).
    `runs/<run_id>/rescore_modal/`; it also gives `model_load_s` (cold start) and the measured tokens/s, which
    replace the estimates below. To log it as a `kind='rescore'` record, re-run with `--append-log` **after the
    local GPU queue has finished** (it appends one line to `ml_pipeline/runs.jsonl`).
-7a. **Vercel static site (what is deployed).** Project `indic-climate-stance` (root directory `deploy/web`, config `deploy/web/vercel.json`), linked to the GitHub repo, so every push to `main` redeploys it. Live URL: https://indic-climate-stance.vercel.app . `deploy/web/config.js` holds the Modal api URL; `deploy/config.yaml` web.allowed_origins holds the Vercel URL. Manual deploy: `cd deploy/web; npx vercel@latest deploy --prod` (Vercel's own login; never paste tokens).
+   **Done 2026-12-01:** `REPRODUCED`: 555/555 labels agree, Macro-F1 0.7591 (delta 0.0000 overall and for
+   en, hi, bn); `model_load_s` 24.1 s; 1,021.6 prompt tokens/s (`runs/<run_id>/rescore_modal/rescore.json`).
+   The largest probability change, 0.173, comes from those four re-cleaned rows (the `@mention` becomes
+   `<user>`); no label changed. The `--append-log` re-run has not been done, so
+   `runs.jsonl` has no `rescore-modal` record yet. Re-run this step after any redeploy that touches scoring.
+7. **Vercel static site (live).** Project `indic-climate-stance`: root directory `deploy/web`, settings in
+   `deploy/web/vercel.json`; the repo gives Vercel no build step (no `package.json`, and `build.sh` is
+   excluded by `.vercelignore`), so the files are served as committed. Vercel Authentication is off so
+   the teacher can open the page without a Vercel login. It is linked to the GitHub repo
+   (`KingKartik9666/NLP`), so **every push to `main` is a production deploy**; a push to another branch
+   does not change the live site. Live URL: https://indic-climate-stance.vercel.app .
+   - `deploy/web/config.js` holds the Modal api URL (`window.STANCE_API_URL = "<api URL>";`, no trailing
+     slash). The page says "not connected to a model server" when it is empty.
+   - Manual deploy, only if the GitHub link fails: `cd deploy/web; npx vercel@latest deploy --prod` (Vercel's
+     own login; never paste tokens).
+   - The Content-Security-Policy is the `<meta>` tag in `index.html` (scripts and styles from the site only,
+     network calls only to `https://*.modal.run`); `vercel.json` adds the other headers. A meta CSP cannot
+     set `frame-ancestors`, so `X-Frame-Options: DENY` is what blocks framing.
 
-7. **Render static site.** `git remote -v` shows `origin https://github.com/KingKartik9666/NLP.git`, so Render
-   can build from GitHub. Commit and push at least `deploy/web/` and `deploy/render.yaml` yourself (Render
-   builds only from the pushed repo; Modal deploys from your local files). Then either
-   - **New > Blueprint**, pick the repo, **Blueprint Path** `deploy/render.yaml` (also sets the security
-     headers), or
-   - **New > Static Site**: Root Directory `deploy/web`, Build Command `sh build.sh`, Publish Directory
-     `public` (then add the headers from `render.yaml` under the site's Headers settings).
-
-   Tell the page where the API is (preferred: the environment variable, so the api URL is not committed):
-   - set the environment variable `STANCE_API_URL` to the api URL on the site (Render passes it to the
-     build; `build.sh` checks it is `https://...modal.run` and writes `config.js`) and redeploy; open
-     `<site>/config.js` to confirm; or, only if that fails,
-   - edit `deploy/web/config.js` (`window.STANCE_API_URL = "<api URL>";`), commit, push.
-
-   Either way the live site serves the api URL in `/config.js` to every visitor, so keeping it out of the
-   repo does not hide it: the access key (step 9) is what keeps strangers out.
-8. **Allow the site's origin.** Put the exact site URL (e.g. `https://indic-climate-stance.onrender.com`,
-   no trailing slash) into `web.allowed_origins` in `deploy/config.yaml`, then `modal deploy
-   deploy/modal_app.py` again. Without this the browser blocks every call (CORS).
-9. **Turn on the shared access key (required before anyone but you has the URL).** The rate caps count
-   all users together, so without a key anyone who finds the URL (it is in the site's `/config.js`) can use
-   up the day's 12 uploads with tiny files and the teacher then gets 429 for up to 24 hours.
+   The live site serves the api URL in `/config.js` to every visitor, and the file is in the public repo:
+   the URL is not a secret. Only the optional access key (step 9) keeps strangers out.
+8. **Allow the site's origin (done).** `web.allowed_origins` in `deploy/config.yaml` is
+   `["https://indic-climate-stance.vercel.app"]`, the exact site URL without a trailing slash. Change it only
+   if the site moves (for example to a custom domain), then `modal deploy deploy/modal_app.py` again.
+   Without a matching origin the browser blocks every call (CORS).
+9. **Optional: a shared access key (currently OFF, your decision of 2026-12-01).** `modal.access_key_secret`
+   is `null`, so the API is an open, rate-limited endpoint and `deploy\preflight.py` prints a WARNING about
+   it. **The risk while it is off:** the caps count all users together, and anyone who finds the api URL
+   (in the site's `/config.js` and in the repo; CORS does not stop scripts such as curl) can use them up:
+   12 file uploads per 24 hours (4 per hour) with tiny files, after which the teacher gets 429 for up to 24
+   hours, and 60 sentence checks per 24 hours (12 per hour), which then fail but leave file uploads working.
+   They can also spend GPU credit up to the worst case in the cost section. Watch the Modal dashboard on
+   grading day; "Locked out?" below is the fix if it happens. To turn the key on:
    - Generate a key locally: `python -c "import secrets; print(secrets.token_urlsafe(24))"`.
    - Modal dashboard > Secrets > new custom secret, name `stance-access-key`, key `STANCE_ACCESS_KEY`, value
      = the key (the dashboard keeps it out of shell history). Never commit it or paste it into chat.
    - Set `modal.access_key_secret: stance-access-key` in `deploy/config.yaml`, then
-     `modal deploy deploy/modal_app.py` again. `<api URL>/info` now shows `"requires_key": true`, the page
-     shows an access-key field, and uploads or job calls without the key get 401. `deploy\preflight.py` prints a WARNING
-     while the setting is still `null`.
-10. **Smoke test end to end** (with the key). Open the site, upload `deploy/examples/smoke_dev.csv`, wait for
-   "Done", download the labels, then:
+     `modal deploy deploy/modal_app.py` again (your yes first). `<api URL>/info` then shows
+     `"requires_key": true`, the page shows an access-key field, and uploads, sentence checks and job calls
+     without the key get 401. The teacher then needs the key too (step 11).
+10. **Smoke test end to end** (done with this file through the public API on 2026-12-01 and again after the
+   2026-12-02 redeploy, `check_smoke.py` OK both times; repeat after any redeploy). Open the site, upload `deploy/examples/smoke_dev.csv`, wait for "Done", download the labels,
+   then:
 
    ```powershell
    k:\NLP\.venv\Scripts\python.exe -X utf8 deploy\check_smoke.py $env:USERPROFILE\Downloads\smoke_dev_labels.csv
@@ -264,24 +295,30 @@ such as the Volume paths below).
    saved dev prediction, the empty row `NONE`). Also upload a broken file (rename the `text` column) and check
    the page shows a readable error, and try the delete button. Then type one of the smoke file's sentences
    into "Try one sentence": its label must equal that row's label in the downloaded labels file.
-11. **Share** the site URL with the teacher, and send the access key in a separate message. Tell the teacher:
-    "Upload one CSV with an `id` and a `text` column (other columns, e.g. your gold labels, are ignored).
-    Hindi and Bengali comments may be in the same file even if both are numbered 1..500; the page then says
-    how many ids repeat. The labels file keeps your row order: its row k is the label of your row k, so
-    compare by position and do not sort either file first. The details file adds `row` and the detected
-    `lang`. To see how the model reads one comment, type it into the 'Try one sentence' box at the top of
-    the page: it shows the label, what the label means and the model's probability for each label. These
-    checks have their own limit and do not use up your file uploads. The first check after a quiet period
-    can take 1-3 minutes while the model loads."
-    Before a grading session you can warm the GPU by
-    uploading the smoke file, or checking one sentence, a few minutes earlier (the container stays up 5
-    minutes after the last job).
+11. **Share** the site URL with the teacher (and, only if you turned the key on in step 9, the key in a
+    separate message). Before you send the text below, open the live site and check that the "Try one
+    sentence" box is there (it needs the commit that adds it on `main`, step 7); if it is not, leave out the
+    sentences about the box. Tell the teacher:
+    "Upload one CSV (UTF-8) with an `id` and a `text` column (other columns, e.g. your gold labels, are
+    ignored); up to 1,500 rows and 8 MiB per file. Hindi and Bengali comments may be in the same file even
+    if both are numbered 1..500; the page then says how many ids repeat. The labels file (`id,label`) keeps
+    your row order: its row k is the label of your row k, so compare by position and do not sort either
+    file first. The details file adds `row` and the detected `lang`. The app takes 4 files per hour and 12
+    per 24 hours from all users together, and the first file after a quiet period waits a few minutes while
+    the model loads. To see how the model reads one comment, type it into the 'Try one sentence' box at the
+    top of the page: it shows the label, what the label means and the model's probability for each label.
+    These checks have their own limit and do not use up your file uploads. The first check after a quiet
+    period can take 1-3 minutes while the model loads."
+    Before a grading session you can warm the GPU by checking one sentence (it uses the separate check
+    quota) or uploading the smoke file (it uses one of the 12 file uploads) a few minutes earlier (the
+    container stays up 5 minutes after the last job).
     **Your uploads count too:** smoke tests, warm-ups and the teacher's files share the same 4 per hour and
     12 per 24 hours (refused files do not count). Keep your own uploads well under the caps on grading day,
     so the teacher has room for several submissions.
 
-**Locked out (429 although the key is on, e.g. after many smoke tests)?** Either clear only the
-rate-limit history, from the Modal CLI venv under your own Modal login (job results are kept):
+**Locked out (429 on file uploads, e.g. after many smoke tests or a stranger's uploads while the key is
+off)?** Either clear only the rate-limit history, from the Modal CLI venv under your own Modal login (job
+results are kept):
 
 ```powershell
 python -c "import modal; modal.Dict.from_name('stance-jobs').pop('submissions', None)"
@@ -320,6 +357,13 @@ image build, the base-model download and the dev re-score (555 rows, 99,408 prom
 scoring + one model load). Replace the assumed 300 s load with `model_load_s` from step 6 and the rate with
 its measured tokens/s before quoting a number. Volume storage is not included here (see the pricing page).
 
+Measured on the deployed T4 (step 6, 2026-12-01): `model_load_s` 24.1 s and 1,021.6 prompt tokens/s on the
+555 dev rows (99,398 prompt tokens in 97.3 s). Both are better than the assumptions above (300 s, 759.0
+tokens/s), and `deploy/config.yaml` (`cost.assumed_cold_start_s`) still holds the 300 s placeholder, so the
+table and the worst cases below are conservative. `model_load_s` does not include the container's own start:
+one sentence check from an idle app took 38.6 s end to end on 2026-12-02 (a single sanity check, not a
+measurement series).
+
 **Worst case under the caps** (`deploy/preflight.py`): 12 jobs/day, each 1,500 rows x 1,280 tokens plus a
 cold start, keeps the T4 busy <= 9.5 h/day = <= $7.73/day, so sustained abuse could use the $30 credit in
 about 3.9 days. Watch the Modal dashboard; `modal app stop indic-climate-stance` ends it at once.
@@ -331,27 +375,31 @@ they are spaced out. One check every 5 minutes (288 a day) is enough to keep the
 the earlier `demo.max_per_day: 300` allowed that (GPU busy <= 24 h/day = <= $19.50/day, the $30 credit gone
 in about 1.5 days of deliberate abuse). Without an access key the only bound is `demo.max_per_day`: each allowed
 check adds about 602 s (about $0.14) to the daily worst case, so the current 60 checks/day (12/hour) bound it at
-about 10 h = about $8.2/day (`python deploy/preflight.py` prints the exact figure). Files and checks together
-stay capped at 24 h/day by the single GPU container.
+about 10 h = about $8.2/day (`python deploy/preflight.py` prints the exact figure). Files and checks together:
+<= 19.5 GPU hours = <= $15.88/day under today's caps (preflight, 2026-12-02), and never more than 24 h/day,
+because there is a single GPU container. With the access key off this is what a stranger could spend.
 
 ## Abuse and privacy
 
-- The API is a **public URL**: until the access key of step 9 is on, anyone who finds it can submit files.
-  What bounds the damage: 1,500 rows and
+- The API is a **public URL**, and the access key is off (your decision, 2026-12-01; step 9), so anyone who
+  finds it can submit files and sentence checks. What bounds the damage: 1,500 rows and
   8 MiB per file, 4 files per hour and 12 per day across all users (`limits`), exact even under concurrent
   uploads (one API container + a lock), one GPU container at a time, one job at a time per GPU container,
   90-minute job timeout, scale to zero after 5 idle minutes, and the delete button cancels a running job.
   Sentence checks: 1,000 characters each, 12 per hour and 60 per day across all users (`demo`), a separate
   counter with its own lock (also exact), so a flood of checks cannot lock the teacher out of file uploads;
   see the cost estimate above for what spaced-out checks can cost.
-- CORS allows only the Render origin, which stops other websites from using a visitor's browser against the
-  API. It does **not** stop scripts (curl) from calling the API directly.
-- **Shared access key: required before the URL is shared** (step 9). The caps above count all users
-  together, so without the key a stranger with the URL can use up the day's uploads and lock the teacher out
-  for up to 24 hours. With `modal.access_key_secret: stance-access-key`, uploading, sentence checks, job
-  status, downloads and delete need the `X-Access-Key` header (compared in constant time; otherwise 401);
-  `/info` and the health check stay open. The page shows an access-key field. Give the key to the
-  teacher separately from the URL. Never commit it or paste it into chat. Lock-out recovery: see step 11.
+- CORS allows only the Vercel origin (`https://indic-climate-stance.vercel.app`), which stops other websites
+  from using a visitor's browser against the API. It does **not** stop scripts (curl) from calling the API
+  directly. `POST /demo` accepts only `application/json`, which browsers never send cross-site without a CORS
+  preflight, so other sites cannot spend the check quota through visitors' browsers either.
+- **Shared access key: optional, currently OFF** (your decision, 2026-12-01; step 9). The caps above count
+  all users together, so while it is off a stranger with the URL can use up the day's file uploads and lock
+  the teacher out of uploads for up to 24 hours ("Locked out?" after step 11 is the fix), or use up the
+  sentence checks. If you turn it on (`modal.access_key_secret: stance-access-key`), uploading, sentence
+  checks, job status, downloads and delete need the `X-Access-Key` header (compared in constant time;
+  otherwise 401); `/info` and the health check stay open, and the page shows an access-key field. Then give
+  the key to the teacher separately from the URL. Never commit it or paste it into chat.
 - **Job ids** are 256-bit random tokens from Python's `secrets` (43 URL-safe characters), not Modal's call
   ids, so results cannot be found by guessing or counting. The id is in the page address (`#job=...`, a
   fragment browsers do not send to servers; the page sends no Referer). Anyone given that link can download
@@ -381,6 +429,7 @@ stay capped at 24 h/day by the single GPU container.
 | 429 | rate limit (`limits` in `config.yaml`, all users together); "Locked out" after step 11 clears it; raise caps only with care for credits |
 | 429 "... sentence checks in the last hour" | the separate check limit (`demo` in `config.yaml`); file uploads still work; pop `demo_submissions` to clear only it |
 | "Try one sentence" waits 1-3 minutes | cold start, or a file is being labelled (one GPU job at a time); later checks within 5 minutes take a few seconds |
+| the live page has no "Try one sentence" box | the commit that adds it is not on `main` yet, so Vercel still serves the older page (`POST /demo` itself is live): push it to `main` (your yes), then reload |
 | "N ids repeat; output keeps your row order" | not an error: ids repeat in one file (e.g. Hindi and Bengali both numbered 1..500). Match labels to comments by row position, not by id; `details.csv` has `row` and `lang` |
 | "N duplicate ids" (400) | only with `input.on_duplicate_ids: refuse`: upload two files, prefix the ids (`hi_1`, `bn_1`), or set it back to `warn` and redeploy |
 | 410 / "results were deleted" | older than `jobs.retention_hours`, or deleted with the button: upload again |
@@ -388,6 +437,24 @@ stay capped at 24 h/day by the single GPU container.
 | the teacher's columns are named differently | change `input.id_column` / `input.text_column`, redeploy |
 | the teacher needs another header | change `output.header`, redeploy |
 | `modal` warns that the local Python differs from the image's 3.13 | harmless here (calls pass only strings, dicts and lists); or make the CLI venv with Python 3.13 |
+
+## Unused: the Render alternative
+
+The first plan hosted the page on a free Render Static Site; on 2026-12-01 the front-end moved to Vercel
+(your decision), and `ml_pipeline/PIPELINE.md` records no Render site. Two files are left from that plan
+and are **not used** by the live app: `deploy/render.yaml` (Render Blueprint: `rootDir: deploy/web`,
+`buildCommand: sh build.sh`, `staticPublishPath: public`, and a CSP **header** with `frame-ancestors
+'none'`) and `deploy/web/build.sh` (copies the page into `public/`; with a `STANCE_API_URL` build variable
+it writes `config.js` from it, refusing anything that is not `https://...modal.run`, else it ships the
+committed `config.js`). Vercel never runs `build.sh` (`.vercelignore`). Both stay until you decide on the
+prune (your answer of 2026-12-01: after everything is finished). `tests/test_deploy_files.py` still checks
+them (`test_render_blueprint_matches_the_web_folder`, `test_build_script_writes_config_js`), so those tests
+go with them. Not part of this set: `deploy/requirements-web.txt` is the live Modal API image (see Files).
+
+If you ever host on Render instead: push the repo, then **New > Blueprint** with Blueprint Path
+`deploy/render.yaml` (or **New > Static Site** with Root Directory `deploy/web`, Build Command `sh build.sh`,
+Publish Directory `public`, and the headers from `render.yaml`), set `STANCE_API_URL` on the site, put the
+Render URL into `web.allowed_origins`, and `modal deploy deploy/modal_app.py` again.
 
 ## Official documentation behind each API used (checked 2026-12-01)
 
@@ -428,7 +495,7 @@ Modal:
 - Prices and Starter limits ($30/month, 10 GPU concurrency, 5 deployed crons, 1-day logs):
   https://modal.com/pricing
 
-Render:
+Render (the unused alternative above):
 - Static sites are free: https://render.com/docs/static-sites
 - Blueprint fields `type: web` + `runtime: static`, `rootDir`, `buildCommand`, `staticPublishPath` (relative to
   `rootDir`), `headers` (`path`/`name`/`value`), `envVars` with `sync: false`: https://render.com/docs/blueprint-spec

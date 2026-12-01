@@ -12,6 +12,7 @@
   // (deploy/config.yaml input.on_duplicate_ids: refuse; the default 'warn' accepts them).
   const REFUSE_IDS_HELP = "Ids must be unique in the file. If your Hindi and Bengali comments are both numbered " +
     "1..500, upload two files or prefix the ids (hi_1, bn_1).";
+  const UPLOAD_FAILED = "The upload did not finish.";
   const el = (id) => document.getElementById(id);
   const state = { info: null, jobId: null, started: 0, timer: null, failures: 0, fileStem: "comments" };
 
@@ -111,25 +112,36 @@
     setBusy(false);
   }
 
+  // A failed poll (no reply, or a reply whose body could not be read): back off and retry, then give up.
+  function retryPoll() {
+    state.failures += 1;
+    if (state.failures >= MAX_POLL_FAILURES) {
+      setError("Lost contact with the server. Reload this page to check the job again; it keeps running.");
+      finish();
+      return;
+    }
+    setStatus("Connection problem; trying again.");
+    state.timer = setTimeout(poll, pollEvery());
+  }
+
   async function poll() {
     state.timer = null;
     let response;
     try {
       response = await fetch(API + "/jobs/" + encodeURIComponent(state.jobId), { headers: headers() });
     } catch (e) {
-      state.failures += 1;
-      if (state.failures >= MAX_POLL_FAILURES) {
-        setError("Lost contact with the server. Reload this page to check the job again; it keeps running.");
-        finish();
-        return;
-      }
-      setStatus("Connection problem; trying again.");
-      state.timer = setTimeout(poll, pollEvery());
+      retryPoll();
       return;
     }
+    if (!response.ok) {  // 202 counts as ok
+      setError(await readError(response));
+      finish();
+      return;
+    }
+    const body = await readJson(response);
+    if (body === null) { retryPoll(); return; }
     state.failures = 0;
     if (response.status === 202) {
-      const body = await response.json();
       if (body.state === "scoring" && body.total) {
         setStatus("Scoring comments: " + fmtInt(body.done) + " of " + fmtInt(body.total) + ".");
         el("progress").max = body.total; el("progress").value = body.done; show(el("progress"), true);
@@ -146,12 +158,6 @@
       state.timer = setTimeout(poll, pollEvery());
       return;
     }
-    if (!response.ok) {
-      setError(await readError(response));
-      finish();
-      return;
-    }
-    const body = await response.json();
     finish();
     if (body.state === "done") {
       const hours = state.info && state.info.retention_hours;
@@ -207,15 +213,23 @@
       });
     } catch (e) {
       setBusy(false);
+      setStatus(UPLOAD_FAILED);  // never leave "Uploading ..." above the reason it stopped
       setError("Could not reach the model server. Check your connection and try again.");
       return;
     }
     if (response.status !== 202) {
       setBusy(false);
+      setStatus("The file was not accepted.");
       setError(await readError(response));
       return;
     }
-    const body = await response.json();
+    const body = await readJson(response);
+    if (!body || typeof body.job_id !== "string") {
+      setBusy(false);
+      setStatus(UPLOAD_FAILED);
+      setError("The server sent a reply that could not be read. Upload the file again.");
+      return;
+    }
     const langs = Object.entries(body.lang_counts || {}).map(([k, v]) => k + " " + fmtInt(v)).join(", ");
     startPolling(body.job_id);
     setStatus("Accepted " + fmtInt(body.n_rows) + " comments (" + langs + "). Starting the job.");
@@ -232,7 +246,11 @@
       return;
     }
     if (!response.ok) { setError(await readError(response)); return; }
-    const blob = await response.blob();
+    let blob;
+    try { blob = await response.blob(); } catch (e) {
+      setError("The download was cut off before the file arrived. Try the download again.");
+      return;
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

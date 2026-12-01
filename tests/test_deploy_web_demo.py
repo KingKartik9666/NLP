@@ -69,6 +69,20 @@ def test_the_check_card_is_separate_and_above_the_upload() -> None:
         assert element_id in body  # every part of the check lives in its own card
 
 
+def test_the_page_explains_each_label_as_the_result_does() -> None:
+    """The header's legend and the result's meaning are one text: they must not drift apart."""
+    legend = re.search(r'<dl class="legend"[^>]*>(.*?)</dl>', HTML, re.S).group(1)
+    assert dict(re.findall(r"<dt>(\w+)</dt><dd>([^<]+)</dd>", legend)) == MEANINGS
+
+
+def test_the_empty_result_frame_is_decorative_and_a_check_replaces_it() -> None:
+    frame = re.search(r'<div id="demo-result"[^>]*>(.*?)</div>', HTML, re.S).group(1)
+    assert '<ul class="bars" aria-hidden="true">' in frame  # placeholder bars are not read out as data
+    assert "%" not in frame  # no made-up probabilities: dashes until a check answers
+    check = JS.split("async function checkSentence", 1)[1].split("setDemoBusy(true)", 1)[0]
+    assert 'el("demo-result").replaceChildren();' in check  # the frame goes as soon as a check starts
+
+
 def test_every_input_and_textarea_has_a_label() -> None:
     controls = re.findall(r'<(?:input|textarea|select) id="([^"]+)"', HTML)
     assert "demo-text" in controls and "file" in controls
@@ -113,6 +127,13 @@ TEXT_PAIRS = [
     ("--text", "--bg", "typed text in the textarea"),
     ("--muted", "--bg", "textarea placeholder"),
     ("--error", "--error-bg", "error message in the card"),
+    # the rest of the page (the redesign): the upload and progress cards, the result panel, notices, Delete
+    ("--text", "--surface", "text on the claim, upload and progress cards"),
+    ("--muted", "--surface", "help text on those cards"),
+    ("--text", "--raised", "result panel text and code chips"),
+    ("--muted", "--raised", "help text in the result panel"),
+    ("--warn", "--warn-bg", "the repeated-id warning"),
+    ("--error", "--surface", "the Delete button's text"),
 ]
 # user-interface parts and graphics must reach 3:1 (WCAG 1.4.11)
 NON_TEXT_PAIRS = [
@@ -124,6 +145,11 @@ NON_TEXT_PAIRS = [
     ("--bar", "--track", "the other bars against their track"),
     ("--accent", "--demo-bg", "the top label's bar against the card"),
     ("--bar", "--demo-bg", "the other bars against the card"),
+    ("--accent", "--raised", "the top label's chip and bar against the result panel"),
+    ("--bar", "--raised", "the other bars against the result panel"),
+    ("--accent", "--surface", "Label the comments and Download buttons against their card"),
+    ("--field-border", "--surface", "file field and secondary button borders against their card"),
+    ("--focus", "--surface", "focus outline on the other cards"),
 ]
 
 
@@ -189,17 +215,45 @@ def test_the_card_rules_use_the_checked_colours() -> None:
 
 
 def test_bars_fit_a_360_px_phone() -> None:
-    """At 360 px: 16 px page gutters, 1.25rem card padding, 1 px borders; the label and percentage columns plus
-    the gaps must leave the bar at least 100 px."""
+    """At 360 px: 16 px page gutters, 1.25rem card padding, 1 px borders, the result panel's padding; the label
+    and percentage columns plus the gaps must leave the bar at least 100 px."""
     media = re.search(r"@media \(max-width: (\d+)px\)\s*\{\s*\.bar\s*\{([^}]*)\}", CSS)
     assert media and int(media.group(1)) >= 360
     cols = re.search(r"grid-template-columns:\s*([\d.]+)rem minmax\(0, 1fr\) ([\d.]+)rem", media.group(2))
     gap = float(re.search(r"gap:\s*([\d.]+)rem", media.group(2)).group(1))
     fixed_px = (float(cols.group(1)) + float(cols.group(2)) + 2 * gap) * 16
     assert re.search(r"padding: 2rem 16px 3rem", _rule("main")) and "padding: 1.25rem" in _rule(".card")
-    available_px = 360 - 2 * 16 - 2 * 1.25 * 16 - 2 * 1
+    panel_px = float(re.search(r"padding:\s*([\d.]+)rem", _rule(".demo-result")).group(1)) * 16
+    available_px = 360 - 2 * 16 - 2 * 1.25 * 16 - 2 * 1 - 2 * panel_px
     assert available_px - fixed_px >= 100
     assert "width: 100%" in _rule("textarea") and re.search(r"\*\s*\{\s*box-sizing: border-box;", CSS)
+
+
+def test_on_a_phone_the_steps_drop_their_indent() -> None:
+    """With the 2.75rem step indent, a 360 px phone left about 90 px of the file field for the chosen file's name."""
+    phone = re.search(r"@media \(max-width: 639\.98px\)\s*\{(.*?)\n\}", CSS, re.S).group(1)
+    li = re.search(r"\.steps > li\s*\{([^}]*)\}", phone).group(1)
+    assert "padding: 0" in li and "grid-template-columns: auto minmax(0, 1fr)" in li
+
+
+def test_the_delete_button_is_quiet_and_uses_the_checked_colours() -> None:
+    """Delete is rare and cannot be undone: red text on the card (no fill, no border; the --error on --surface pair
+    above), --error-bg behind it on hover, and the full button height as its touch target."""
+    quiet = _rule("button.danger")
+    assert "color: var(--error)" in quiet and "background: transparent" in quiet
+    assert "border-color: transparent" in quiet and "min-height" not in quiet
+    assert "min-height: var(--control-height)" in _rule("button")
+    hover = _rule("button.danger:hover")
+    assert "color: var(--error)" in hover and "background: var(--error-bg)" in hover
+    assert 'id="delete" class="secondary danger"' in HTML
+
+
+def test_reduced_motion_also_stops_pseudo_element_motion() -> None:
+    """`*` does not match ::before or ::after, and the check's spinner and the disclosure chevron are ::before."""
+    block = re.search(r"@media \(prefers-reduced-motion: reduce\)\s*\{(.*?)\n\}", CSS, re.S).group(1)
+    block = re.sub(r"/\*.*?\*/", "", block, flags=re.S)
+    stop = re.search(r"([^{}]*)\{\s*transition: none !important; animation: none !important;\s*\}", block)
+    assert stop and {s.strip() for s in stop.group(1).split(",")} >= {"*", "*::before", "*::after"}
 
 
 # ---- app.js in Node: the check flow ----------------------------------------------------------------

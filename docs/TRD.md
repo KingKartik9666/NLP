@@ -1,6 +1,6 @@
 # TRD: Hindi and Bengali climate-stance system (LLM/SLM pivot)
 
-Status: planning approved 2026-11-29; sections 8, 9, 10, 12, 13 and 14 updated 2026-12-01 (about 02:00 IST). Deadline: 3 Dec 2026, 10:00 IST (user, 2026-12-01; window 10:00-14:00, plan for 10:00).
+Status: planning approved 2026-11-29; sections 8, 9, 10, 12, 13 and 14 updated 2026-12-01 (about 02:00 IST); section 9 and the serving facts in sections 4, 8, 12 and 14 updated 2026-12-02 to match the live app (Vercel + Modal). Deadline: 3 Dec 2026, 10:00 IST (user, 2026-12-01; window 10:00-14:00, plan for 10:00).
 Self-contained: written so a fresh chat can continue without the earlier history. One-page current state: `docs/STATUS.md`.
 Precedence: sections 2 to 7 and 11 still record the 2026-11-29 plan. Where they differ from `k:/NLP/CLAUDE.md` (for example: one seed (42) per config since 2026-11-30 with the single-seed acceptance rule; the 8B was trained on Colab, not Kaggle; Gemma-3-4B is a comparison row only), CLAUDE.md wins.
 
@@ -73,7 +73,7 @@ Consequences:
 - 8B cannot be trained or served in fp16 or int8 on the 6 GB card. 8B QLoRA training (4-bit frozen base, 16-bit LoRA adapters) also needs more than 6 GB once activations are counted [U]. Train it on a 16 GB cloud GPU.
 - A 4B QLoRA run on the local card is plausible but unmeasured. Measure it with a short probe before committing.
 - Post-training quantization of the merged 8B model: int8 for accuracy (about 8.5 GB), 4-bit for size (about 5 GB) [estimate]. Re-score the quantized model on dev before claiming any accuracy or size figure.
-- Render free tier cannot run an 8B model [U; check Render's current limits]. The demo will be a small quantized model or a thin app that calls a model hosted elsewhere.
+- Render free tier cannot run an 8B model [U; check Render's current limits]. The demo will be a small quantized model or a thin app that calls a model hosted elsewhere. Outcome [V, 2026-12-01]: a thin static page (on Vercel, not Render) that calls the 8B on a Modal T4 (Section 9).
 
 Free cloud GPU options [S, verify in your own account]:
 - Kaggle notebooks (primary): reported about 30 GPU-hours per week, 12-hour sessions, a 16 GB P100 or two T4s. The accelerator list is reported to be changing; P100 retirement is reported but unconfirmed.
@@ -165,7 +165,7 @@ Decision rules for the queued runs [V, CLAUDE.md and PIPELINE.md]:
 | 1 Dec, while the queue runs | Paper draft; deploy code and CPU preflight; docs refresh. All CPU only. | Parallel workflows |
 | 1 Dec, after each run | Grade the run against L1 and against the switch rule; refresh `ml_pipeline/results.md` and `comparisons.md` | Grader agent |
 | 1 Dec, about 09:30 (queue done) | Ask the user about Gate C: one test prediction and a holdout re-score | User: explicit yes plus an "Override: final test" line |
-| 1 to 2 Dec | Deploy (Section 9): uploads, `modal deploy`, remote dev re-score (must reproduce), Render static site, end-to-end check | User yes before each upload and publish |
+| 1 to 2 Dec | Deploy (Section 9): uploads, `modal deploy`, remote dev re-score (must reproduce), static site, end-to-end check. DONE 1 Dec (Vercel + Modal; re-score reproduced; smoke OK); `POST /demo` redeployed 2 Dec. Open: push the demo-box page to `main` | User yes before each upload and publish |
 | 2 Dec | Paper complete with final numbers; Overleaf compile; review and fix pass | Paper workflow |
 | 3 Dec, before 10:00 | Share the app URL and the paper PDF | User |
 
@@ -175,39 +175,48 @@ Grading [V, user 2026-11-29 and 2026-12-01]: the teacher uploads a hidden gold C
 
 Served model [V, `deploy/config.yaml`]: `qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061`, raw argmax over the 3 label tokens (temperature+bias not adopted), dev Macro-F1 0.7591. It is served on its own scoring stack (`inference_overrides: {}`): T4, float16, NF4, full LM head, eval batch 4, `max_len_infer` 1280, base model `Qwen/Qwen3-8B` at revision `b968826d9c46...`. The adapter's sha256 is pinned in the config; the GPU container refuses to start if the uploaded adapter differs.
 
-Architecture [V, `deploy/`; the deploy workflow owns these files]:
-- Front-end: a free Render Static Site built from `deploy/render.yaml` (Blueprint; root `deploy/web`, files `index.html`, `app.js`, `config.js`, `style.css`). It has no server and no RAM limit to hit (Render Free web services have 512 MB and no GPU). The Content-Security-Policy allows `connect-src` only to `https://*.modal.run`.
+Status [V, 2026-12-02; `ml_pipeline/PIPELINE.md` entries of 1 and 2 Dec; `deploy/config.yaml`; `src/stance/serve_api.py`]: LIVE. Front-end on Vercel since 2026-12-01 (about 12:00 IST). Modal T4 back-end deployed 2026-12-01 (about 11:40 to 12:05 IST) and redeployed 2026-12-02 (about 03:00 IST) with `POST /demo`. Runbook, full API table and troubleshooting: `deploy/README.md`.
+
+Architecture [V, `deploy/`, `deploy/config.yaml`]:
+- Front-end: Vercel static site, project `indic-climate-stance`, root `deploy/web` (`index.html`, `app.js`, `style.css`, `config.js`, `vercel.json`), live at https://indic-climate-stance.vercel.app. The project is linked to the GitHub repo, so every push to `main` is a production deploy. `config.js` holds the Modal API URL. The Content-Security-Policy is a `<meta>` tag in `index.html` (`default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `connect-src https://*.modal.run`); `vercel.json` adds `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, a Permissions-Policy, and `no-cache` for `config.js`.
+- The "Try one sentence" box on the page: its back-end route (`POST /demo`) is live; the page change reaches Vercel only when its commit is on `main`. By the local git refs on 2026-12-02 that commit (764358f) was not yet on `origin/main`; pushing needs the user's yes.
+- Unused Render files, kept for the user's prune decision (user, 2026-12-01: prune "after everything is finished"): `deploy/render.yaml` and `deploy/web/build.sh` (excluded from Vercel by `.vercelignore`); `tests/test_deploy_files.py` still checks both. NOT a Render file: `deploy/requirements-web.txt` pins the Modal CPU image (`web_image`) of the live `api` and `sweep_jobs` functions; removing it would break `modal deploy`.
 - Back-end: Modal app `indic-climate-stance` (`deploy/modal_app.py`, settings in `deploy/config.yaml`, loaded by `stance.serve_config`).
-  - CPU ASGI API (`stance.serve_api`): at most 2 containers.
-  - GPU class `Scorer` on one T4: `max_containers` 1, so spend is capped at one T4-hour per hour. Idle containers scale to zero after 300 s. Cold-start limit 1,200 s; job limit 5,400 s.
-  - Volume `stance-run` holds the run files (adapter, tokenizer, `llm_config.yaml`, `run.json`, `dev_predictions.csv`). Volume `stance-hf-cache` holds the base weights. Serving runs with `HF_HUB_OFFLINE=1`.
-- Async job API:
-  - `POST /jobs` validates the CSV, starts `Scorer.predict` and returns a job id.
-  - `GET /jobs/{id}` returns status and progress; the page polls every 4 s.
-  - `GET /jobs/{id}/labels.csv` returns the `id,label` file the teacher scores. `GET /jobs/{id}/details.csv` adds `p_<label>` and the detected language.
-  - Also `GET /health` and `GET /info`. Results are Modal FunctionCall outputs, kept 7 days.
-- Limits (all users together): 2,000 rows, 8 MiB, 10 jobs per rolling hour, 40 per day.
-- Input handling: `id` and `text` columns matched case-insensitively. `clean_text` is applied. Language is detected from the script (Devanagari -> hi, Bengali -> bn, otherwise `und`; for reporting only). Rows that are empty after cleaning get NONE and are flagged.
-- Privacy: uploaded text is never written to a Volume or logged; logs carry counts only.
-- Access: `access_key_secret: null` means an open, rate-limited endpoint. Optionally a Modal Secret (header `X-Access-Key`) can be set. This is an open question (Section 12).
-- Cost [S, modal.com/pricing checked 2026-12-01]: T4 at $0.000164/s (about $0.59/h); $30 monthly credit. The cold-start time is NOT measured yet (the config holds a 300 s placeholder). Take it from the first remote re-score before quoting a cost.
+  - API: ONE CPU ASGI container (`web_max_containers: 1`, up to 16 concurrent requests). One asyncio lock per quota, so the rate caps are exact.
+  - GPU class `Scorer` on one T4 (`max_gpu_containers: 1`), one job at a time, so spend is capped at one T4-hour per hour. Idle containers scale to zero after 300 s; nothing is kept warm. Start-up limit 1,200 s; job limit 5,400 s.
+  - `sweep_jobs` (CPU, hourly schedule) deletes expired results.
+  - Volume `stance-run` holds the run files: `adapter/adapter_config.json`, `adapter/adapter_model.safetensors` (sha256 pinned in the config), `llm_config.yaml`, `run.json`, `dev_predictions.csv`. No tokenizer files: the tokenizer comes from the pinned base snapshot. Volume `stance-hf-cache` holds `Qwen/Qwen3-8B` at the pinned revision. Serving runs with `HF_HUB_OFFLINE=1`.
+  - Results store: Modal Dict `stance-jobs` (results, progress, submission times).
+- Async job API (`src/stance/serve_api.py`):
+  - `POST /jobs`: body = the CSV (`text/csv`). It is validated BEFORE a GPU job is spawned (a bad file costs no GPU time); 202 with a job id (a 256-bit random token, not Modal's call id).
+  - `POST /demo`: body = `{"text": "<sentence>"}` as `application/json` only (any other Content-Type gets 415; `text/plain` is refused because browsers send it cross-site without a CORS preflight). At most 1,000 characters. The sentence becomes a one-row `id,text` upload on the same path: `parse_upload`, `clean_text`, script language, the same `Scorer`, raw argmax. There is no second scoring path.
+  - `GET /jobs/{id}`: status and progress. The page polls every 4 s for a file and every 1.5 s for a check. A finished check returns `demo_result` (label, the three probabilities, language).
+  - `GET /jobs/{id}/labels.csv`: the `id,label` file the teacher scores, one row per input row in input order. `GET /jobs/{id}/details.csv` adds `row`, `lang`, `p_<label>` and the empty/truncated flags.
+  - `DELETE /jobs/{id}` deletes the results now and cancels a job that is still running. Also `GET /health` and `GET /info`.
+- Limits [V, `deploy/config.yaml`], all users together, two separate counters:
+  - Files: at most 1,500 rows and 8 MiB per file; 4 new files per rolling hour and 12 per rolling 24 h. Refused files are not counted.
+  - Sentence checks: at most 1,000 characters; 12 per hour and 60 per 24 h (lowered from 60 and 300 on 2026-12-02). Checks never use up the file uploads, and files never use up the checks.
+- Retention [V, `deploy/config.yaml`]: file results 24 h; a check's result 1 h (label, probabilities and language; never the sentence). Both are deleted on the next read and by the hourly sweep; a job that is still unfinished when its time is up is cancelled first.
+- Input handling: `id` and `text` columns matched case-insensitively; other columns (for example a gold `label`) are ignored. Strict CSV: a row with the wrong number of fields is refused with its line number. `clean_text` is applied. Language is detected from the script (Devanagari -> hi, Bengali -> bn, otherwise `und`; for reporting only). Rows that are empty after cleaning get NONE and are flagged. Ids may repeat (`input.on_duplicate_ids: warn`): every output keeps the input row order (labels row k = input row k), and the reply and the page say how many ids repeat. An id that starts with `=`, `+`, `-` or `@` (and is not a plain number) is written as `'<id>` (CSV-injection guard, counted on the page).
+- Privacy: our code never writes comment text or a checked sentence to a Volume or a log; logs carry counts only. Modal's job system holds a job's input while it runs.
+- Access [V, user decision 2026-12-01, about 12:21 IST]: the access key is OFF (`modal.access_key_secret: null`; `/info` shows `requires_key: false`). It stays an option: a Modal Secret `stance-access-key` plus the `X-Access-Key` header (`deploy/README.md` step 9). Risk while it is off: the API URL is public (in the site's `/config.js` and in the repo), and CORS does not stop scripts. A stranger can therefore use up the shared quota: 12 file uploads per 24 h, which locks the teacher out of uploads for up to 24 h (the README gives the lock-out fix), and 60 checks per 24 h. They can also spend GPU credit up to the worst case below.
+- Cost [S, modal.com/pricing checked 2026-12-01; V, `deploy/preflight.py`]: T4 at $0.000164/s; the GPU container (2 cores, 16 GiB) costs $0.000226/s (about $0.81/h); $30 monthly credit. The preflight worst cases under today's caps are: files <= 9.5 GPU-h = $7.73/day; checks <= 10.0 h = $8.15/day; files and checks together <= 19.5 h = $15.88/day (PIPELINE.md, 2026-12-02). Measured on the deployed T4 (`runs/<run>/rescore_modal/rescore.json`): model load 24.1 s and 1,021.6 prompt tokens/s on dev. The preflight still uses the 300 s placeholder load (`cost.assumed_cold_start_s`) and a lower-bound rate of 759.0 tokens/s, so its estimates are conservative. Container start comes on top of the model load: one check from idle took 38.6 s end to end on 2026-12-02 (a single sanity check).
 
-Dev re-score check before sharing the URL. Criteria: `configs/rescore.yaml`, dev label agreement >= 0.99 and |dev Macro-F1 delta| <= 0.01. These were proposed 2026-11-30 and still need the user's confirmation.
-1. CPU preflight, `deploy/preflight.py`, in the project venv with `HF_HUB_OFFLINE=1`. It checks the config, the files to upload, the adapter sha256, that the run is not a smoke run, the prompt_sha, the model revision and the dev fingerprints, and that the saved dev predictions reproduce 0.7591. It writes nothing.
+Dev re-score check before sharing the URL. Criteria: `configs/rescore.yaml`, dev label agreement >= 0.99 and |dev Macro-F1 delta| <= 0.01. They were proposed 2026-11-30; PIPELINE.md records no separate confirmation by the user.
+1. CPU preflight, `deploy/preflight.py`, in the project venv with `HF_HUB_OFFLINE=1`. It checks the config, the files to upload, the adapter sha256, that the run is not a smoke run, the prompt_sha, the model revision and the dev fingerprints, and that the saved dev predictions reproduce 0.7591. It writes nothing. Passed before both deploys [V, PIPELINE.md].
 2. Local GPU re-score [V, done 2026-12-01, `runs.jsonl` line 78, `runs/<run>/rescore_local/`]. Settings: RTX 4050, NF4 + `embed_on_cpu` + `label_rows` head, batch 1. Result: 555 of 555 dev labels agree with the saved predictions; Macro-F1 0.7591 (delta 0.0000; en, hi and bn deltas 0.0000); max |dp| 0.0077. It took 151.2 s at a peak of 3,743 MiB. This shows that the checkpoint and the scoring code reproduce. It does not test the Modal stack.
-3. Remote re-score, `python deploy/rescore_remote.py`, after `modal deploy`. It sends OUR 555 dev rows (public-derived) through the real upload path. Exit 0 means reproduced. Exit 1 means do not share the URL. Exit 2 means refused. `--append-log` writes a `kind='rescore'` record.
-4. End-to-end: upload one of our own dev CSVs through the Render page and compare the `labels.csv` it returns. Never use test or gold data for this check.
+3. Remote re-score [V, done 2026-12-01, `runs/<run>/rescore_modal/rescore.json`]: `python deploy/rescore_remote.py` sent OUR 555 dev rows through the real upload path on the Modal T4 (float16, NF4, full head, batch 4). Result: REPRODUCED. 555 of 555 labels agree; Macro-F1 0.7591 (delta 0.0000; en, hi and bn deltas 0.0000). The largest probability change, 0.173 in p(FAVOUR), comes from the four dev rows (2 hi, 2 bn) that this path re-cleans (an `@mention` left in the IndicTrans2 text becomes `<user>`); no label changed. It is not yet in `runs.jsonl`: the `--append-log` re-run has not been done.
+4. End-to-end [V, PIPELINE.md]: `deploy/examples/smoke_dev.csv` (12 of our dev rows plus one synthetic empty row) went through the public API on 2026-12-01 and again after the 2026-12-02 redeploy. Both times `deploy/check_smoke.py` reported OK and the job was deleted afterwards. Never use test or gold data for this check.
 
-Steps that need the user's explicit yes [V, CLAUDE.md]:
-- Creating or using the Modal and Render accounts.
-- `modal volume put` of the run files and `modal run deploy/modal_app.py::download_base` (cloud uploads and downloads).
-- `modal deploy`.
-- Creating the Render site. After that, set `web.allowed_origins` to the real Render origin and re-deploy Modal.
+Steps that need the user's explicit yes [V, CLAUDE.md]. The first deployment was approved and done on 2026-12-01 ("approved", "just connect to vercel and github and handle deployment"); the demo redeploy was approved the same day. Each NEW instance still needs a yes:
+- `modal volume put` and `modal run deploy/modal_app.py::download_base` (cloud uploads and downloads).
+- `modal deploy` (any change to `deploy/config.yaml`, `deploy/*.py` or `src/stance/`).
+- A push to `main`, which is a Vercel production deploy.
+- Turning the access key on.
 - Sharing the URL.
 
 Other notes:
-- The Render connector is not authorized in this session. The site can also be created by hand from the Blueprint.
-- Keys live only in the services' secret settings, never in the repo, URLs or chat.
+- Keys live only in the services' secret settings, never in the repo, URLs or chat. The Vercel CLI's `deploy/web/.env.local` is gitignored and excluded from the Vercel upload.
 
 ## 10. Paper
 
@@ -261,7 +270,7 @@ The user answered on 2026-12-01 at about 01:30 IST (PIPELINE.md, "session resume
 | 3 | Paper: page limit, template, format | IEEE conference format, about 6 pages. | ANSWERED |
 | 4 | Hindi dev: hand-label about 100 non-test comments, or a teacher sample? | No hand-labelled Hindi dev (deadline). | ANSWERED |
 | 5 | Kaggle account and GPU quota | Not answered. The 8B was trained on Colab instead (2026-11-30). No further Colab 8B runs, including 8B+synth, unless the user asks. | MOOT |
-| 6 | Render: authorize the connector at deployment | Still open. The Render connector is not authorized in this session. The user can authorize it, or create the site by hand from `deploy/render.yaml`. | OPEN |
+| 6 | Render: authorize the connector at deployment | Front-end host = Vercel instead of Render (user, 2026-12-01 about 11:20 IST). The Render files are unused and kept until the prune decision (Section 9). | MOOT |
 | 7 | Approve cleanup | Approved 2026-11-29 ("delete the previous irrelevant files and start working") and on 2026-12-01 for the 4 partial run dirs. Done; see Section 13. | ANSWERED |
 | 8 | Replace `CLAUDE.md` and `PIPELINE.md` with the drafts? | `CLAUDE.md` was swapped in on 2026-12-01 (user-approved); the draft is kept as `docs/handoff/CLAUDE.md`, marked SUPERSEDED. `PIPELINE.md` was not replaced; it continues with a pivot section added 2026-11-29. | ANSWERED |
 
@@ -278,9 +287,10 @@ Still open:
 1. Gate C: one prediction of the 1,000 AISoMe test comments and a holdout re-score of the chosen model. To be asked after the queue finishes (about 09:30 IST on 1 Dec). It needs an explicit yes plus an "Override: final test" line in PIPELINE.md, because the holdout was touched once on 2026-11-19.
 2. Delete the partial LoRA+ dir `runs/qwen3_4b_qlora_en_hi_bn_loraplus_s42_20261201-012029_904eb0` (Section 13)?
 3. Confirm the re-score reproduction criteria in `configs/rescore.yaml` (label agreement >= 0.99, |dev Macro-F1 delta| <= 0.01; proposed 2026-11-30).
-4. Deployment approvals (Section 9): Modal and Render accounts, the uploads to Modal Volumes, `modal deploy`, publishing the Render site and sharing the URL.
-5. App access: keep the open, rate-limited endpoint, or give the teacher an access key (a Modal Secret)?
+4. Deployment approvals (Section 9): ANSWERED 2026-12-01. The user approved the Modal uploads, `modal deploy` and the Vercel site (all done), and the demo redeploy (done 2026-12-02). Still open: pushing the demo-box page to `main`, and sharing the URL.
+5. App access: ANSWERED 2026-12-01 (about 12:21 IST). The access key stays OFF: an open, rate-limited endpoint. The risk is stated in Section 9; the key remains an option.
 6. If B1 or B2 is accepted on the 4B, port it to the 8B? That would need a Colab run, which the user has ruled out unless asked. Otherwise the result is reported only.
+7. Prune of the unused Render files (`deploy/render.yaml`, `deploy/web/build.sh`): the user said "after everything is finished" (2026-12-01). `deploy/requirements-web.txt` is NOT one of them: it is the live Modal API image.
 
 ## 13. Cleanup (every deletion needs the user's explicit approval, target listed first)
 
@@ -312,18 +322,18 @@ Do not delete:
 Due by 3 Dec 2026, 10:00 IST. Done means all of the following are true.
 
 Hosted app (the graded deliverable):
-- The Render static site and the Modal T4 backend serve `qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061` with raw argmax. If a queued run passes the switch rule and the user agrees, the deploy config names that run instead.
-- `deploy/preflight.py` passes.
-- `deploy/rescore_remote.py` exits 0 on the deployed stack: dev label agreement >= 0.99 and |dev Macro-F1 delta| <= 0.01 against the saved predictions. Its report is saved under `runs/<run>/rescore_modal/`. The URL is shared only after this passes.
-- An end-to-end check through the web page on one of our own dev CSVs returns `labels.csv` with header `id,label`, one row per input id and labels in {FAVOUR, AGAINST, NONE}. Never use test or gold data for this check.
-- The first job's cold-start time and job time are measured and recorded, and the cost estimate uses them instead of the placeholder.
+- The Vercel static site and the Modal T4 backend serve `qwen3_8b_qlora_en_hi_bn_s42_20261129-234205_53e061` with raw argmax. If a queued run passes the switch rule and the user agrees, the deploy config names that run instead. [Done 2026-12-01; no queued run passed the switch rule.]
+- `deploy/preflight.py` passes. [Done, before both deploys.]
+- `deploy/rescore_remote.py` exits 0 on the deployed stack: dev label agreement >= 0.99 and |dev Macro-F1 delta| <= 0.01 against the saved predictions. Its report is saved under `runs/<run>/rescore_modal/`. The URL is shared only after this passes. [Done 2026-12-01: 555/555, delta 0.0000.]
+- An end-to-end check on one of our own dev CSVs returns `labels.csv` with header `id,label`, one row per input row in input order, and labels in {FAVOUR, AGAINST, NONE}. Never use test or gold data for this check. [Done through the public API with `smoke_dev.csv` on 2026-12-01 and 2026-12-02; `check_smoke.py` OK.]
+- The first job's cold-start time and job time are measured and recorded, and the cost estimate uses them instead of the placeholder. [Partly: model load 24.1 s and 1,021.6 tokens/s are measured (Section 9), but `cost.assumed_cold_start_s` still holds the 300 s placeholder, so the estimate stays conservative.]
 - Teacher grading: the teacher uploads the hidden hi 500 + bn 500 `id,text` CSV, downloads `labels.csv` and computes F1. We never see or store the gold. Since the result is blind, the paper reports dev numbers and states that the teacher's score is separate.
 
 Model evidence:
 - Every queued run (B1, B2, L3, Gemma zero-shot and QLoRA, LoRA+) has a `runs.jsonl` record and a grader verdict, or is reported as failed with its log.
 - `ml_pipeline/results.md` and `comparisons.md` are regenerated, and the duplicate run d0eac9 appears in no table or figure.
 - One seed (42) per config is enough (user, 2026-11-30). L1 keeps its 3 seeds as the noise reference.
-- The served model is re-scored on dev on every stack it runs on: local, done (0.7591 reproduced); Modal, pending.
+- The served model is re-scored on dev on every stack it runs on: local, done (0.7591 reproduced); Modal, done 2026-12-01 (0.7591 reproduced, `rescore_modal/`; not yet appended to `runs.jsonl`).
 - Gate C, if the user approves it: the 1,000 AISoMe test comments are predicted once and the English holdout is re-scored once. This needs the "Override: final test" line, with results in `ml_pipeline/final_test.json`. Without approval, nothing touches the test or the holdout.
 
 Paper:
