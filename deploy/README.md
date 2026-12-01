@@ -10,6 +10,8 @@ Nothing here is installed, uploaded or deployed yet: every step below is yours t
 ```
 browser (Render static site: deploy/web)          Modal app "indic-climate-stance" (deploy/modal_app.py)
   index.html + app.js --POST /jobs (CSV)-->  api (CPU, 1 container): validate CSV, rate limit, spawn job
+                      --POST /demo (JSON)->  one sentence -> a one-row CSV -> the same checks and GPU job,
+                                             own rate limit (demo.max_per_*), result kept 1 h
                       <--202 {job_id}-----        job id = 256-bit random token (not Modal's call id)
                       --GET /jobs/<id>--->   status from the jobs Dict + FunctionCall.get(timeout=0)
                       --GET .../labels.csv   result read from the jobs Dict (deleted after 24 h)
@@ -84,6 +86,61 @@ browser (Render static site: deploy/web)          Modal app "indic-climate-stanc
 - **Retention.** Results live in the `stance-jobs` Modal Dict for `jobs.retention_hours` (24 h), then they
   are deleted (on the next read, and by the hourly `sweep_jobs`). The page has a "Delete this job and its
   results now" button (it also cancels a job that is still running).
+
+## The "Try one sentence" box (POST /demo)
+
+The page's first card checks a single comment and shows the result in the card itself: the label with its
+plain meaning (FAVOUR = agrees that climate change is a serious concern; AGAINST = disagrees with the claim
+or dismisses the concern; NONE = unrelated to the claim, or neutral), the detected script language, and the
+three label probabilities as bars with percentages. Ctrl+Enter (Cmd+Enter on a Mac) also submits.
+
+- **Same method as a file.** The sentence becomes a one-row `id,text` CSV (`stance.serve.demo_upload`) and goes
+  through `parse_upload` (the same `clean_text`, script language tagging and caps) and the same GPU job
+  (`Scorer.predict`: same prompt, verbalizer, raw argmax, float16 on the T4). There is no second scoring path.
+  A sentence that is empty after cleaning is not scored and gets `NONE`, as in a file. That is rare, because
+  links and mentions become `<url>` / `<user>` and are scored; an example is a text made only of spreadsheet
+  escapes of control characters such as `_x000D_`.
+- **Input.** `{"text": "<sentence>"}` as `application/json` only (the page sends this; `text/plain` is refused
+  with 415 because browsers send it from any site without a CORS preflight); UTF-8; at most `demo.max_chars` (1,000) characters (Unicode code points) after stripping
+  surrounding spaces. Empty text, invalid JSON or UTF-8, a NUL character or a broken `\u` escape: 400; too
+  long: 413; any other Content-Type: 415. Nothing is spawned for a refused sentence. The stripping is only for
+  these checks: the page and the API pass the sentence on as typed, so `clean_text` sees exactly what it would
+  see in a file cell (its mojibake repair needs a trailing NBSP or U+0085 that stripping would remove).
+- **Its own caps.** `demo.max_per_hour` / `demo.max_per_day` (12 / 60, all users together) count checks in
+  their own store entry (`demo_submissions`), so checks never use up the 4 / 12 file uploads, and file uploads
+  never use up the checks.
+- **Like a file job underneath.** `POST /demo` answers 202 with a job id at once and the page polls
+  `GET /jobs/<id>` every `demo.poll_interval_s` (1.5 s), so a GPU cold start (the first check after a quiet
+  period can take 1-3 minutes, maybe more) never hits a web request timeout. A check queues behind a file that
+  is being labelled (one GPU container, one job at a time).
+- **Retention.** A check's result (label, probabilities, language; never the sentence) is deleted after
+  `demo.retention_hours` (1 h): on the next read, and by the hourly `sweep_jobs`. Our code never logs or stores
+  the sentence; like a file, Modal's job system holds the job's input while it runs. A check that still has no
+  result when its hour is up (for example, queued behind long files) is cancelled before it is deleted, and the
+  page says so; the GPU worker also skips a job that is already past its retention when its turn comes.
+
+## HTTP API (`src/stance/serve_api.py`)
+
+Errors are JSON `{"error": "<plain-language message>"}`. With an access key configured, every route except
+`/health` and `/info` needs the `X-Access-Key` header (401 otherwise). CORS allows only `web.allowed_origins`.
+
+| Route | What it does |
+|---|---|
+| `GET /health` | `{"ok": true}` |
+| `GET /info` | run id, claim, labels, file caps (`max_rows`, `max_bytes`), `retention_hours`, `poll_interval_s`, `requires_key`, and the check settings `demo_max_chars`, `demo_max_per_hour`, `demo_max_per_day`, `demo_retention_hours`, `demo_poll_interval_s` |
+| `POST /jobs` | body = the CSV (`text/csv`); 202 `{job_id, n_rows, lang_counts, warnings, ...}`; 400 bad file, 413 too large, 429 file limit |
+| `POST /demo` | body = `{"text": "<sentence>"}` (`application/json` only); 202 `{job_id, lang, retention_hours}`; 400 empty / bad JSON / not UTF-8, 413 over `demo.max_chars`, 415 other Content-Type, 429 check limit |
+| `GET /jobs/<id>` | 202 `{"state": "queued"}` or `{"state": "scoring", done, total}`; 200 `{"state": "done", "summary": {...}}` for a file, `{"state": "done", "demo_result": {label, p_FAVOUR, p_AGAINST, p_NONE, lang, empty_text, truncated}}` for a check (probabilities are `null` when the text was empty after cleaning); 200 `failed` + `error`; 410 expired; 404 unknown |
+| `GET /jobs/<id>/labels.csv`, `/details.csv` | the result files once done (409 before); a check has them too (one row) |
+| `DELETE /jobs/<id>` | deletes the results now and cancels the job if it still runs |
+
+Example (PowerShell, against your own deployment; the sentence is one of ours, not test data):
+
+```powershell
+$api = "<api URL>"
+$job = Invoke-RestMethod -Method Post -Uri "$api/demo" -ContentType "application/json" -Body '{"text": "climate change is a hoax"}'
+Invoke-RestMethod "$api/jobs/$($job.job_id)"   # repeat until state is done; then .demo_result
+```
 
 ## Before you start
 
@@ -205,15 +262,20 @@ such as the Volume paths below).
 
    Expect `smoke check: OK` (header `id,label`, same ids in the same order, each label equal to the run's
    saved dev prediction, the empty row `NONE`). Also upload a broken file (rename the `text` column) and check
-   the page shows a readable error, and try the delete button.
+   the page shows a readable error, and try the delete button. Then type one of the smoke file's sentences
+   into "Try one sentence": its label must equal that row's label in the downloaded labels file.
 11. **Share** the site URL with the teacher, and send the access key in a separate message. Tell the teacher:
     "Upload one CSV with an `id` and a `text` column (other columns, e.g. your gold labels, are ignored).
     Hindi and Bengali comments may be in the same file even if both are numbered 1..500; the page then says
     how many ids repeat. The labels file keeps your row order: its row k is the label of your row k, so
     compare by position and do not sort either file first. The details file adds `row` and the detected
-    `lang`."
+    `lang`. To see how the model reads one comment, type it into the 'Try one sentence' box at the top of
+    the page: it shows the label, what the label means and the model's probability for each label. These
+    checks have their own limit and do not use up your file uploads. The first check after a quiet period
+    can take 1-3 minutes while the model loads."
     Before a grading session you can warm the GPU by
-    uploading the smoke file a few minutes earlier (the container stays up 5 minutes after the last job).
+    uploading the smoke file, or checking one sentence, a few minutes earlier (the container stays up 5
+    minutes after the last job).
     **Your uploads count too:** smoke tests, warm-ups and the teacher's files share the same 4 per hour and
     12 per 24 hours (refused files do not count). Keep your own uploads well under the caps on grading day,
     so the teacher has room for several submissions.
@@ -227,7 +289,8 @@ python -c "import modal; modal.Dict.from_name('stance-jobs').pop('submissions', 
 
 or raise `limits.max_jobs_per_day` / `max_jobs_per_hour` in `deploy/config.yaml` (check the worst-case cost
 that `deploy\preflight.py` prints) and `modal deploy deploy/modal_app.py` again. Do not clear the whole
-Dict: that also deletes job results.
+Dict: that also deletes job results. The sentence checks have their own history under the key
+`demo_submissions` (pop that key instead to clear only the check limit); clearing one never touches the other.
 
 To stop everything: `modal app stop indic-climate-stance`. Logs: `modal app logs indic-climate-stance`
 (our code logs counts only).
@@ -261,6 +324,16 @@ its measured tokens/s before quoting a number. Volume storage is not included he
 cold start, keeps the T4 busy <= 9.5 h/day = <= $7.73/day, so sustained abuse could use the $30 credit in
 about 3.9 days. Watch the Modal dashboard; `modal app stop indic-climate-stance` ends it at once.
 
+**Sentence checks have their own, larger worst case** (`deploy/preflight.py`, same prices and rate). A check
+is tiny (one prompt, about 1-2 s of scoring), but every check that arrives after the container has scaled
+to zero pays a cold start and then keeps the T4 up for the 300 s idle window: about 602 s per check when
+they are spaced out. One check every 5 minutes (288 a day) is enough to keep the T4 awake all day, and
+the earlier `demo.max_per_day: 300` allowed that (GPU busy <= 24 h/day = <= $19.50/day, the $30 credit gone
+in about 1.5 days of deliberate abuse). Without an access key the only bound is `demo.max_per_day`: each allowed
+check adds about 602 s (about $0.14) to the daily worst case, so the current 60 checks/day (12/hour) bound it at
+about 10 h = about $8.2/day (`python deploy/preflight.py` prints the exact figure). Files and checks together
+stay capped at 24 h/day by the single GPU container.
+
 ## Abuse and privacy
 
 - The API is a **public URL**: until the access key of step 9 is on, anyone who finds it can submit files.
@@ -268,20 +341,25 @@ about 3.9 days. Watch the Modal dashboard; `modal app stop indic-climate-stance`
   8 MiB per file, 4 files per hour and 12 per day across all users (`limits`), exact even under concurrent
   uploads (one API container + a lock), one GPU container at a time, one job at a time per GPU container,
   90-minute job timeout, scale to zero after 5 idle minutes, and the delete button cancels a running job.
+  Sentence checks: 1,000 characters each, 12 per hour and 60 per day across all users (`demo`), a separate
+  counter with its own lock (also exact), so a flood of checks cannot lock the teacher out of file uploads;
+  see the cost estimate above for what spaced-out checks can cost.
 - CORS allows only the Render origin, which stops other websites from using a visitor's browser against the
   API. It does **not** stop scripts (curl) from calling the API directly.
 - **Shared access key: required before the URL is shared** (step 9). The caps above count all users
   together, so without the key a stranger with the URL can use up the day's uploads and lock the teacher out
-  for up to 24 hours. With `modal.access_key_secret: stance-access-key`, uploading, job status, downloads and
-  delete need the `X-Access-Key` header (compared in constant time; otherwise 401); `/info` and the health
-  check stay open. The page shows an access-key field. Give the key to the
+  for up to 24 hours. With `modal.access_key_secret: stance-access-key`, uploading, sentence checks, job
+  status, downloads and delete need the `X-Access-Key` header (compared in constant time; otherwise 401);
+  `/info` and the health check stay open. The page shows an access-key field. Give the key to the
   teacher separately from the URL. Never commit it or paste it into chat. Lock-out recovery: see step 11.
 - **Job ids** are 256-bit random tokens from Python's `secrets` (43 URL-safe characters), not Modal's call
   ids, so results cannot be found by guessing or counting. The id is in the page address (`#job=...`, a
   fragment browsers do not send to servers; the page sends no Referer). Anyone given that link can download
   the results until they are deleted.
 - **What is stored where.** Results (ids, labels, probabilities; no comment text) and progress: the
-  `stance-jobs` Modal Dict, deleted after 24 h (Dict entries also expire after 7 days without use). The
+  `stance-jobs` Modal Dict, deleted after 24 h, or after 1 h for a sentence check (Dict entries also expire
+  after 7 days without use). A checked sentence is stored nowhere by our code: the Dict gets only its
+  label, probabilities and language. The
   job's input (ids + cleaned comments) is passed to the GPU job by Modal's job system; how long Modal keeps
   function inputs after a job ends is not documented on the pages checked, so treat it as held by Modal.
   The job's own return value holds counts only (Modal keeps it up to 7 days). Our code writes no comment
@@ -301,6 +379,8 @@ about 3.9 days. Watch the Modal dashboard; `modal app stop indic-climate-stance`
 | job failed: run files missing / sha256 | step 3 incomplete or a different adapter uploaded |
 | job failed: time limit | file too long for 90 minutes; split it |
 | 429 | rate limit (`limits` in `config.yaml`, all users together); "Locked out" after step 11 clears it; raise caps only with care for credits |
+| 429 "... sentence checks in the last hour" | the separate check limit (`demo` in `config.yaml`); file uploads still work; pop `demo_submissions` to clear only it |
+| "Try one sentence" waits 1-3 minutes | cold start, or a file is being labelled (one GPU job at a time); later checks within 5 minutes take a few seconds |
 | "N ids repeat; output keeps your row order" | not an error: ids repeat in one file (e.g. Hindi and Bengali both numbered 1..500). Match labels to comments by row position, not by id; `details.csv` has `row` and `lang` |
 | "N duplicate ids" (400) | only with `input.on_duplicate_ids: refuse`: upload two files, prefix the ids (`hi_1`, `bn_1`), or set it back to `warn` and redeploy |
 | 410 / "results were deleted" | older than `jobs.retention_hours`, or deleted with the button: upload again |

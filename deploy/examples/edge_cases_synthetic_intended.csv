@@ -1,0 +1,48 @@
+row,id,intended_label,category
+1,h-91,FAVOUR,clear
+2,q7x,AGAINST,clear
+3,aa3,NONE,mundane
+4,1205,NONE,mundane
+5,zeta,AGAINST,sarcasm
+6,m_04,FAVOUR,implicit
+7,x-x,NONE,question
+8,88b,AMBIGUOUS,near-topic (pollution)
+9,p1,AGAINST,dismissive
+10,Kq,FAVOUR,short
+11,7,NONE,mundane
+12,rr-2,FAVOUR,romanized hi
+13,c0de,AGAINST,code-mixed
+14,lng1,NONE,long mundane
+15,hedge,NONE,hedged
+16,n0,NONE,number only
+17,tree,FAVOUR,action
+18,tax?,AGAINST,conspiracy
+19,sub,NONE,mundane
+20,dbl,FAVOUR,double negation
+21,emj,AMBIGUOUS,emoji only
+22,elong,AMBIGUOUS,"elongation, weather talk"
+23,quot,AGAINST,quotes + newline
+24,b-17,FAVOUR,clear
+25,b9,AGAINST,clear
+26,ilish,NONE,mundane
+27,cam,NONE,question
+28,ac,AMBIGUOUS,sarcasm at speaker
+29,sb,FAVOUR,implicit
+30,7,NONE,"mundane, repeated id"
+31,jani,NONE,hedged
+32,job,AGAINST,dismissive
+33,real,FAVOUR,short
+34,gaan,NONE,romanized bn
+35,mix-bn,FAVOUR,code-mixed
+36,bus,NONE,long mundane
+37,nodi,NONE,question
+38,deny,FAVOUR,double negation
+39,money,AGAINST,conspiracy
+40,thx,NONE,mundane
+41,plast,AMBIGUOUS,near-topic (waste)
+42,en1,FAVOUR,English
+43,en2,AGAINST,English
+44,url,NONE,URL only
+45,blank,NONE,empty text
+46,=2+3,NONE,formula-like id
+47,mixhb,FAVOUR,Hindi+Bengali mixed

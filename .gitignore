@@ -40,3 +40,6 @@ runs/**/tokenizer_config.json
 # Chat handoff notes (contain personal details)
 handoff-*.md
 .vercel
+
+# local secrets (any folder)
+.env*

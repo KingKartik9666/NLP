@@ -1,4 +1,5 @@
-// Climate stance labeller: upload a CSV to the Modal job API, poll, download the result.
+// Climate stance labeller: upload a CSV to the Modal job API, poll, download the result; or check one
+// sentence (POST /demo) and show its label, language and probabilities.
 // Plain browser JavaScript, no libraries, no analytics. Server text is shown with textContent only.
 "use strict";
 
@@ -55,6 +56,12 @@
       if (body && typeof body.error === "string") { return body.error; }
     } catch (e) { /* not JSON */ }
     return "The server answered " + response.status + ".";
+  }
+
+  // A reply whose body cannot be read (connection lost mid-body, or not JSON): null instead of a rejection,
+  // which would otherwise leave the caller's card busy for good.
+  async function readJson(response) {
+    try { return await response.json(); } catch (e) { return null; }
   }
 
   function tickElapsed() {
@@ -284,13 +291,241 @@
     show(el("key-field"), Boolean(info.requires_key));
   }
 
+  // ------------------------------------------------------------------ single-sentence check
+  // POST /demo {"text"} starts a ONE-ROW job on the file path (same cleaning, same model); GET /jobs/<id> is
+  // polled like a file job and, when done, answers {"state": "done", "demo_result": {label, p_<label>..., lang,
+  // empty_text, truncated}}. Own state, so a check and a file job can run side by side. Server text is shown
+  // with textContent only; the result is built with createElement.
+  const DEMO_DEFAULT_MAX_CHARS = 1000;  // until /info answers (deploy/config.yaml demo.max_chars)
+  const DEMO_DEFAULT_POLL_S = 1.5;      // until /info answers (demo.poll_interval_s)
+  const DEMO_WAIT = "Waiting for the GPU. The first check after a quiet period can take 1–3 minutes while the " +
+    "GPU starts and the model loads. A check also waits while a file is being labelled.";
+  const LABEL_MEANINGS = new Map([
+    ["FAVOUR", "Agrees that climate change is a serious concern."],
+    ["AGAINST", "Disagrees with the claim or dismisses the concern."],
+    ["NONE", "Unrelated to the claim, or neutral about it."],
+  ]);
+  const LANG_NAMES = new Map([["hi", "Hindi (Devanagari script)"], ["bn", "Bengali (Bengali script)"]]);
+  const LANG_UNDETECTED = "not detected (Latin or mixed script, or no letters); the model still reads the text";
+  const demo = { jobId: null, timer: null, failures: 0, started: 0, busy: false };
+
+  function demoMaxChars() { return (state.info && state.info.demo_max_chars) || DEMO_DEFAULT_MAX_CHARS; }
+  function charCount(text) { return Array.from(text).length; }  // code points, as the server counts them
+  function percent(p) { return (p * 100).toFixed(1) + "%"; }
+
+  function setDemoStatus(text) {
+    const node = el("demo-status");
+    if (node.textContent !== text) { node.textContent = text; }  // unchanged text is not announced again
+  }
+  function setDemoError(text) {
+    el("demo-error").textContent = text;
+    show(el("demo-error"), Boolean(text));
+  }
+  function setDemoBusy(busy) {
+    demo.busy = busy;
+    // aria-disabled, not disabled: a focused button that becomes disabled can drop keyboard focus to the page
+    // (HTML "focus fixup"), so whoever pressed Check would lose their place while the check runs. The button
+    // keeps focus and is announced as unavailable; demo.busy makes checkSentence refuse a second check.
+    el("demo-submit").setAttribute("aria-disabled", busy ? "true" : "false");
+    el("demo-card").setAttribute("aria-busy", busy ? "true" : "false");
+  }
+  function updateDemoCount() { el("demo-count").textContent = fmtInt(charCount(el("demo-text").value)); }
+
+  function demoPollEvery() {
+    const base = (state.info && state.info.demo_poll_interval_s) || DEMO_DEFAULT_POLL_S;
+    return base * 1000 * Math.pow(RETRY_BACKOFF, demo.failures);
+  }
+
+  function tickDemoElapsed() {
+    if (!demo.busy || !demo.started) { return; }
+    const s = Math.round((Date.now() - demo.started) / 1000);
+    el("demo-elapsed").textContent = "Elapsed: " + (s >= 60 ? Math.floor(s / 60) + " min " : "") + (s % 60) + " s";
+  }
+
+  function endDemo(status, error) {
+    if (demo.timer) { clearTimeout(demo.timer); }
+    demo.timer = null;
+    demo.jobId = null;
+    demo.started = 0;
+    setDemoBusy(false);
+    el("demo-elapsed").textContent = "";
+    setDemoStatus(status);
+    setDemoError(error);
+  }
+
+  function demoWaitText() {
+    const waited = (Date.now() - demo.started) / 1000;
+    const limit = (state.info && state.info.startup_timeout_s) || Infinity;
+    return waited > limit
+      ? "Still waiting for the GPU after " + Math.round(waited / 60) + " minutes; the server may have a problem. " +
+        "Try again later."
+      : DEMO_WAIT;
+  }
+
+  function textNode(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) { node.className = className; }
+    node.textContent = text;
+    return node;
+  }
+
+  function probabilityRow(name, p, top) {
+    const row = document.createElement("li");
+    row.className = top ? "bar top" : "bar";
+    const track = document.createElement("span");
+    track.className = "bar-track";
+    track.setAttribute("aria-hidden", "true");  // the percentage next to it is the accessible value
+    const fill = document.createElement("span");
+    fill.className = "bar-fill";
+    fill.style.width = (Math.max(0, Math.min(1, p)) * 100).toFixed(1) + "%";  // CSSOM property: allowed by the CSP
+    track.append(fill);
+    row.append(textNode("span", "bar-name", name), track, textNode("span", "bar-pct", percent(p)));
+    return row;
+  }
+
+  function renderDemoResult(result) {
+    const label = String(result.label || "");
+    const verdict = document.createElement("p");
+    verdict.className = "demo-verdict";
+    verdict.append(textNode("strong", "demo-label", label), " ",
+                   textNode("span", "demo-meaning", LABEL_MEANINGS.get(label) || ""));
+    const lang = String(result.lang || "");
+    const nodes = [textNode("h3", "", "Result"), verdict,
+                   textNode("p", "help", "Detected language: " + (LANG_NAMES.get(lang) || LANG_UNDETECTED) + ".")];
+    if (result.empty_text) {
+      // clean_text keeps links and mentions as <url> / <user>, so this is rare: e.g. only spreadsheet escapes
+      // of control characters (_x000D_), which cleaning turns into spaces.
+      nodes.push(textNode("p", "help", "Nothing was left of the text after cleaning, so the model did not run. " +
+        "Such a text gets " + label + ", like an empty row in a file."));
+    } else {
+      const bars = document.createElement("ul");
+      bars.className = "bars";
+      bars.setAttribute("aria-label", "Probability of each label");
+      Object.keys(result).filter((k) => k.startsWith("p_") && typeof result[k] === "number").forEach((k) => {
+        bars.append(probabilityRow(k.slice(2), result[k], k.slice(2) === label));
+      });
+      nodes.push(bars);
+      if (result.truncated) {
+        nodes.push(textNode("p", "help", "The sentence was longer than the model's prompt budget, so its end " +
+          "was cut before scoring."));
+      }
+    }
+    el("demo-result").replaceChildren(...nodes);
+  }
+
+  // A failed poll (no reply, or a reply whose body could not be read): back off and retry, then give up.
+  function retryDemoPoll() {
+    demo.failures += 1;
+    if (demo.failures >= MAX_POLL_FAILURES) {
+      endDemo("", "Lost contact with the server. Try the check again in a minute.");
+      return;
+    }
+    setDemoStatus("Connection problem; trying again.");
+    demo.timer = setTimeout(pollDemo, demoPollEvery());
+  }
+
+  async function pollDemo() {
+    demo.timer = null;
+    if (!demo.jobId) { return; }
+    let response;
+    try {
+      response = await fetch(API + "/jobs/" + encodeURIComponent(demo.jobId), { headers: headers() });
+    } catch (e) {
+      retryDemoPoll();
+      return;
+    }
+    if (!response.ok) { endDemo("", await readError(response)); return; }  // 202 counts as ok
+    const body = await readJson(response);
+    if (body === null) { retryDemoPoll(); return; }
+    demo.failures = 0;
+    if (response.status === 202) {
+      setDemoStatus(body.state === "scoring" ? "Scoring the sentence." : demoWaitText());
+      demo.timer = setTimeout(pollDemo, demoPollEvery());
+      return;
+    }
+    if (body.state === "done" && body.demo_result) {
+      endDemo("Done.", "");
+      renderDemoResult(body.demo_result);
+    } else {
+      endDemo("", body.error || "The check did not finish.");
+    }
+  }
+
+  async function checkSentence(event) {
+    if (event) { event.preventDefault(); }
+    if (demo.busy) { return; }
+    setDemoError("");
+    if (!API) { setDemoError("This page is not connected to a model server (no API address configured)."); return; }
+    // Checked trimmed, but SENT as typed: the server's clean_text must see the raw text, exactly as for a file
+    // cell (a trailing NBSP can be the last byte of a garbled character that cleaning repairs).
+    const typed = el("demo-text").value;
+    const text = typed.trim();
+    if (!text) { setDemoError("Type a sentence first."); el("demo-text").focus(); return; }
+    const max = demoMaxChars();
+    if (charCount(text) > max) {
+      setDemoError("The sentence has " + fmtInt(charCount(text)) + " characters; the limit is " + fmtInt(max) + ".");
+      el("demo-text").focus();
+      return;
+    }
+    if (state.info && state.info.requires_key && !el("key").value) {
+      setDemoError("Enter the access key first (the Access key field under \"Upload a CSV\").");
+      el("key").focus();
+      return;
+    }
+    el("demo-result").replaceChildren();
+    setDemoBusy(true);
+    demo.started = Date.now();
+    demo.failures = 0;
+    setDemoStatus("Sending the sentence.");
+    let response;
+    try {
+      response = await fetch(API + "/demo", {
+        method: "POST", body: JSON.stringify({ text: typed }), headers: headers({ "Content-Type": "application/json" }),
+      });
+    } catch (e) {
+      endDemo("", "Could not reach the model server. Check your connection and try again.");
+      return;
+    }
+    if (response.status !== 202) { endDemo("", await readError(response)); return; }
+    const body = await readJson(response);
+    if (!body || typeof body.job_id !== "string") {
+      endDemo("", "The server sent a reply that could not be read. Check the sentence again.");
+      return;
+    }
+    demo.jobId = body.job_id;
+    setDemoStatus(DEMO_WAIT);
+    demo.timer = setTimeout(pollDemo, demoPollEvery());
+  }
+
+  function onDemoKey(event) {
+    // Ctrl+Enter (Cmd+Enter) checks; not while an input method (e.g. a Hindi or Bengali keyboard) is composing
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.isComposing) {
+      event.preventDefault();
+      checkSentence();
+    }
+  }
+
+  function applyDemoInfo() {
+    const max = demoMaxChars();
+    el("demo-text").setAttribute("maxlength", String(max));
+    el("demo-max").textContent = fmtInt(max);
+    const hours = state.info && state.info.demo_retention_hours;
+    if (hours) { el("demo-retention").textContent = hours + (hours === 1 ? " hour" : " hours"); }
+    updateDemoCount();
+  }
+
   document.addEventListener("DOMContentLoaded", async () => {
     el("upload-form").addEventListener("submit", submit);
     el("dl-labels").addEventListener("click", () => download("labels.csv", "labels"));
     el("dl-details").addEventListener("click", () => download("details.csv", "details"));
     el("delete").addEventListener("click", deleteJob);
+    el("demo-form").addEventListener("submit", checkSentence);
+    el("demo-text").addEventListener("keydown", onDemoKey);
+    el("demo-text").addEventListener("input", updateDemoCount);
     setInterval(tickElapsed, 1000);
+    setInterval(tickDemoElapsed, 1000);
     await loadInfo();
+    applyDemoInfo();
     const match = JOB_HASH.exec(location.hash);
     if (match && API) { startPolling(match[1]); }
   });

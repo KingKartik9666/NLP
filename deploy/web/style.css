@@ -12,6 +12,10 @@
   --warn: #6b4100;
   --warn-bg: #fff3d6;
   --focus: #c25e00;
+  --demo-bg: #eef4fb;
+  --track: #dde2e8;
+  --bar: #66717e;
+  --field-border: #767d87;
   --radius: 8px;
   color-scheme: light;
 }
@@ -31,6 +35,10 @@
     --warn: #ffd38a;
     --warn-bg: #362a10;
     --focus: #ffb35c;
+    --demo-bg: #16202b;
+    --track: #2c3541;
+    --bar: #8e99a6;
+    --field-border: #737c88;
     color-scheme: dark;
   }
 }
@@ -49,6 +57,10 @@
   --warn: #ffd38a;
   --warn-bg: #362a10;
   --focus: #ffb35c;
+  --demo-bg: #16202b;
+  --track: #2c3541;
+  --bar: #8e99a6;
+  --field-border: #737c88;
   color-scheme: dark;
 }
 
@@ -111,7 +123,8 @@ button:hover { background: var(--accent-hover); border-color: var(--accent-hover
 button.secondary { color: var(--accent); background: transparent; }
 /* (0,2,1) beats both rules above: on hover the text is light on the dark accent, never light on nothing */
 button.secondary:hover { color: var(--accent-text); background: var(--accent-hover); border-color: var(--accent-hover); }
-button:disabled, button:disabled:hover { opacity: 0.55; cursor: not-allowed; }
+button:disabled, button:disabled:hover,
+button[aria-disabled="true"], button[aria-disabled="true"]:hover { opacity: 0.55; cursor: not-allowed; }
 [hidden] { display: none !important; }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -140,6 +153,52 @@ dd { margin: 0; overflow-wrap: anywhere; }
   border-radius: var(--radius);
   padding: 0.75rem;
   margin: 1rem 0 0;
+}
+
+/* "Try one sentence" card: tinted and topped with the accent, so it reads as separate from the upload */
+.card.demo { background: var(--demo-bg); border-top: 4px solid var(--accent); }
+.card.demo > .help:first-of-type { margin: 0 0 1rem; }
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 5.5rem;
+  resize: vertical;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  /* >= 3:1 against the card and its own background (WCAG 1.4.11; tests/test_deploy_web_demo.py) */
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  padding: 0.55rem;
+}
+textarea::placeholder { color: var(--muted); opacity: 1; }
+
+.demo-status { margin: 0.75rem 0 0; }
+.demo-status:empty { margin: 0; }  /* a live region stays in the page; only its space collapses */
+.demo-result h3 { font-size: 1.05rem; margin: 1rem 0 0.5rem; }
+.demo-verdict { margin: 0 0 0.25rem; }
+.demo-label {
+  display: inline-block;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  margin-right: 0.35rem;
+}
+
+.bars { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.45rem; }
+.bar { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 3.75rem; align-items: center; gap: 0.6rem; }
+.bar-name { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.92rem; }
+.bar-pct { text-align: right; font-variant-numeric: tabular-nums; }
+.bar-track { display: block; height: 0.75rem; background: var(--track); border-radius: 999px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--bar); border-radius: 999px; }
+.bar.top .bar-fill { background: var(--accent); }
+.bar.top .bar-name, .bar.top .bar-pct { font-weight: 700; }
+
+@media (max-width: 380px) {
+  .bar { grid-template-columns: 4.6rem minmax(0, 1fr) 3.4rem; gap: 0.4rem; }
 }
 
 details summary { cursor: pointer; font-weight: 600; }

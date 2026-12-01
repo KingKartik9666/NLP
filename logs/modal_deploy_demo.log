@@ -1,0 +1,22 @@
+✓ Created objects.
+├── ✓ Uploaded k:\NLP\deploy\modal_app.py
+├── ✓ Uploaded K:\NLP\deploy\config.yaml
+├── ✓ Uploaded K:\NLP\data\processed\dev_bn.csv
+├── ✓ Uploaded K:\NLP\data\processed\dev_hi.csv
+├── ✓ Uploaded K:\NLP\data\processed\dev.csv
+├── ✓ Uploaded K:\NLP\configs\rescore.yaml
+├── ✓ Uploaded K:\NLP\configs\default.yaml
+├── ✓ Uploaded K:\NLP\scripts\rescore_llm_dev.py
+├── ✓ Uploaded K:\NLP\scripts\predict_llm.py
+├── ✓ Uploaded K:\NLP\deploy\engine.py
+├── ✓ Uploaded K:\NLP\src\stance
+├── ✓ Created Function download_base.
+├── ✓ Created Function api
+│   └── https://kartiknegi9875--indic-climate-stance-api.us-east.modal.run 
+│       (unauthenticated)
+├── ✓ Created Function sweep_jobs.
+└── ✓ Created Function Scorer.*.
+✓ App deployed in 7.210s! 🎉
+
+View Deployment: 
+https://modal.com/apps/kartiknegi9875/main/deployed/indic-climate-stance

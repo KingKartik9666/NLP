@@ -34,8 +34,18 @@ Labels, languages, numbers and flags come from fixed vocabularies and need no es
 
 Jobs: a job id is secrets.token_urlsafe(jobs.id_bytes) (256 random bits by default), never Modal's
 own call id. The jobs store (a modal.Dict) holds, per job, '<kind>:<job id>' entries (meta, progress,
-result), each with the upload time 'created'; entries older than jobs.retention_hours are deleted
+result), each with the upload time 'created'; entries older than the job's retention are deleted
 when read and by a scheduled sweep (stale_keys).
+
+Single-sentence check (POST /demo, the page's "Try one sentence" box): the body is JSON {"text": ...}
+only; text/plain is refused because it skips the CORS preflight (demo_text checks it: non-empty after stripping, at most demo.max_chars characters, valid
+UTF-8, no NUL; the sentence itself is passed on unstripped, as a file cell is). The sentence then becomes a
+ONE-ROW id,text CSV (demo_upload) that goes through
+parse_upload and the same GPU job as any file, so cleaning, language tagging, prompt and scoring are the
+file path, not a copy of it. A check is a job whose meta entry has type 'demo': it is admitted against its
+own caps (DEMO_SUBMISSIONS_KEY, demo.max_per_*), never the file caps, and kept for demo.retention_hours.
+Its status reply carries demo_result (label, p_<label>..., lang, empty_text, truncated), read back from
+the job's own details file. The sentence is never logged or stored by our code.
 """
 
 from __future__ import annotations
@@ -43,6 +53,7 @@ from __future__ import annotations
 import csv
 import hmac
 import io
+import json
 import math
 import re
 import secrets
@@ -69,10 +80,18 @@ SECONDS_PER_HOUR, SECONDS_PER_DAY = 3600.0, 86400.0
 QUEUED, SCORING, DONE, FAILED, EXPIRED = "queued", "scoring", "done", "failed", "expired"
 STATES = (QUEUED, SCORING, DONE, FAILED, EXPIRED)
 UPLOAD_NAME = "upload"
-# Jobs store layout: '<kind>:<job id>' -> dict with 'created'; SUBMISSIONS_KEY -> list of upload times.
+# Jobs store layout: '<kind>:<job id>' -> dict with 'created'; SUBMISSIONS_KEY -> list of upload times;
+# DEMO_SUBMISSIONS_KEY -> list of single-sentence check times (a separate quota).
 META, PROGRESS, RESULT = "meta", "progress", "result"
 JOB_KINDS = (META, PROGRESS, RESULT)
 SUBMISSIONS_KEY = "submissions"
+DEMO_SUBMISSIONS_KEY = "demo_submissions"
+# Job types, stored as meta['type']. A meta without 'type' is a file job (written before checks existed).
+FILE_JOB, DEMO_JOB = "file", "demo"
+# The id of the one row a sentence check becomes (internal; the page never shows it).
+DEMO_ROW_ID = "demo"
+JSON_MEDIA = "application/json"
+DEMO_BODY_HELP = 'Send {"text": "<one sentence>"}: a JSON object whose "text" is a string.'
 URLSAFE = re.compile(r"[A-Za-z0-9_-]+")
 # OWASP CSV Injection: cells starting with these characters may be run as a formula by a spreadsheet.
 FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
@@ -264,6 +283,99 @@ def parse_upload(data: bytes, settings: DeploySettings) -> ParsedUpload:
     return ParsedUpload(frame=frame[list(FRAME_COLUMNS)], info=info)
 
 
+# ------------------------------------------------------------------------------- single-sentence check
+
+def demo_too_long(max_chars: int, n_chars: int | None = None) -> InputError:
+    """InputError 413 for a sentence over demo.max_chars (n_chars None: the request body was already too big)."""
+    size = f"{n_chars:,} characters" if n_chars is not None else "too long"
+    return InputError(f"The sentence is {size}; the limit is {max_chars:,} characters. Shorten it, or upload "
+                      "longer texts as a CSV file.", 413)
+
+
+def _media_type(content_type: str | None) -> str:
+    return (content_type or "").split(";", 1)[0].strip().lower()
+
+
+def demo_text(data: bytes, content_type: str | None, max_chars: int) -> str:
+    """The sentence of a POST /demo body AS SENT (not stripped); InputError (worded for the page) otherwise.
+
+    Content-Type application/json only: {"text": "<sentence>"} (other keys are ignored). text/plain is refused
+    (415) because a browser sends it from any site without a CORS preflight, so other pages could spend the
+    check quota through their visitors. Read as UTF-8 (a byte-order mark is dropped); characters are Unicode
+    code points.
+    The empty and length checks ignore surrounding whitespace, but the text is passed on unchanged, so
+    stance.normalize.clean_text sees the raw text exactly as it sees a file cell: its mojibake repair needs a
+    trailing NBSP (U+00A0) or NEL (U+0085), the last byte of some garbled characters, which strip() removes.
+    """
+    media = _media_type(content_type)
+    if media != JSON_MEDIA:  # text/plain is refused: browsers send it cross-site WITHOUT a CORS preflight
+        raise InputError(f"{DEMO_BODY_HELP} Use Content-Type {JSON_MEDIA}.", 415)
+    try:
+        body = data.decode("utf-8-sig")
+    except UnicodeDecodeError as err:
+        raise InputError(f"The text is not UTF-8 (first unreadable byte at position {err.start}).") from None
+    try:
+        payload = json.loads(body)
+    except (ValueError, RecursionError):  # RecursionError: a deeply nested body under max_body_bytes
+        raise InputError(f"The request is not valid JSON. {DEMO_BODY_HELP}") from None
+    if not isinstance(payload, dict) or not isinstance(payload.get("text"), str):
+        raise InputError(DEMO_BODY_HELP)
+    body = payload["text"]
+    shown = body.strip()  # for the checks only; `body` is returned unchanged (docstring)
+    if not shown:
+        raise InputError("Type a sentence first: the text is empty.")
+    if len(shown) > max_chars:
+        raise demo_too_long(max_chars, len(shown))
+    if "\x00" in body:
+        raise InputError("The text contains a NUL character. Remove it and try again.")
+    try:
+        body.encode("utf-8")
+    except UnicodeEncodeError:  # a lone surrogate from a JSON \\ud800-style escape
+        raise InputError("The text contains an unpaired surrogate (a broken \\u escape), so it is not valid "
+                         "Unicode text.") from None
+    return body
+
+
+def demo_upload(text: str, settings: DeploySettings) -> bytes:
+    """The one-row id,text CSV (UTF-8) a sentence check becomes; quoted by the csv module like a spreadsheet."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow([settings.input.id_column, settings.input.text_column])
+    writer.writerow([DEMO_ROW_ID, text])
+    return buffer.getvalue().encode("utf-8")
+
+
+def parse_demo(data: bytes, content_type: str | None, settings: DeploySettings) -> ParsedUpload:
+    """A POST /demo body checked (demo_text) and prepared exactly like a one-row upload (parse_upload)."""
+    return parse_upload(demo_upload(demo_text(data, content_type, settings.demo.max_chars), settings), settings)
+
+
+def _flag(value: str, column: str) -> bool:
+    if value not in ("True", "False"):
+        raise ValueError(f"details file: {column} must be True or False, got {value!r}")
+    return value == "True"
+
+
+def demo_result(details_text: object) -> dict:
+    """{label, p_<label>..., lang, empty_text, truncated} of a finished check, read from its details file.
+
+    `details_text` = the job's details file (details_csv): exactly one row. Probabilities are floats, or None
+    for a text that was empty after cleaning (not scored). ValueError if the file is not that shape.
+    """
+    if not isinstance(details_text, str):
+        raise ValueError("details file missing")
+    rows = list(csv.DictReader(io.StringIO(details_text, newline="")))
+    if len(rows) != 1:
+        raise ValueError(f"details file has {len(rows)} rows, expected 1")
+    row = rows[0]
+    probs = {col: (float(value) if value != "" else None) for col, value in row.items() if col.startswith("p_")}
+    missing = [col for col in ("label", "lang", "empty_text", "truncated") if col not in row]
+    if missing or not probs:
+        raise ValueError(f"details file lacks {missing or ['p_<label>']}")
+    return {"label": row["label"], **probs, "lang": row["lang"],
+            "empty_text": _flag(row["empty_text"], "empty_text"), "truncated": _flag(row["truncated"], "truncated")}
+
+
 # ------------------------------------------------------------------------------- outputs
 
 def escape_formula(cell: str) -> str:
@@ -400,43 +512,94 @@ def is_expired(created: float, now: float, retention_s: float) -> bool:
     return now - float(created) >= retention_s
 
 
-def stale_keys(items: Iterable[tuple[object, object]], now: float, retention_s: float) -> list[str]:
-    """Job keys to delete: entries older than the retention, and job entries without a valid 'created'.
+def job_type(meta: Mapping) -> str:
+    """DEMO_JOB for a single-sentence check, else FILE_JOB (also for metas written before checks existed)."""
+    return DEMO_JOB if meta.get("type") == DEMO_JOB else FILE_JOB
 
-    The submission-times key is kept (admit_job prunes it). Unknown keys are left alone.
+
+def retention_hours(settings: DeploySettings, kind: str) -> float:
+    """How long a job of type `kind` keeps its results: demo.retention_hours or jobs.retention_hours."""
+    return settings.demo.retention_hours if kind == DEMO_JOB else settings.jobs.retention_hours
+
+
+def past_retention(meta: object, now: float, settings: DeploySettings) -> bool:
+    """True when a job's meta entry says the job is past its retention (retention_hours of its type, counted from
+    its submission time 'created'); a meta without a valid 'created' counts as past it, as in stale_keys.
+
+    False for a missing meta (not a mapping): the API writes the meta just AFTER the spawn, so the GPU worker can
+    start before it exists.
     """
+    if not isinstance(meta, Mapping):
+        return False
+    created = meta.get("created")
+    if not isinstance(created, (int, float)) or isinstance(created, bool):
+        return True
+    return is_expired(created, now, retention_hours(settings, job_type(meta)) * SECONDS_PER_HOUR)
+
+
+def unfinished_calls(items: Iterable[tuple[object, object]], keys: Iterable[str]) -> list[str]:
+    """Call ids of the jobs whose meta entry is among `keys` (about to be deleted) and that have no result entry in
+    `items` (the whole jobs store): still queued or scoring. The sweep cancels them before deleting, otherwise
+    such a call would still run later and write entries that no meta points to."""
+    data = {key: value for key, value in items if isinstance(key, str)}
+    calls = []
+    for key in keys:
+        kind, _, job_id = key.partition(":")
+        meta = data.get(key)
+        if (kind == META and job_id and isinstance(meta, Mapping) and meta.get("call_id") is not None
+                and data.get(job_key(RESULT, job_id)) is None):
+            calls.append(str(meta["call_id"]))
+    return calls
+
+
+def stale_keys(items: Iterable[tuple[object, object]], now: float, retention_s: float, *,
+               demo_retention_s: float | None = None) -> list[str]:
+    """Job keys to delete: entries older than their job's retention, and job entries without a valid 'created'.
+
+    Entries of a job whose meta has type 'demo' use `demo_retention_s` (None = retention_s); an entry whose
+    meta is already gone uses `retention_s`. The submission-times keys are kept (admit_job prunes them).
+    Unknown keys are left alone.
+    """
+    items = list(items)
+    demo_ids = set()
+    if demo_retention_s is not None:
+        demo_ids = {key.split(":", 1)[1] for key, value in items
+                    if isinstance(key, str) and key.startswith(f"{META}:") and isinstance(value, Mapping)
+                    and job_type(value) == DEMO_JOB}
     stale = []
     for key, value in items:
         if not isinstance(key, str) or key.split(":", 1)[0] not in JOB_KINDS or ":" not in key:
             continue
+        keep = demo_retention_s if key.split(":", 1)[1] in demo_ids else retention_s
         created = value.get("created") if isinstance(value, Mapping) else None
-        if not isinstance(created, (int, float)) or isinstance(created, bool) or is_expired(created, now, retention_s):
+        if not isinstance(created, (int, float)) or isinstance(created, bool) or is_expired(created, now, keep):
             stale.append(key)
     return sorted(stale)
 
 
-def admit_job(recent: Sequence[float], now: float, max_per_hour: int, max_per_day: int
+def admit_job(recent: Sequence[float], now: float, max_per_hour: int, max_per_day: int, *, noun: str = "files"
               ) -> tuple[bool, str | None, list[float]]:
     """(admitted?, plain-language refusal, submission timestamps to store) for a new job at `now`.
 
     `recent` = earlier submission times (seconds since the epoch). Times older than a day are dropped.
-    The caps count every user together: they bound GPU spend, not one person's use.
+    The caps count every user together: they bound GPU spend, not one person's use. `noun` names what is
+    counted in the refusal ("files", "sentence checks").
     """
     kept = sorted(t for t in recent if 0 <= now - t < SECONDS_PER_DAY)
     last_hour = sum(1 for t in kept if now - t < SECONDS_PER_HOUR)
     if last_hour >= max_per_hour:
         wait = math.ceil((min(t for t in kept if now - t < SECONDS_PER_HOUR) + SECONDS_PER_HOUR - now) / 60)
-        return False, (f"The service accepted {last_hour} files in the last hour (limit {max_per_hour}). "
+        return False, (f"The service accepted {last_hour} {noun} in the last hour (limit {max_per_hour}). "
                        f"Try again in about {wait} minutes."), kept
     if len(kept) >= max_per_day:
-        return False, (f"The service accepted {len(kept)} files in the last 24 hours (limit {max_per_day}). "
+        return False, (f"The service accepted {len(kept)} {noun} in the last 24 hours (limit {max_per_day}). "
                        "Try again later."), kept
     return True, None, [*kept, now]
 
 
 def status_payload(state: str, *, progress: Mapping | None = None, summary: Mapping | None = None,
-                   error: str | None = None) -> dict:
-    """The JSON body of GET /jobs/<id>."""
+                   demo: Mapping | None = None, error: str | None = None) -> dict:
+    """The JSON body of GET /jobs/<id>. `demo` = demo_result(...) of a finished single-sentence check."""
     if state not in STATES:
         raise ValueError(f"unknown job state {state!r}")
     body: dict = {"state": state}
@@ -445,6 +608,8 @@ def status_payload(state: str, *, progress: Mapping | None = None, summary: Mapp
         body.update(done=done, total=total)
     if summary is not None and state == DONE:
         body["summary"] = dict(summary)
+    if demo is not None and state == DONE:
+        body["demo_result"] = dict(demo)
     if error is not None and state in (FAILED, EXPIRED):
         body["error"] = error
     return body
@@ -463,11 +628,13 @@ def open_endpoint_warning(settings: DeploySettings) -> str | None:
     """A warning when no shared access key is configured (anyone with the URL can use the global caps)."""
     if settings.modal.access_key_secret is not None:
         return None
-    lim = settings.limits
+    lim, demo = settings.limits, settings.demo
     return (f"WARNING: modal.access_key_secret is null, so the API is open to anyone with its URL. The caps "
-            f"({lim.max_jobs_per_hour} files per hour, {lim.max_jobs_per_day} per 24 h) count ALL users together: "
-            "a stranger can use them up and lock the teacher out for up to 24 hours. Set a shared access key "
-            "before sharing the URL (deploy/README.md step 9).")
+            f"({lim.max_jobs_per_hour} files per hour, {lim.max_jobs_per_day} per 24 h; {demo.max_per_hour} "
+            f"sentence checks per hour, {demo.max_per_day} per 24 h) count ALL users together: a stranger can use "
+            "them up and lock the teacher out for up to 24 hours, and spaced-out checks can keep the GPU awake "
+            "(see the worst-case cost below). Set a shared access key before sharing the URL "
+            "(deploy/README.md step 9).")
 
 
 def refuse_mode_warning(settings: DeploySettings) -> str | None:
@@ -544,4 +711,18 @@ def worst_case_daily_cost(max_prompt_tokens: int, tokens_per_s: float, settings:
     busy_s = min(lim.max_jobs_per_day * job_s + m.scaledown_window_s, SECONDS_PER_DAY * m.max_gpu_containers)
     usd = busy_s * usd_per_gpu_container_s(settings)
     return {"job_s": job_s, "busy_s": busy_s, "usd": usd,
+            "days_to_spend_credit": settings.cost.monthly_credit_usd / usd}
+
+
+def worst_case_demo_daily_cost(max_prompt_tokens: int, tokens_per_s: float, settings: DeploySettings) -> dict:
+    """Upper bound of one day's GPU spend from single-sentence checks alone (demo.max_per_day of them).
+
+    Worst spacing: every check arrives just after the GPU container scaled to zero, so each one pays a cold
+    start, one prompt cut at max_prompt_tokens and the whole idle window; at most max_gpu_containers GPU-days.
+    """
+    m = settings.modal
+    check_s = settings.cost.assumed_cold_start_s + max_prompt_tokens / tokens_per_s + m.scaledown_window_s
+    busy_s = min(settings.demo.max_per_day * check_s, SECONDS_PER_DAY * m.max_gpu_containers)
+    usd = busy_s * usd_per_gpu_container_s(settings)
+    return {"check_s": check_s, "busy_s": busy_s, "usd": usd,
             "days_to_spend_credit": settings.cost.monthly_credit_usd / usd}

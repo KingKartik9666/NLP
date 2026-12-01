@@ -8,6 +8,7 @@ validates it. Unknown or missing keys raise KeyError (typo guard), bad values ra
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, fields
 from pathlib import Path
@@ -30,6 +31,9 @@ MAX_RETENTION_HOURS = 7 * 24
 #   refuse 400 with how to make the ids unique
 ON_DUPLICATE_WARN, ON_DUPLICATE_REFUSE = "warn", "refuse"
 DUPLICATE_ID_MODES = (ON_DUPLICATE_WARN, ON_DUPLICATE_REFUSE)
+# demo.max_body_bytes must hold any allowed sentence as JSON: a character outside the Basic Multilingual Plane
+# written as two \uXXXX escapes is 12 bytes, plus the {"text": ""} wrapper and some spacing.
+JSON_BYTES_PER_CHAR, JSON_WRAPPER_BYTES = 12, 64
 
 
 @dataclass(frozen=True)
@@ -84,6 +88,18 @@ class JobSettings:
 
 
 @dataclass(frozen=True)
+class DemoSettings:
+    """The single-sentence check (POST /demo): own caps and retention, separate from the file jobs."""
+
+    max_chars: int  # characters of the sentence after stripping surrounding spaces
+    max_body_bytes: int  # request body cap (>= JSON_BYTES_PER_CHAR x max_chars + JSON_WRAPPER_BYTES)
+    max_per_hour: int  # checks per rolling hour, all users together (own counter, not limits.max_jobs_*)
+    max_per_day: int
+    retention_hours: float  # a check's result is deleted this long after the check
+    poll_interval_s: float  # how often the page asks for a check's status
+
+
+@dataclass(frozen=True)
 class InputSettings:
     id_column: str
     text_column: str
@@ -125,6 +141,7 @@ class DeploySettings:
     modal: ModalSettings
     limits: LimitSettings
     jobs: JobSettings
+    demo: DemoSettings
     input: InputSettings
     output: OutputSettings
     web: WebSettings
@@ -132,7 +149,8 @@ class DeploySettings:
 
 
 SECTIONS = {"run": RunSettings, "modal": ModalSettings, "limits": LimitSettings, "jobs": JobSettings,
-            "input": InputSettings, "output": OutputSettings, "web": WebSettings, "cost": CostSettings}
+            "demo": DemoSettings, "input": InputSettings, "output": OutputSettings, "web": WebSettings,
+            "cost": CostSettings}
 OPTIONAL_NULL = {("modal", "access_key_secret")}  # may be null (= no shared access key)
 
 
@@ -188,8 +206,23 @@ def _section(raw: dict, name: str, cls: type, source: str):
 
 def _positive(where: str, **values: float) -> None:
     for key, value in values.items():
-        if value <= 0:
-            raise ValueError(f"{where}.{key} must be > 0, got {value}")
+        if not math.isfinite(value) or value <= 0:  # NaN would pass a plain '<= 0' test
+            raise ValueError(f"{where}.{key} must be > 0 and finite, got {value}")
+
+
+def _validate_demo(d: DemoSettings, source: str) -> None:
+    _positive(f"{source} [demo]", max_chars=d.max_chars, max_body_bytes=d.max_body_bytes,
+              max_per_hour=d.max_per_hour, max_per_day=d.max_per_day, retention_hours=d.retention_hours,
+              poll_interval_s=d.poll_interval_s)
+    if d.max_per_day < d.max_per_hour:
+        raise ValueError(f"{source} [demo]: max_per_day must be >= max_per_hour")
+    need = JSON_BYTES_PER_CHAR * d.max_chars + JSON_WRAPPER_BYTES
+    if d.max_body_bytes < need:
+        raise ValueError(f"{source} [demo].max_body_bytes must be >= {need} ({JSON_BYTES_PER_CHAR} x max_chars + "
+                         f"{JSON_WRAPPER_BYTES}), so every sentence within max_chars fits in the request body")
+    if d.retention_hours > MAX_RETENTION_HOURS:
+        raise ValueError(f"{source} [demo].retention_hours must be <= {MAX_RETENTION_HOURS} (Modal Dict entries "
+                         "expire after 7 days without use)")
 
 
 def _validate(s: DeploySettings, source: str) -> None:
@@ -238,6 +271,7 @@ def _validate(s: DeploySettings, source: str) -> None:
     if j.retention_hours > MAX_RETENTION_HOURS:
         raise ValueError(f"{source} [jobs].retention_hours must be <= {MAX_RETENTION_HOURS} (Modal Dict entries "
                          "expire after 7 days without use)")
+    _validate_demo(s.demo, source)
     if len(s.output.header) != 2 or len(set(h.lower() for h in s.output.header)) != 2:
         raise ValueError(f"{source} [output].header must name two different columns (id, label)")
     if not 0 <= s.output.probability_decimals <= 12:

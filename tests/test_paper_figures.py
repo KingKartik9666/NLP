@@ -294,6 +294,17 @@ def test_method_box_bodies_are_line_lists():
         pf.body_lines({"id": "x", "body": "one\ntwo"})
 
 
+def test_serving_caption_names_existing_deploy_files():
+    """Regression: the method caption once named the old front-end host after the diagram had switched.
+
+    Both now come from configs/paper_figures.yaml; every repo path the caption cites must exist."""
+    sec = yaml.safe_load((ROOT / "configs" / "paper_figures.yaml").read_text(encoding="utf-8"))["method"]
+    paths = [tok.strip(" ,;()") for tok in sec["serving_caption"].split() if "/" in tok]
+    assert paths, "serving_caption should cite the deploy files it describes"
+    for rel in paths:
+        assert (ROOT / rel).is_file(), rel
+
+
 # ------------------------------------------------------------------------------------ layout checks
 
 def test_layout_checks_find_clipped_overlapping_and_small_text(tmp_path):
@@ -344,6 +355,9 @@ def test_real_config_builds_every_figure(tmp_path):
         for ext in ("png", "pdf"):
             assert (tmp_path / f"{stem}.{ext}").stat().st_size > 1000, stem
         assert f"**{stem}**" in (tmp_path / "captions.md").read_text(encoding="utf-8")
+    method_caption = [line for line in (tmp_path / "captions.md").read_text(encoding="utf-8").splitlines()
+                      if line.startswith("- **fig_method**")]
+    assert len(method_caption) == 1 and raw["method"]["serving_caption"] in method_caption[0]
     rows = {r["label"]: r for r in values["fig_main_results"]["values"]["rows"]}
     assert all(r["status"] in ("plotted", "pending") for r in rows.values())
     logged = [json.loads(line) for line in (ROOT / "ml_pipeline" / "runs.jsonl").read_text(encoding="utf-8").splitlines()

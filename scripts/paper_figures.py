@@ -1152,9 +1152,9 @@ def build_method(ctx: Context) -> tuple[Figure, dict, str]:
                f"{values['epochs']} epoch); the dev set (English held-out + IndicTrans2 copies) selects checkpoints "
                "and models. Inference: the prompt holds the fixed claim "
                f"(\"{values['claim']}\"), the label definitions and the comment; the label is the argmax of the "
-               "first answer-token scores over FAVOUR / AGAINST / NONE. The hosted app (Render static front-end, "
-               "Modal T4 GPU back-end; deploy/config.yaml, deploy/render.yaml) runs this inference path on an "
-               f"uploaded id,text CSV. Source: {', '.join(src)}; {sec['runs_dir']}/{sec['run_id']}/llm_config.yaml.")
+               f"first answer-token scores over FAVOUR / AGAINST / NONE. The hosted app ({sec['serving_caption']}) "
+               "runs this inference path on an uploaded id,text CSV. "
+               f"Source: {', '.join(src)}; {sec['runs_dir']}/{sec['run_id']}/llm_config.yaml.")
     return fig, dict(values), caption
 
 

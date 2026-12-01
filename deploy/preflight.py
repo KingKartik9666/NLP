@@ -14,8 +14,9 @@ cloud checks before serving:
      Macro-F1 (scripts/rescore_llm_dev.py checks, as rescore_dev does in the cloud);
 then prints a throughput / cost ESTIMATE (stance.serve.eval_tokens_per_s: a lower bound from run.json
 wall_time_s - train_time_s and the prompt tokens of the slices the run scored, counted with the run's
-own saved tokenizer), the worst-case daily spend the [limits] caps allow, and the `modal volume put`
-commands for the run files.
+own saved tokenizer), the worst-case daily spend the [limits] caps (file jobs) and the [demo] caps
+(single-sentence checks, POST /demo; a separate counter) allow, and the `modal volume put` commands for
+the run files.
 """
 
 from __future__ import annotations
@@ -52,8 +53,12 @@ def prompt_tokens(run, frames: dict) -> dict[str, list[int]]:
 
 
 def cost_lines(settings, rate: float, mean_dev: float, max_len: int) -> list[str]:
-    """Per-job estimates (warm / cold, dev-like / every comment cut at max_len) and the daily worst case."""
-    from stance.serve import estimate_job_cost, usd_per_gpu_container_s, worst_case_daily_cost
+    """Per-job estimates (warm / cold, dev-like / every comment cut at max_len) and the daily worst cases
+    (file jobs under [limits], single-sentence checks under [demo]; both share the one GPU container)."""
+    from stance.serve import (
+        SECONDS_PER_DAY, estimate_job_cost, usd_per_gpu_container_s, worst_case_daily_cost,
+        worst_case_demo_daily_cost,
+    )
 
     per_s = usd_per_gpu_container_s(settings)
     rows = settings.cost.expected_job_rows
@@ -74,6 +79,18 @@ def cost_lines(settings, rate: float, mean_dev: float, max_len: int) -> list[str
         f"{max_len:,} tokens + a {settings.cost.assumed_cold_start_s:.0f} s cold start): GPU busy <= "
         f"{worst['busy_s'] / 3600:.1f} h, <= ${worst['usd']:.2f}/day; the "
         f"${settings.cost.monthly_credit_usd:.0f} credit would last {worst['days_to_spend_credit']:.1f} such days")
+    demo = worst_case_demo_daily_cost(max_len, rate, settings)
+    d, m = settings.demo, settings.modal
+    lines.append(
+        f"   worst case per day from sentence checks alone ({d.max_per_day} checks/day, {d.max_per_hour}/hour; each "
+        f"spaced to pay a {settings.cost.assumed_cold_start_s:.0f} s cold start + {max_len:,} tokens + the "
+        f"{m.scaledown_window_s} s idle window = {demo['check_s']:,.0f} s): GPU busy <= {demo['busy_s'] / 3600:.1f} h, "
+        f"<= ${demo['usd']:.2f}/day; the ${settings.cost.monthly_credit_usd:.0f} credit would last "
+        f"{demo['days_to_spend_credit']:.1f} such days")
+    both_s = min(worst["busy_s"] + demo["busy_s"], SECONDS_PER_DAY * m.max_gpu_containers)
+    lines.append(
+        f"   files + checks together: GPU busy <= {both_s / 3600:.1f} h/day, <= ${both_s * per_s:.2f}/day "
+        f"(one GPU container caps it at {m.max_gpu_containers * 24} h/day)")
     return lines
 
 
@@ -90,7 +107,10 @@ def main(argv: list[str] | None = None) -> int:
     settings = load_deploy_settings(Path(args.config))
     print(f"1. {args.config}: OK (run {settings.run.run_id}, GPU {settings.modal.gpu}, "
           f"max_rows {settings.limits.max_rows}, origins {list(settings.web.allowed_origins)}, "
-          f"repeated ids: {settings.input.on_duplicate_ids})")
+          f"repeated ids: {settings.input.on_duplicate_ids}; files {settings.limits.max_jobs_per_hour}/h "
+          f"{settings.limits.max_jobs_per_day}/24 h; sentence checks {settings.demo.max_per_hour}/h "
+          f"{settings.demo.max_per_day}/24 h, max {settings.demo.max_chars:,} characters, kept "
+          f"{settings.demo.retention_hours:g} h)")
     for warning in (open_endpoint_warning(settings), refuse_mode_warning(settings)):
         if warning:
             print(f"   {warning}")

@@ -175,7 +175,9 @@ method:
     en: data/processed/dev.csv
     translated: [data/processed/dev_hi.csv, data/processed/dev_bn.csv]
   # Serving = deploy/config.yaml (modal.gpu: T4) + deploy/web/vercel.json (Vercel static site); static text, no measured number.
+  # `serving` is the diagram row; `serving_caption` is the same host in the caption (captions.md). Keep the two in step.
   serving: "Hosted app:  Vercel static page (upload CSV: id, text)  →  Modal T4 GPU runs the inference path above  →  CSV: id, label"
+  serving_caption: "Vercel static front-end, Modal T4 GPU back-end; deploy/config.yaml, deploy/web/vercel.json"
   layout:                               # inches; the figure height follows from these
     margin_in: 0.04
     gap_in: 0.20                        # between neighbouring boxes (arrows)

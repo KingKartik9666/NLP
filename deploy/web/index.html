@@ -21,6 +21,28 @@
 
     <noscript><p class="error">This page needs JavaScript to upload a file and fetch the labels.</p></noscript>
 
+    <section aria-labelledby="demo-title" class="card demo" id="demo-card" aria-busy="false">
+      <h2 id="demo-title">Try one sentence</h2>
+      <p class="help">Type or paste one comment in Hindi, Bengali or English. It is cleaned and scored
+        exactly like one row of a CSV file. Checks have their own limit, so they never use up the file uploads.</p>
+      <form id="demo-form" novalidate>
+        <div class="field">
+          <label for="demo-text">Sentence</label>
+          <textarea id="demo-text" name="demo-text" rows="3" maxlength="1000" spellcheck="false"
+                    aria-describedby="demo-help" placeholder="For example: जलवायु परिवर्तन एक गंभीर समस्या है।"></textarea>
+          <p id="demo-help" class="help"><span id="demo-count">0</span> of <span id="demo-max">1,000</span>
+            characters. Press Ctrl+Enter (Cmd+Enter on a Mac) to check.</p>
+        </div>
+        <button type="submit" id="demo-submit">Check</button>
+      </form>
+      <p id="demo-status" class="demo-status" role="status" aria-live="polite"></p>
+      <p id="demo-elapsed" class="help"></p>
+      <div id="demo-result" class="demo-result" aria-live="polite" aria-atomic="true"></div>
+      <p id="demo-error" class="error" role="alert" hidden></p>
+      <p class="help">The result (label, probabilities, language; not your sentence) is kept on the server
+        for <span id="demo-retention">1 hour</span>, then deleted. The model can be wrong.</p>
+    </section>
+
     <section aria-labelledby="how-title" class="card">
       <h2 id="how-title">Upload a CSV</h2>
       <p>The file needs a header row with an <code>id</code> column and a <code>text</code> column
@@ -82,6 +104,8 @@
         <li>An id that starts with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> (and is not a
           plain number) is written with a leading <code>'</code>, so a spreadsheet does not run it as a formula.</li>
         <li>The first file after a quiet period waits a few minutes while the model loads.</li>
+        <li>A sentence in the "Try one sentence" box goes to the same server as a one-row file (same cleaning,
+          same model). It waits for the GPU like a file, so it can be slow while a file is being labelled.</li>
       </ul>
     </details>
 

@@ -17,12 +17,14 @@ Pieces (all settings from deploy/config.yaml via stance.serve_config):
     are pinned in deploy/requirements-*.txt.
   - Scorer (GPU class, T4): loads the run once per container (@modal.enter) with the run's own scoring
     settings (float16, NF4, full head, batch 4, max_len 1280); `predict` scores one upload and writes progress
-    and the result into the jobs Dict; `rescore_dev` re-scores our dev slice. One input at a time per
+    and the result into the jobs Dict (a single-sentence check from POST /demo arrives here as a one-row
+    upload: same method, same scoring); `rescore_dev` re-scores our dev slice. One input at a time per
     container, max_containers caps spend, and it scales to zero after scaledown_window (no min_containers).
   - api (CPU, ASGI, ONE container): stance.serve_api with ModalRunner (Function.spawn, FunctionCall polling and
     cancel) and ModalStore (the jobs Dict). Job ids are our own random tokens, never Modal call ids.
-  - sweep_jobs (CPU, schedule): deletes jobs-Dict entries older than jobs.retention_hours.
-Uploaded text is never written to a Volume or logged; logs carry counts only.
+  - sweep_jobs (CPU, schedule): deletes jobs-Dict entries older than jobs.retention_hours (checks:
+    demo.retention_hours), cancelling first any such job that has no result yet.
+Uploaded text and checked sentences are never written to a Volume or logged; logs carry counts only.
 
 Modal APIs used, checked against the official docs on 2026-12-01 (URLs in deploy/README.md).
 """
@@ -145,6 +147,11 @@ class Scorer:
         from stance import serve
 
         jobs = _jobs_dict()
+        # A job that waited in the queue past its retention (e.g. a check behind long files) is neither scored nor
+        # written. A MISSING meta is not a reason to skip: the API writes it just after the spawn.
+        if serve.past_retention(jobs.get(serve.job_key(serve.META, job_id)), time.time(), SETTINGS):
+            print(json.dumps({"skipped": "past retention"}))
+            return {"skipped": "past retention"}
         frame = pd.DataFrame.from_records(records, columns=list(serve.FRAME_COLUMNS))
         total = int((~serve.empty_text_mask(frame)).sum())
         throttle = serve.ProgressThrottle(total=total, min_interval_s=SETTINGS.web.progress_update_s)
@@ -254,13 +261,23 @@ def api():
 
 @app.function(image=web_image, schedule=modal.Period(minutes=J.sweep_every_minutes))
 def sweep_jobs() -> dict:
-    """Delete jobs-Dict entries (meta / progress / result) older than jobs.retention_hours."""
-    from stance.serve import stale_keys
+    """Delete jobs-Dict entries (meta / progress / result) older than jobs.retention_hours, or
+    demo.retention_hours for a single-sentence check. A stale job with no result (still queued or scoring) is
+    cancelled first, so it never writes entries after its meta is gone."""
+    from stance.serve import SECONDS_PER_HOUR, stale_keys, unfinished_calls
 
     jobs = _jobs_dict()
-    stale = stale_keys(jobs.items(), time.time(), J.retention_hours * 3600.0)
+    items = list(jobs.items())
+    stale = stale_keys(items, time.time(), J.retention_hours * SECONDS_PER_HOUR,
+                       demo_retention_s=SETTINGS.demo.retention_hours * SECONDS_PER_HOUR)
+    calls = unfinished_calls(items, stale)
+    for call_id in calls:
+        try:
+            modal.FunctionCall.from_id(call_id).cancel()
+        except Exception as err:  # already finished or gone; a failed cancel must never stop the deletion
+            print(json.dumps({"cancel_skipped": type(err).__name__}))
     for key in stale:
         jobs.pop(key, None)
-    out = {"deleted_entries": len(stale)}
+    out = {"deleted_entries": len(stale), "cancelled_calls": len(calls)}
     print(json.dumps(out))
     return out

@@ -63,6 +63,20 @@ jobs:
   retention_hours: 24             # labels / details / progress are deleted 24 h after the upload
   sweep_every_minutes: 60         # scheduled deletion of expired entries (one Modal schedule)
 
+demo:
+  # The page's "Try one sentence" box (POST /demo). A sentence becomes a one-row id,text upload and takes
+  # exactly the file path (parse_upload, clean_text, script language, the same GPU Scorer).
+  max_chars: 1000                 # characters of the sentence after stripping surrounding spaces
+  # Request body cap; >= 12 x max_chars + 64, so any allowed sentence fits even fully \u-escaped in JSON.
+  max_body_bytes: 16384
+  # Checks accepted per rolling hour / 24 h, ALL users together. A SEPARATE counter from limits.max_jobs_*:
+  # checks never use up the file uploads, and file uploads never use up the checks.
+  # 12 / 60 (lowered from 60 / 300 on 2026-12-02): with no access key, 300/day allowed ~$19.50/day of GPU.
+  max_per_hour: 12
+  max_per_day: 60
+  retention_hours: 1              # a check's result (label, probabilities, language; no text) is deleted after 1 h
+  poll_interval_s: 1.5            # how often the page asks for a check's status (a warm check takes ~1 s)
+
 input:
   id_column: id                   # matched case-insensitively, surrounding spaces ignored
   text_column: text

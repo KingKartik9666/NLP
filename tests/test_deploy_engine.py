@@ -26,7 +26,7 @@ from _tiny_llm import base_mapping, make_tiny_llm_dir, write_yaml
 from stance.config import load_config
 from stance.llm.rescore import load_rescore_settings
 from stance.runlog import read_runs
-from stance.serve import parse_upload
+from stance.serve import demo_result, parse_demo, parse_upload
 from stance.serve_config import deploy_settings_from_mapping
 from stance.split_files import file_sha256
 
@@ -185,6 +185,28 @@ def test_repeated_ids_go_through_the_real_scorer_in_upload_order(world) -> None:
     assert out.details["label"].tolist() == ref["label"].tolist()
     for col in ("p_FAVOUR", "p_AGAINST", "p_NONE"):
         assert (out.details[col].fillna(-1.0) - ref[col].fillna(-1.0)).abs().max() < 1e-5, col
+
+
+def test_a_sentence_check_scores_exactly_like_the_same_text_in_a_file(world) -> None:
+    """POST /demo's one-row upload (stance.serve.parse_demo) through the real scorer: the same label and
+    probabilities as the same text inside a multi-row file, read back by demo_result. SYNTHETIC text and model."""
+    eng, settings = world["engine"], world["settings"]
+    sentence = f"{BN} warming hoax"
+    parsed = parse_demo(json.dumps({"text": f"  {sentence} "}).encode("utf-8"), "application/json", settings)
+    out = engine.predict_upload(eng, parsed.frame, parsed.info, settings, world["base"])
+    got = demo_result(out.details_csv)
+    upload = pd.DataFrame({"id": ["a", "b", "c"], "text": [HI, sentence, "cricket movie song"]}).to_csv(index=False)
+    ref = engine.predict_upload(eng, parse_upload(upload.encode("utf-8"), settings).frame, {}, settings,
+                                world["base"]).details.iloc[1]
+    probs = [c for c in got if c.startswith("p_")]
+    assert probs == [f"p_{lab}" for lab in eng.run.cfg.labels]
+    assert got["label"] == ref["label"] and got["lang"] == ref["lang"] == "bn" and got["empty_text"] is False
+    assert max(abs(got[c] - ref[c]) for c in probs) < 2e-5  # 6-decimal file + batch padding noise
+    assert sentence not in json.dumps(out.payload())  # the result entry holds no text
+    blank = parse_demo(json.dumps({"text": "_x000D_"}).encode("utf-8"), "application/json", settings)
+    empty = demo_result(engine.predict_upload(eng, blank.frame, blank.info, settings, world["base"]).details_csv)
+    assert empty["empty_text"] is True and empty["label"] == settings.input.empty_text_label
+    assert all(empty[c] is None for c in probs)
 
 
 def test_rescore_dev_reproduces_the_runs_saved_predictions(world) -> None:

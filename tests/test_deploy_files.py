@@ -213,6 +213,25 @@ def test_render_blueprint_matches_the_web_folder() -> None:
     assert "connect-src https://*.modal.run" in csp and "frame-ancestors 'none'" in csp
 
 
+def test_preflight_prints_both_daily_worst_cases() -> None:
+    """The open-endpoint warning points to the worst-case cost below it; the check caps must be in it too."""
+    from stance.serve import worst_case_daily_cost, worst_case_demo_daily_cost
+
+    preflight = _load(DEPLOY / "preflight.py")
+    rate, max_len = 759.0, 1280  # any positive rate: the printed numbers must be the functions' numbers
+    lines = preflight.cost_lines(SETTINGS, rate, 179.1, max_len)
+    (files,) = [line for line in lines if "worst case per day under the caps" in line]
+    (checks,) = [line for line in lines if "sentence checks alone" in line]
+    (both,) = [line for line in lines if "files + checks together" in line]
+    w, d = worst_case_daily_cost(max_len, rate, SETTINGS), worst_case_demo_daily_cost(max_len, rate, SETTINGS)
+    assert f"<= ${w['usd']:.2f}/day" in files
+    assert f"{SETTINGS.demo.max_per_day} checks/day, {SETTINGS.demo.max_per_hour}/hour" in checks
+    assert f"GPU busy <= {d['busy_s'] / 3600:.1f} h, <= ${d['usd']:.2f}/day" in checks
+    assert f"{d['days_to_spend_credit']:.1f} such days" in checks
+    both_s = min(w["busy_s"] + d["busy_s"], 86_400.0 * SETTINGS.modal.max_gpu_containers)
+    assert f"GPU busy <= {both_s / 3600:.1f} h/day" in both
+
+
 SH = shutil.which("sh")
 
 
