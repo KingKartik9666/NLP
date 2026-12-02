@@ -43,3 +43,13 @@ handoff-*.md
 
 # local secrets (any folder)
 .env*
+
+# Downloaded open-access PDFs of the papers behind our tech stack (list: docs/research/tech-stack-papers.md)
+docs/research/papers/
+
+# Teacher report, technical document and slides: local only, never in the repo (user 2026-12-02; they carry the roll number)
+docs/report/
+
+# graphify knowledge-graph output (local tool)
+graphify-out/
+.graphifyignore

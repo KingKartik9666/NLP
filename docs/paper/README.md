@@ -108,15 +108,16 @@ page count after each change. If it is still over about 6 pages, the next candid
 
 ## Open items before submission
 
-Blocking (each is a bold marker in the PDF):
+Blocking: none. No `[PENDING]` or `[CITATION NEEDED]` marker is left in `paper.tex` or `paper.md`.
 
-1. **Authors.** Replace `\author{[Authors]}` with IEEEtran author blocks
-   (`\IEEEauthorblockN{...}\IEEEauthorblockA{...}`), and update `paper.md` to match.
-2. **`[PENDING: teacher grading ...]`** (Section VI "Test predictions", Limitations item 2, Conclusion).
-   The blind score comes only from the instructor. If it is not known by submission, reword these as "not
-   available at submission" instead of leaving a marker. Never write a test score that did not come from
-   the instructor.
-3. **`[PENDING: authors to confirm the disclosure wording ...]`** in Section IX (AI-assistance statement).
+Resolved on 2026-12-02 (afternoon): the three teacher-grading markers (Section VI "Test predictions",
+Limitations item 2, Conclusion) now say the blind score "was not available at submission", as this list
+prescribed; the instructor grades after the deadline. If the instructor later gives a score, it may replace
+that wording; never write a test score that did not come from the instructor.
+
+Resolved on 2026-12-02 (afternoon, user's answer): the author block is `\IEEEauthorblockN{Kartik}`
+("just say kartik"; `paper.md` matches), and the Section IX AI-assistance statement names Claude
+(Anthropic) ("ai used claude"); both markers removed.
 
 Resolved on 2026-12-02 (about 02:30 IST):
 
