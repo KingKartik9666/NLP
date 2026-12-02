@@ -215,16 +215,16 @@ def test_the_card_rules_use_the_checked_colours() -> None:
 
 
 def test_bars_fit_a_360_px_phone() -> None:
-    """At 360 px: 16 px page gutters, 1.25rem card padding, 1 px borders, the result panel's padding; the label
+    """At 360 px: 16 px page gutters, 1.5rem card padding, 1 px borders, the result panel's padding; the label
     and percentage columns plus the gaps must leave the bar at least 100 px."""
     media = re.search(r"@media \(max-width: (\d+)px\)\s*\{\s*\.bar\s*\{([^}]*)\}", CSS)
     assert media and int(media.group(1)) >= 360
     cols = re.search(r"grid-template-columns:\s*([\d.]+)rem minmax\(0, 1fr\) ([\d.]+)rem", media.group(2))
     gap = float(re.search(r"gap:\s*([\d.]+)rem", media.group(2)).group(1))
     fixed_px = (float(cols.group(1)) + float(cols.group(2)) + 2 * gap) * 16
-    assert re.search(r"padding: 2rem 16px 3rem", _rule("main")) and "padding: 1.25rem" in _rule(".card")
+    assert re.search(r"padding: 2rem 16px 3rem", _rule("main")) and "padding: 1.5rem" in _rule(".card")
     panel_px = float(re.search(r"padding:\s*([\d.]+)rem", _rule(".demo-result")).group(1)) * 16
-    available_px = 360 - 2 * 16 - 2 * 1.25 * 16 - 2 * 1 - 2 * panel_px
+    available_px = 360 - 2 * 16 - 2 * 1.5 * 16 - 2 * 1 - 2 * panel_px
     assert available_px - fixed_px >= 100
     assert "width: 100%" in _rule("textarea") and re.search(r"\*\s*\{\s*box-sizing: border-box;", CSS)
 
